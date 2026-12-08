@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
+import com.ruko.app.data.CrashLog
 import com.ruko.app.data.Store
 import com.ruko.app.service.BlockerService
 import com.ruko.app.ui.HomeScreen
@@ -67,6 +68,7 @@ private fun RukoApp(store: Store, resumes: Int) {
     val overlayAllowed = remember(resumes) { Settings.canDrawOverlays(context) }
     val stats = remember(resumes) { store.today() }
     val lastReason = remember(resumes) { store.lastReason }
+    var errorLog by remember(resumes) { mutableStateOf(CrashLog.read(context)) }
 
     val onLanguage = { choice: com.ruko.app.core.Language ->
         store.language = choice
@@ -90,6 +92,11 @@ private fun RukoApp(store: Store, resumes: Int) {
             onStart = {
                 store.setupDone = true
                 setupDone = true
+            },
+            errorLog = errorLog,
+            onClearError = {
+                CrashLog.clear(context)
+                errorLog = ""
             }
         )
         return

@@ -12,6 +12,7 @@
     </queries>
 
     <application
+        android:name=".RukoApp"
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/ic_launcher"

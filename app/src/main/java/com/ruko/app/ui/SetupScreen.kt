@@ -1,6 +1,7 @@
 package com.ruko.app.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,7 +22,9 @@ fun SetupScreen(
     onOpenAccessibility: () -> Unit,
     onOpenAppInfo: () -> Unit,
     onOpenOverlay: () -> Unit,
-    onStart: () -> Unit
+    onStart: () -> Unit,
+    errorLog: String = "",
+    onClearError: () -> Unit = {}
 ) {
     Screen(
         bottom = {
@@ -62,6 +65,24 @@ fun SetupScreen(
             Text(strings.overlayTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Text(strings.overlayText, color = BodyText)
             PermissionButton(overlayAllowed, strings.allow, strings.granted, onOpenOverlay)
+        }
+        if (errorLog.isNotEmpty()) {
+            Card {
+                Text(strings.errorTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text(strings.errorHint, fontSize = 14.sp, color = Muted)
+                SelectionContainer {
+                    Text(errorLog, fontSize = 12.sp, lineHeight = 16.sp, color = BodyText)
+                }
+                PillButton(
+                    text = strings.errorClear,
+                    onClick = onClearError,
+                    modifier = Modifier.fillMaxWidth(),
+                    background = Color.White,
+                    color = Ink,
+                    height = 48.dp,
+                    fontSize = 15.sp
+                )
+            }
         }
     }
 }

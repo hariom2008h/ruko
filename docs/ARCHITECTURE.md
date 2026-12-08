@@ -9,6 +9,8 @@ Sab `app/src/main/java/com/ruko/app/` mein.
 | `core/Rules.kt` | Intezaar, raat, chhoot, faisla: ALLOW / PAUSE / SEND_BACK |
 | `core/Strings.kt` | Teeno bhashaon ka poora text |
 | `data/Store.kt` | SharedPreferences: settings aur aaj ke aankde |
+| `data/CrashLog.kt` | Aakhri error phone par `last_error.txt` me (kahin bheja nahi jaata) |
+| `RukoApp.kt` | Application: koi bhi crash `CrashLog` me likhta hai |
 | `service/BlockerService.kt` | Accessibility service, poora flow |
 | `service/ScreenScanner.kt` | Screen ke view tree mein player dhoondhna |
 | `service/PauseOverlay.kt` | Doosre app ke upar Compose window |

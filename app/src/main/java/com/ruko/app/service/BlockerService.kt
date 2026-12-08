@@ -17,6 +17,7 @@ import android.widget.Toast
 import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
+import com.ruko.app.data.CrashLog
 import com.ruko.app.data.Store
 import com.ruko.app.ui.PauseFlow
 import com.ruko.app.ui.RukoTheme
@@ -54,30 +55,42 @@ class BlockerService : AccessibilityService() {
     /** A pass can run out while the user is not touching the screen, so also look on a timer. */
     private val ticker = object : Runnable {
         override fun run() {
-            if (foreground != null && getSystemService(PowerManager::class.java).isInteractive) requestScan()
+            guard("ticker") {
+                if (foreground != null && getSystemService(PowerManager::class.java).isInteractive) requestScan()
+            }
             main.postDelayed(this, TICK_MS)
         }
     }
 
     private val screenOff = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) = closePause()
+        override fun onReceive(context: Context?, intent: Intent?) = guard("screenOff") { closePause() }
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         if (alive) return
-        store = Store(this)
-        overlay = PauseOverlay(this)
-        silencer = MediaSilencer(this, store)
-        silencer.restore()
-        scanThread = HandlerThread("ruko-scan").apply { start() }
-        scanner = Handler(scanThread.looper)
-        registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
-        alive = true
-        main.postDelayed(ticker, TICK_MS)
+        try {
+            store = Store(this)
+            overlay = PauseOverlay(this)
+            silencer = MediaSilencer(this, store)
+            silencer.restore()
+            scanThread = HandlerThread("ruko-scan").apply { start() }
+            scanner = Handler(scanThread.looper)
+            registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
+            alive = true
+            main.postDelayed(ticker, TICK_MS)
+        } catch (e: Throwable) {
+            // Write down why, instead of crashing and being switched off by Android.
+            CrashLog.write(this, "onServiceConnected", e)
+            if (::scanThread.isInitialized) scanThread.quitSafely()
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        guard("onAccessibilityEvent") { handleEvent(event) }
+    }
+
+    private fun handleEvent(event: AccessibilityEvent?) {
         if (!alive || event == null) return
         val source = event.packageName?.toString() ?: return
         // Our own pause screen, the notification shade and the keyboard do not mean the user left.
@@ -122,7 +135,7 @@ class BlockerService : AccessibilityService() {
             main.post {
                 scanPending = false
                 lastScanAt = SystemClock.elapsedRealtime()
-                if (alive) onScanned(player)
+                guard("onScanned") { if (alive) onScanned(player) }
             }
         }, wait)
     }
@@ -220,6 +233,15 @@ class BlockerService : AccessibilityService() {
         if (!overlay.isShowing) return
         overlay.dismiss()
         silencer.restore()
+    }
+
+    /** An error here is written down and skipped, so one bad moment does not switch the service off. */
+    private inline fun guard(where: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Throwable) {
+            CrashLog.write(this, where, e)
+        }
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()

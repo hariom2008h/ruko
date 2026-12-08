@@ -1,4 +1,4 @@
-# Abhi ki haalat (7 December 2026)
+# Abhi ki haalat (8 December 2026)
 
 ## Ho gaya
 
@@ -7,6 +7,17 @@
 - Design wala font aur size app mein lagaye gaye.
 - Code `hariom180/Block-scroll-pg` repo ki `ruko` branch mein hai.
 - GitHub Actions par pehli Android build safal: test pass, debug APK bani (7 December 2026).
+
+## Chal rahi dikkat (8 December 2026)
+
+- **Lakshan:** "Allow restricted settings" dene ke baad Accessibility switch ON karte hi kuch second me wapas OFF ho jata hai. User ka andaza: service crash ho rahi hai.
+- **Kaaran abhi pata nahi.** Code padhkar koi pakka crash nahi mila. `disableSelf` kahin nahi hai.
+- **Kiya gaya (compile nahi hua, sirf GitHub Actions build se jaanchna hai):**
+  - `RukoApp.kt` (naya): kisi bhi crash ko `data/CrashLog.kt` ke zariye phone par `last_error.txt` me likhta hai.
+  - `BlockerService.kt`: `onServiceConnected`, har event, ticker aur scan ka natija ab try/catch me. Error likha jata hai, service crash nahi hoti.
+  - Setup screen par "आख़िरी error" card dikhta hai (copy kar sakte hain, hata sakte hain). Text `Strings.kt` me teeno bhasha me.
+- **Agla kadam:** nayi APK install karo (pehle purana uninstall), switch ON karo, app kholo. Setup screen par error dikhe to uska text yahan bhejo. Uske hisaab se asli fix.
+- **Phone ke kaaran bhi ho sakta hai** (agar error card khali rahe): battery "No restrictions", Auto-start ON, Recents me app lock.
 
 ## Jaancha NAHI gaya
 

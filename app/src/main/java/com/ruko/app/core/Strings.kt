@@ -69,7 +69,11 @@ data class Strings(
     val strictSub: String,
     // Messages
     val sentBack: String,
-    val overlayMissing: String
+    val overlayMissing: String,
+    // Error report
+    val errorTitle: String,
+    val errorHint: String,
+    val errorClear: String
 ) {
     companion object {
         fun of(language: Language): Strings = when (language) {
@@ -154,7 +158,10 @@ data class Strings(
             strict = "सख़्त mode",
             strictSub = "सवाल नहीं, सीधा वापस",
             sentBack = "रुको: वापस भेज दिया",
-            overlayMissing = "रुको: \"दूसरे apps के ऊपर दिखना\" की अनुमति दें"
+            overlayMissing = "रुको: \"दूसरे apps के ऊपर दिखना\" की अनुमति दें",
+            errorTitle = "आख़िरी error",
+            errorHint = "Service बंद होने की वजह यहाँ है। इसे दबाकर रखें, copy करें और भेज दें। यह phone से बाहर नहीं जाता।",
+            errorClear = "Error हटाएँ"
         )
 
         private val hindi = hinglish.copy(
@@ -171,7 +178,10 @@ data class Strings(
             language = "भाषा",
             swipeStop = "5 वीडियो के बाद रोको",
             strict = "सख़्त तरीका",
-            overlayMissing = "रुको: \"दूसरे ऐप के ऊपर दिखना\" की अनुमति दें"
+            overlayMissing = "रुको: \"दूसरे ऐप के ऊपर दिखना\" की अनुमति दें",
+            errorTitle = "आख़िरी त्रुटि",
+            errorHint = "सेवा बंद होने की वजह यहाँ है। इसे दबाकर रखें, कॉपी करें और भेज दें। यह फ़ोन से बाहर नहीं जाता।",
+            errorClear = "त्रुटि हटाएँ"
         )
 
         private val english = Strings(
@@ -236,7 +246,10 @@ data class Strings(
             strict = "Strict mode",
             strictSub = "No questions, straight back",
             sentBack = "Ruko sent you back",
-            overlayMissing = "Ruko needs \"Show over other apps\""
+            overlayMissing = "Ruko needs \"Show over other apps\"",
+            errorTitle = "Last error",
+            errorHint = "This is why the service stopped. Press and hold to copy it and send it over. It never leaves the phone.",
+            errorClear = "Clear error"
         )
     }
 }
