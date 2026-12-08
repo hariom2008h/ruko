@@ -4,6 +4,9 @@
     <!-- No internet permission: nothing can leave the phone. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- Lets the user ask Android not to stop Ruko to save battery. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <!-- Needed to read the icons of the three apps. -->
     <queries>
         <package android:name="com.google.android.youtube" />

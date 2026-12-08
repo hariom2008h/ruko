@@ -23,6 +23,10 @@ fun SetupScreen(
     onOpenAppInfo: () -> Unit,
     onOpenOverlay: () -> Unit,
     onStart: () -> Unit,
+    batteryOk: Boolean = true,
+    onRequestBattery: () -> Unit = {},
+    onOpenAutostart: () -> Unit = {},
+    onOpenBatterySaver: () -> Unit = {},
     errorLog: String = "",
     onClearError: () -> Unit = {}
 ) {
@@ -65,6 +69,25 @@ fun SetupScreen(
             Text(strings.overlayTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Text(strings.overlayText, color = BodyText)
             PermissionButton(overlayAllowed, strings.allow, strings.granted, onOpenOverlay)
+        }
+        Card {
+            Text(strings.batteryTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(strings.batteryText, color = BodyText)
+            PermissionButton(batteryOk, strings.batteryButton, strings.granted, onRequestBattery)
+            for ((label, action) in listOf(
+                strings.autostartButton to onOpenAutostart,
+                strings.batterySaverButton to onOpenBatterySaver
+            )) {
+                PillButton(
+                    text = label,
+                    onClick = action,
+                    modifier = Modifier.fillMaxWidth(),
+                    background = Color.White,
+                    color = Ink,
+                    height = 48.dp,
+                    fontSize = 15.sp
+                )
+            }
         }
         if (errorLog.isNotEmpty()) {
             Card {

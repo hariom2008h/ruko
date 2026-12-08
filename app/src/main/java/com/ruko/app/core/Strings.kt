@@ -73,7 +73,13 @@ data class Strings(
     // Error report
     val errorTitle: String,
     val errorHint: String,
-    val errorClear: String
+    val errorClear: String,
+    // Keep alive
+    val batteryTitle: String,
+    val batteryText: String,
+    val batteryButton: String,
+    val autostartButton: String,
+    val batterySaverButton: String
 ) {
     companion object {
         fun of(language: Language): Strings = when (language) {
@@ -161,7 +167,12 @@ data class Strings(
             overlayMissing = "रुको: \"दूसरे apps के ऊपर दिखना\" की अनुमति दें",
             errorTitle = "Service का log",
             errorHint = "Service कब चालू और कब बंद हुई, यहाँ लिखा है। दबाकर रखें, copy करें और भेज दें। यह phone से बाहर नहीं जाता।",
-            errorClear = "Log हटाएँ"
+            errorClear = "Log हटाएँ",
+            batteryTitle = "3. Phone इसे बंद न करे",
+            batteryText = "कई phones battery बचाने के लिए Ruko को बंद कर देते हैं, और तब Accessibility भी बंद हो जाती है। ये बटन उसे रोकते हैं।",
+            batteryButton = "Battery की छूट दें",
+            autostartButton = "Auto-start खोलें",
+            batterySaverButton = "Battery saver खोलें (Xiaomi)"
         )
 
         private val hindi = hinglish.copy(
@@ -181,7 +192,12 @@ data class Strings(
             overlayMissing = "रुको: \"दूसरे ऐप के ऊपर दिखना\" की अनुमति दें",
             errorTitle = "सेवा का लॉग",
             errorHint = "सेवा कब चालू और कब बंद हुई, यहाँ लिखा है। दबाकर रखें, कॉपी करें और भेज दें। यह फ़ोन से बाहर नहीं जाता।",
-            errorClear = "लॉग हटाएँ"
+            errorClear = "लॉग हटाएँ",
+            batteryTitle = "3. फ़ोन इसे बंद न करे",
+            batteryText = "कई फ़ोन बैटरी बचाने के लिए रुको को बंद कर देते हैं, और तब सुलभता सेवा भी बंद हो जाती है। ये बटन उसे रोकते हैं।",
+            batteryButton = "बैटरी की छूट दें",
+            autostartButton = "ऑटो-स्टार्ट खोलें",
+            batterySaverButton = "बैटरी सेवर खोलें (Xiaomi)"
         )
 
         private val english = Strings(
@@ -249,7 +265,12 @@ data class Strings(
             overlayMissing = "Ruko needs \"Show over other apps\"",
             errorTitle = "Service log",
             errorHint = "When the service started and stopped is written here. Press and hold to copy it and send it over. It never leaves the phone.",
-            errorClear = "Clear log"
+            errorClear = "Clear log",
+            batteryTitle = "3. Keep the phone from stopping Ruko",
+            batteryText = "Many phones stop Ruko to save battery, and then Accessibility turns off too. These buttons prevent that.",
+            batteryButton = "Allow battery use",
+            autostartButton = "Open Auto-start",
+            batterySaverButton = "Open Battery saver (Xiaomi)"
         )
     }
 }

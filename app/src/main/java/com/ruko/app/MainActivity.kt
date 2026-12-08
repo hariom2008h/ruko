@@ -7,6 +7,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -66,6 +67,9 @@ private fun RukoApp(store: Store, resumes: Int) {
 
     val accessibilityOn = remember(resumes) { isServiceEnabled(context) }
     val overlayAllowed = remember(resumes) { Settings.canDrawOverlays(context) }
+    val batteryOk = remember(resumes) {
+        context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
+    }
     val stats = remember(resumes) { store.today() }
     val lastReason = remember(resumes) { store.lastReason }
     var errorLog by remember(resumes) { mutableStateOf(CrashLog.read(context)) }
@@ -92,6 +96,26 @@ private fun RukoApp(store: Store, resumes: Int) {
             onStart = {
                 store.setupDone = true
                 setupDone = true
+            },
+            batteryOk = batteryOk,
+            onRequestBattery = {
+                context.openOrAppInfo(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, context.packageUri()))
+            },
+            // These two screens belong to Xiaomi (MIUI / HyperOS). Other phones get App info instead.
+            onOpenAutostart = {
+                context.openOrAppInfo(
+                    Intent().setComponent(
+                        ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")
+                    )
+                )
+            },
+            onOpenBatterySaver = {
+                context.openOrAppInfo(
+                    Intent()
+                        .setComponent(ComponentName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"))
+                        .putExtra("package_name", context.packageName)
+                        .putExtra("package_label", "Ruko")
+                )
             },
             errorLog = errorLog,
             onClearError = {
@@ -145,6 +169,15 @@ private fun RukoApp(store: Store, resumes: Int) {
 }
 
 private fun Context.packageUri(): Uri = Uri.fromParts("package", packageName, null)
+
+/** Tries the screen; if the phone does not have it, opens App info instead. */
+private fun Context.openOrAppInfo(intent: Intent) {
+    try {
+        startActivity(intent)
+    } catch (e: Exception) {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri()))
+    }
+}
 
 private fun Context.open(intent: Intent) {
     try {
