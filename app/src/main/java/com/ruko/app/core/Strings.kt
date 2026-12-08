@@ -159,9 +159,9 @@ data class Strings(
             strictSub = "सवाल नहीं, सीधा वापस",
             sentBack = "रुको: वापस भेज दिया",
             overlayMissing = "रुको: \"दूसरे apps के ऊपर दिखना\" की अनुमति दें",
-            errorTitle = "आख़िरी error",
-            errorHint = "Service बंद होने की वजह यहाँ है। इसे दबाकर रखें, copy करें और भेज दें। यह phone से बाहर नहीं जाता।",
-            errorClear = "Error हटाएँ"
+            errorTitle = "Service का log",
+            errorHint = "Service कब चालू और कब बंद हुई, यहाँ लिखा है। दबाकर रखें, copy करें और भेज दें। यह phone से बाहर नहीं जाता।",
+            errorClear = "Log हटाएँ"
         )
 
         private val hindi = hinglish.copy(
@@ -179,9 +179,9 @@ data class Strings(
             swipeStop = "5 वीडियो के बाद रोको",
             strict = "सख़्त तरीका",
             overlayMissing = "रुको: \"दूसरे ऐप के ऊपर दिखना\" की अनुमति दें",
-            errorTitle = "आख़िरी त्रुटि",
-            errorHint = "सेवा बंद होने की वजह यहाँ है। इसे दबाकर रखें, कॉपी करें और भेज दें। यह फ़ोन से बाहर नहीं जाता।",
-            errorClear = "त्रुटि हटाएँ"
+            errorTitle = "सेवा का लॉग",
+            errorHint = "सेवा कब चालू और कब बंद हुई, यहाँ लिखा है। दबाकर रखें, कॉपी करें और भेज दें। यह फ़ोन से बाहर नहीं जाता।",
+            errorClear = "लॉग हटाएँ"
         )
 
         private val english = Strings(
@@ -247,9 +247,9 @@ data class Strings(
             strictSub = "No questions, straight back",
             sentBack = "Ruko sent you back",
             overlayMissing = "Ruko needs \"Show over other apps\"",
-            errorTitle = "Last error",
-            errorHint = "This is why the service stopped. Press and hold to copy it and send it over. It never leaves the phone.",
-            errorClear = "Clear error"
+            errorTitle = "Service log",
+            errorHint = "When the service started and stopped is written here. Press and hold to copy it and send it over. It never leaves the phone.",
+            errorClear = "Clear log"
         )
     }
 }

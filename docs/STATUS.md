@@ -15,7 +15,9 @@
 - **Kiya gaya (compile nahi hua, sirf GitHub Actions build se jaanchna hai):**
   - `RukoApp.kt` (naya): kisi bhi crash ko `data/CrashLog.kt` ke zariye phone par `last_error.txt` me likhta hai.
   - `BlockerService.kt`: `onServiceConnected`, har event, ticker aur scan ka natija ab try/catch me. Error likha jata hai, service crash nahi hoti.
-  - Setup screen par "आख़िरी error" card dikhta hai (copy kar sakte hain, hata sakte hain). Text `Strings.kt` me teeno bhasha me.
+  - Setup screen par "Service ka log" card dikhta hai (Ruko app ke andar, Settings page me nahi). Usme "app process started", "service connected", "onUnbind", "onDestroy" aur koi ERROR time ke saath likha hota hai. Copy kar sakte hain, hata sakte hain. Text `Strings.kt` me teeno bhasha me.
+  - Pehli APK me sirf crash likhta tha. User ko card nahi dikha, isliye ab har step ka log hai. Dikkat theek hone par log card hata dena.
+  - Log padhne ka tareeka: "connected" ke baad "onUnbind/onDestroy" bina ERROR = system ne khud band kiya (phone ka battery manager). ERROR dikhe = us error ka fix. "connected" hi nahi = service bind hi nahi hui (manifest ya service config).
 - **Agla kadam:** nayi APK install karo (pehle purana uninstall), switch ON karo, app kholo. Setup screen par error dikhe to uska text yahan bhejo. Uske hisaab se asli fix.
 - **Phone ke kaaran bhi ho sakta hai** (agar error card khali rahe): battery "No restrictions", Auto-start ON, Recents me app lock.
 

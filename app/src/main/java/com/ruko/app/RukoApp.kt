@@ -8,6 +8,7 @@ class RukoApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.note(this, "app process started")
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             CrashLog.write(this, "crash in thread ${thread.name}", error)

@@ -68,6 +68,7 @@ class BlockerService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        CrashLog.note(this, "service connected")
         if (alive) return
         try {
             store = Store(this)
@@ -79,6 +80,7 @@ class BlockerService : AccessibilityService() {
             registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
             alive = true
             main.postDelayed(ticker, TICK_MS)
+            CrashLog.note(this, "service setup ok")
         } catch (e: Throwable) {
             // Write down why, instead of crashing and being switched off by Android.
             CrashLog.write(this, "onServiceConnected", e)
@@ -110,9 +112,17 @@ class BlockerService : AccessibilityService() {
         requestScan()
     }
 
-    override fun onInterrupt() = Unit
+    override fun onInterrupt() {
+        CrashLog.note(this, "onInterrupt")
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        CrashLog.note(this, "onUnbind (system disconnected the service)")
+        return super.onUnbind(intent)
+    }
 
     override fun onDestroy() {
+        CrashLog.note(this, "onDestroy")
         if (alive) {
             alive = false
             main.removeCallbacksAndMessages(null)
