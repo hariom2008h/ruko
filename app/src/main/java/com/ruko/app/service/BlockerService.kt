@@ -100,16 +100,17 @@ class BlockerService : AccessibilityService() {
     private fun handleEvent(event: AccessibilityEvent?) {
         if (!alive || event == null) return
         val source = event.packageName?.toString() ?: return
-        // Our own pause screen, the notification shade and the keyboard do not mean the user left.
-        if (source == packageName || source == "com.android.systemui" || source == "android" || isKeyboard(source)) return
 
         val app = TargetApp.fromPackage(source)
         if (app == null) {
-            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-                foreground = null
-                watching = null
-                closePause()
-            }
+            // Events from other apps arrive all the time. Only a new window means the user left, and only
+            // then do we spend a call to the system (isKeyboard) on it.
+            if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+            // Our own pause screen, the notification shade and the keyboard do not mean the user left.
+            if (source == packageName || source == "com.android.systemui" || source == "android" || isKeyboard(source)) return
+            foreground = null
+            watching = null
+            closePause()
             return
         }
         foreground = app
