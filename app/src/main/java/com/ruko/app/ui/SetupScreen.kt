@@ -43,7 +43,7 @@ fun SetupScreen(
                 height = 56.dp,
                 fontSize = 19.sp,
                 fontWeight = FontWeight.ExtraBold,
-                enabled = accessibilityOn && overlayAllowed
+                enabled = accessibilityOn && overlayAllowed && notificationsOk
             )
         }
     ) {

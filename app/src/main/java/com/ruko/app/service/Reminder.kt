@@ -10,6 +10,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import com.ruko.app.MainActivity
 import com.ruko.app.core.Strings
 import com.ruko.app.data.Store
 
@@ -34,6 +35,8 @@ object Reminder {
     private const val DELAY_MS = 30_000L
     private const val CHANNEL = "ruko_off"
     private const val NOTICE_ID = 4041
+    private const val RUNNING_CHANNEL = "ruko_running"
+    private const val RUNNING_ID = 4042
     private const val REQUEST = 1001
 
     fun schedule(context: Context, count: Int = 0) {
@@ -46,6 +49,37 @@ object Reminder {
     fun clear(context: Context) {
         context.getSystemService(AlarmManager::class.java).cancel(pending(context, 0))
         context.getSystemService(NotificationManager::class.java).cancel(NOTICE_ID)
+    }
+
+    /**
+     * A quiet notification that stays while the service is on. Phones such as Xiaomi stop apps
+     * that show nothing; the old Shorts Blocker needed this too, so Setup asks for it.
+     */
+    fun showRunning(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (!manager.areNotificationsEnabled()) return
+        val strings = Strings.of(Store(context).language)
+        manager.createNotificationChannel(
+            NotificationChannel(RUNNING_CHANNEL, strings.runningTitle, NotificationManager.IMPORTANCE_MIN)
+        )
+        val open = PendingIntent.getActivity(
+            context,
+            1,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val notice = Notification.Builder(context, RUNNING_CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(strings.runningTitle)
+            .setContentText(strings.runningText)
+            .setContentIntent(open)
+            .setOngoing(true)
+            .build()
+        manager.notify(RUNNING_ID, notice)
+    }
+
+    fun hideRunning(context: Context) {
+        context.getSystemService(NotificationManager::class.java).cancel(RUNNING_ID)
     }
 
     fun showOff(context: Context) {

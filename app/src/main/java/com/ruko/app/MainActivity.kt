@@ -90,7 +90,7 @@ private fun RukoApp(store: Store, resumes: Int) {
         language = choice
     }
 
-    if (!setupDone || !accessibilityOn || !overlayAllowed) {
+    if (!setupDone || !accessibilityOn || !overlayAllowed || !notificationsOk) {
         SetupScreen(
             strings = strings,
             language = language,

@@ -85,6 +85,7 @@ class BlockerService : AccessibilityService() {
             alive = true
             main.postDelayed(ticker, TICK_MS)
             CrashLog.note(this, "service setup ok")
+            runCatching { Reminder.showRunning(this) }
         } catch (e: Throwable) {
             // Write down why, instead of crashing and being switched off by Android.
             CrashLog.write(this, "onServiceConnected", e)
@@ -122,12 +123,14 @@ class BlockerService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         CrashLog.note(this, "onUnbind (system disconnected the service)")
+        runCatching { Reminder.hideRunning(this) }
         runCatching { Reminder.schedule(this) }
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         CrashLog.note(this, "onDestroy")
+        runCatching { Reminder.hideRunning(this) }
         if (alive) {
             alive = false
             main.removeCallbacksAndMessages(null)
