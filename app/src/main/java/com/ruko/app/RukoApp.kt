@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.app.Application
 import android.os.Build
 import com.ruko.app.data.CrashLog
+import com.ruko.app.service.Diagnostics
 import java.time.Instant
 import java.time.ZoneId
 
@@ -14,6 +15,7 @@ class RukoApp : Application() {
         super.onCreate()
         CrashLog.note(this, "app process started")
         noteWhyLastProcessEnded()
+        Diagnostics.start(this)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             CrashLog.write(this, "crash in thread ${thread.name}", error)

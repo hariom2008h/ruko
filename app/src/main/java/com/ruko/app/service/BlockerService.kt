@@ -69,6 +69,11 @@ class BlockerService : AccessibilityService() {
         override fun onReceive(context: Context?, intent: Intent?) = guard("screenOff") { closePause() }
     }
 
+    override fun onCreate() {
+        super.onCreate()
+        CrashLog.note(this, "service onCreate (Android started the service)")
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         CrashLog.note(this, "service connected")
