@@ -27,6 +27,8 @@ fun SetupScreen(
     onRequestBattery: () -> Unit = {},
     onOpenAutostart: () -> Unit = {},
     onOpenBatterySaver: () -> Unit = {},
+    notificationsOk: Boolean = true,
+    onOpenNotifications: () -> Unit = {},
     errorLog: String = "",
     onClearError: () -> Unit = {}
 ) {
@@ -74,6 +76,7 @@ fun SetupScreen(
             Text(strings.batteryTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Text(strings.batteryText, color = BodyText)
             PermissionButton(batteryOk, strings.batteryButton, strings.granted, onRequestBattery)
+            PermissionButton(notificationsOk, strings.notifButton, strings.granted, onOpenNotifications)
             for ((label, action) in listOf(
                 strings.autostartButton to onOpenAutostart,
                 strings.batterySaverButton to onOpenBatterySaver

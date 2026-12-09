@@ -79,7 +79,21 @@ data class Strings(
     val batteryText: String,
     val batteryButton: String,
     val autostartButton: String,
-    val batterySaverButton: String
+    val batterySaverButton: String,
+    val notifButton: String,
+    // Reminder
+    val offTitle: String,
+    val offText: String,
+    // Detection tools
+    val detectionTitle: String,
+    val detectionIntro: String,
+    val detectionReportOn: String,
+    val detectionReportSub: String,
+    val copyReport: String,
+    val clearReport: String,
+    val reportEmpty: String,
+    val extraIdsTitle: String,
+    val extraIdsHint: String
 ) {
     companion object {
         fun of(language: Language): Strings = when (language) {
@@ -172,7 +186,19 @@ data class Strings(
             batteryText = "कई phones battery बचाने के लिए Ruko को बंद कर देते हैं, और तब Accessibility भी बंद हो जाती है। ये बटन उसे रोकते हैं।",
             batteryButton = "Battery की छूट दें",
             autostartButton = "Auto-start खोलें",
-            batterySaverButton = "Battery saver खोलें (Xiaomi)"
+            batterySaverButton = "Battery saver खोलें (Xiaomi)",
+            notifButton = "Notification की अनुमति",
+            offTitle = "रुको की Accessibility बंद है",
+            offText = "Shorts नहीं रुकेंगे। दबाकर फिर चालू करें।",
+            detectionTitle = "पहचान जाँचने के tools",
+            detectionIntro = "अगर Shorts या Reels न रुकें: नीचे report चालू करें, उस app में video कुछ second देखें, फिर यहाँ लौटकर Copy करें और भेज दें। इसमें सिर्फ़ view ID, class और size होता है, screen का text नहीं।",
+            detectionReportOn = "Detection report",
+            detectionReportSub = "काम होने पर बंद कर दें",
+            copyReport = "Report copy करें",
+            clearReport = "Report हटाएँ",
+            reportEmpty = "अभी कोई report नहीं।",
+            extraIdsTitle = "अपने view ID जोड़ें",
+            extraIdsHint = "हर app के लिए ID का खास हिस्सा (कम से कम 4 अक्षर), कॉमा से अलग।"
         )
 
         private val hindi = hinglish.copy(
@@ -197,7 +223,19 @@ data class Strings(
             batteryText = "कई फ़ोन बैटरी बचाने के लिए रुको को बंद कर देते हैं, और तब सुलभता सेवा भी बंद हो जाती है। ये बटन उसे रोकते हैं।",
             batteryButton = "बैटरी की छूट दें",
             autostartButton = "ऑटो-स्टार्ट खोलें",
-            batterySaverButton = "बैटरी सेवर खोलें (Xiaomi)"
+            batterySaverButton = "बैटरी सेवर खोलें (Xiaomi)",
+            notifButton = "सूचना की अनुमति",
+            offTitle = "रुको की सुलभता सेवा बंद है",
+            offText = "छोटे वीडियो नहीं रुकेंगे। दबाकर फिर चालू करें।",
+            detectionTitle = "पहचान जाँचने के औज़ार",
+            detectionIntro = "अगर छोटे वीडियो न रुकें: नीचे रिपोर्ट चालू करें, उस ऐप में वीडियो कुछ सेकंड देखें, फिर यहाँ लौटकर कॉपी करें और भेज दें। इसमें सिर्फ़ व्यू आईडी, क्लास और आकार होता है, स्क्रीन का लिखा नहीं।",
+            detectionReportOn = "पहचान रिपोर्ट",
+            detectionReportSub = "काम होने पर बंद कर दें",
+            copyReport = "रिपोर्ट कॉपी करें",
+            clearReport = "रिपोर्ट हटाएँ",
+            reportEmpty = "अभी कोई रिपोर्ट नहीं।",
+            extraIdsTitle = "अपने व्यू आईडी जोड़ें",
+            extraIdsHint = "हर ऐप के लिए आईडी का खास हिस्सा (कम से कम 4 अक्षर), कॉमा से अलग।"
         )
 
         private val english = Strings(
@@ -270,7 +308,19 @@ data class Strings(
             batteryText = "Many phones stop Ruko to save battery, and then Accessibility turns off too. These buttons prevent that.",
             batteryButton = "Allow battery use",
             autostartButton = "Open Auto-start",
-            batterySaverButton = "Open Battery saver (Xiaomi)"
+            batterySaverButton = "Open Battery saver (Xiaomi)",
+            notifButton = "Allow notifications",
+            offTitle = "Ruko's Accessibility is off",
+            offText = "Short videos will not be stopped. Tap to turn it back on.",
+            detectionTitle = "Detection tools",
+            detectionIntro = "If Shorts or Reels are not stopped: turn the report on below, watch a video in that app for a few seconds, come back here, copy the report and send it. It holds only view IDs, classes and sizes, never what is written on screen.",
+            detectionReportOn = "Detection report",
+            detectionReportSub = "Turn it off when you are done",
+            copyReport = "Copy report",
+            clearReport = "Clear report",
+            reportEmpty = "No report yet.",
+            extraIdsTitle = "Add your own view IDs",
+            extraIdsHint = "For each app, a distinctive part of the ID (at least 4 characters), separated by commas."
         )
     }
 }

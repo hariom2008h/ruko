@@ -10,6 +10,9 @@ Sab `app/src/main/java/com/ruko/app/` mein.
 | `core/Strings.kt` | Teeno bhashaon ka poora text |
 | `data/Store.kt` | SharedPreferences: settings aur aaj ke aankde |
 | `data/CrashLog.kt` | Aakhri error phone par `last_error.txt` me (kahin bheja nahi jaata) |
+| `service/Reminder.kt` | `ServiceState` (service ON hai?), `Reminder` (alarm + notification), `ReminderReceiver` |
+| `data/DetectionReport.kt` | Detection tools ki report ki file (sirf ID, class, size) |
+| `ui/DetectionScreen.kt` | Report chalu/copy/hatao aur apne view ID jodna |
 | `RukoApp.kt` | Application: koi bhi crash `CrashLog` me likhta hai |
 | `service/BlockerService.kt` | Accessibility service, poora flow |
 | `service/ScreenScanner.kt` | Screen ke view tree mein player dhoondhna |

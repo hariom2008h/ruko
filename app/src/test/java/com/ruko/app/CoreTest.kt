@@ -76,4 +76,14 @@ class CoreTest {
         assertEquals("11th", Strings.englishOrdinal(11))
         assertEquals("22nd", Strings.englishOrdinal(22))
     }
+
+    @Test
+    fun extraIdsAreMatchedButNeverBeatSafe() {
+        val ig = "com.instagram.android:id/"
+        val extra = Detection.parseExtra("new_pager, abc,\nPLAYER_X")
+        assertEquals(listOf("new_pager", "player_x"), extra)
+        assertEquals(Kind.OTHER, Detection.classify(TargetApp.INSTAGRAM, ig + "my_new_pager", ""))
+        assertEquals(Kind.PLAYER, Detection.classify(TargetApp.INSTAGRAM, ig + "my_new_pager", "", extra))
+        assertEquals(Kind.SAFE, Detection.classify(TargetApp.INSTAGRAM, ig + "direct_thread_new_pager", "", extra))
+    }
 }

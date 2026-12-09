@@ -34,6 +34,7 @@ fun RulesScreen(
     onLanguage: (Language) -> Unit,
     settings: RuleSettings,
     onChange: (RuleSettings) -> Unit,
+    onDetection: () -> Unit,
     onBack: () -> Unit
 ) {
     Screen {
@@ -89,6 +90,17 @@ fun RulesScreen(
                 onChange(settings.copy(strict = it))
             }
         }
+
+        PillButton(
+            text = strings.detectionTitle,
+            onClick = onDetection,
+            modifier = Modifier.fillMaxWidth(),
+            background = Color.White,
+            color = Ink,
+            border = BorderStroke(2.dp, Ink),
+            height = 52.dp,
+            fontSize = 16.sp
+        )
     }
 }
 
@@ -108,7 +120,7 @@ private fun Stepper(symbol: String, label: String, enabled: Boolean, onClick: ()
 }
 
 @Composable
-private fun Toggle(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun Toggle(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

@@ -1,6 +1,9 @@
 package com.ruko.app
 
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -26,15 +29,17 @@ import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
 import com.ruko.app.data.CrashLog
+import com.ruko.app.data.DetectionReport
 import com.ruko.app.data.Store
-import com.ruko.app.service.BlockerService
+import com.ruko.app.service.ServiceState
+import com.ruko.app.ui.DetectionScreen
 import com.ruko.app.ui.HomeScreen
 import com.ruko.app.ui.PauseFlow
 import com.ruko.app.ui.RukoTheme
 import com.ruko.app.ui.RulesScreen
 import com.ruko.app.ui.SetupScreen
 
-private enum class Page { HOME, RULES, DEMO }
+private enum class Page { HOME, RULES, DETECTION, DEMO }
 
 class MainActivity : ComponentActivity() {
 
@@ -70,6 +75,12 @@ private fun RukoApp(store: Store, resumes: Int) {
     val batteryOk = remember(resumes) {
         context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
     }
+    val notificationsOk = remember(resumes) {
+        context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+    }
+    var detectionOn by remember { mutableStateOf(store.detectionReport) }
+    var extraIds by remember { mutableStateOf(TargetApp.entries.associateWith { store.extraIds(it) }) }
+    var report by remember(resumes, page) { mutableStateOf(DetectionReport.read(context)) }
     val stats = remember(resumes) { store.today() }
     val lastReason = remember(resumes) { store.lastReason }
     var errorLog by remember(resumes) { mutableStateOf(CrashLog.read(context)) }
@@ -98,6 +109,12 @@ private fun RukoApp(store: Store, resumes: Int) {
                 setupDone = true
             },
             batteryOk = batteryOk,
+            notificationsOk = notificationsOk,
+            onOpenNotifications = {
+                context.openOrAppInfo(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                )
+            },
             onRequestBattery = {
                 context.openOrAppInfo(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, context.packageUri()))
             },
@@ -126,7 +143,7 @@ private fun RukoApp(store: Store, resumes: Int) {
         return
     }
 
-    BackHandler(enabled = page != Page.HOME) { page = Page.HOME }
+    BackHandler(enabled = page != Page.HOME) { page = if (page == Page.DETECTION) Page.RULES else Page.HOME }
 
     when (page) {
         Page.HOME -> HomeScreen(
@@ -152,7 +169,32 @@ private fun RukoApp(store: Store, resumes: Int) {
                 store.save(it)
                 settings = it
             },
+            onDetection = { page = Page.DETECTION },
             onBack = { page = Page.HOME }
+        )
+
+        Page.DETECTION -> DetectionScreen(
+            strings = strings,
+            reportOn = detectionOn,
+            onReportOn = {
+                store.detectionReport = it
+                detectionOn = it
+            },
+            report = report,
+            onCopy = {
+                context.getSystemService(ClipboardManager::class.java)
+                    .setPrimaryClip(ClipData.newPlainText("ruko", report))
+            },
+            onClear = {
+                DetectionReport.clear(context)
+                report = ""
+            },
+            extraIds = extraIds,
+            onExtraIds = { app, text ->
+                store.setExtraIds(app, text)
+                extraIds = extraIds + (app to text)
+            },
+            onBack = { page = Page.RULES }
         )
 
         // A practice run: nothing is counted.
@@ -187,8 +229,4 @@ private fun Context.open(intent: Intent) {
     }
 }
 
-private fun isServiceEnabled(context: Context): Boolean {
-    val ours = ComponentName(context, BlockerService::class.java)
-    val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
-    return enabled.orEmpty().split(':').any { ComponentName.unflattenFromString(it) == ours }
-}
+private fun isServiceEnabled(context: Context): Boolean = ServiceState.isEnabled(context)

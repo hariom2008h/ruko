@@ -27,6 +27,18 @@ class Store(context: Context) {
         get() = prefs.getBoolean("muted_by_us", false)
         set(value) = prefs.edit().putBoolean("muted_by_us", value).apply()
 
+    /** While on, the service writes what it sees on screen (IDs, classes, sizes) for Detection tools. */
+    var detectionReport: Boolean
+        get() = prefs.getBoolean("detection_report", false)
+        set(value) = prefs.edit().putBoolean("detection_report", value).apply()
+
+    /** View-ID pieces the user added for one app, as typed. */
+    fun extraIds(app: TargetApp): String = prefs.getString("extra_${app.name}", "").orEmpty()
+
+    fun setExtraIds(app: TargetApp, value: String) {
+        prefs.edit().putString("extra_${app.name}", value.take(200)).apply()
+    }
+
     val lastReason: String
         get() = prefs.getString("last_reason", "").orEmpty()
 

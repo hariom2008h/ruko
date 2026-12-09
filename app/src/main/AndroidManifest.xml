@@ -7,6 +7,9 @@
     <!-- Lets the user ask Android not to stop Ruko to save battery. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- Lets Ruko tell you when its Accessibility service went off. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Needed to read the icons of the three apps. -->
     <queries>
         <package android:name="com.google.android.youtube" />
@@ -32,6 +35,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".service.ReminderReceiver"
+            android:exported="false" />
 
         <service
             android:name=".service.BlockerService"

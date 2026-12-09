@@ -14,10 +14,12 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
+import com.ruko.app.core.Detection
 import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
 import com.ruko.app.data.CrashLog
+import com.ruko.app.data.DetectionReport
 import com.ruko.app.data.Store
 import com.ruko.app.ui.PauseFlow
 import com.ruko.app.ui.RukoTheme
@@ -40,6 +42,7 @@ class BlockerService : AccessibilityService() {
     private var alive = false
     private var scanPending = false
     private var lastScanAt = 0L
+    private var lastReportAt = 0L
 
     /** The target app currently in front, or null. */
     private var foreground: TargetApp? = null
@@ -69,6 +72,7 @@ class BlockerService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         CrashLog.note(this, "service connected")
+        runCatching { Reminder.clear(this) }
         if (alive) return
         try {
             store = Store(this)
@@ -118,6 +122,7 @@ class BlockerService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         CrashLog.note(this, "onUnbind (system disconnected the service)")
+        runCatching { Reminder.schedule(this) }
         return super.onUnbind(intent)
     }
 
@@ -139,9 +144,16 @@ class BlockerService : AccessibilityService() {
     private fun requestScan() {
         if (scanPending || overlay.isShowing) return
         scanPending = true
-        val wait = (lastScanAt + MIN_SCAN_GAP_MS - SystemClock.elapsedRealtime()).coerceAtLeast(0)
+        // Read the settings here on the main thread; the scan thread only gets copies.
+        val extra = TargetApp.entries.associateWith { Detection.parseExtra(store.extraIds(it)) }
+        val now = SystemClock.elapsedRealtime()
+        val reportOn = store.detectionReport && now - lastReportAt >= REPORT_GAP_MS
+        if (reportOn) lastReportAt = now
+        val wait = (lastScanAt + MIN_SCAN_GAP_MS - now).coerceAtLeast(0)
         scanner.postDelayed({
-            val player = runCatching { rootInActiveWindow?.let { ScreenScanner.playerOnScreen(it) } }.getOrNull()
+            val report = if (reportOn) StringBuilder() else null
+            val player = runCatching { rootInActiveWindow?.let { ScreenScanner.playerOnScreen(it, extra, report) } }.getOrNull()
+            if (report != null && report.isNotEmpty()) DetectionReport.append(applicationContext, report.toString())
             main.post {
                 scanPending = false
                 lastScanAt = SystemClock.elapsedRealtime()
@@ -259,6 +271,7 @@ class BlockerService : AccessibilityService() {
     private companion object {
         const val TICK_MS = 1500L
         const val MIN_SCAN_GAP_MS = 400L
+        const val REPORT_GAP_MS = 1500L
         const val SWIPE_DEBOUNCE_MS = 700L
         const val AFTER_BACK_MS = 2500L
     }

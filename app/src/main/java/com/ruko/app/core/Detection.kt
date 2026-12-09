@@ -31,7 +31,15 @@ object Detection {
         "reels_viewer", "reels_video", "reels_clip"
     )
 
-    fun classify(app: TargetApp, viewId: String, description: String): Kind {
+    /** Shortest piece of a view ID the user may add; shorter pieces would match too many views. */
+    const val MIN_EXTRA_ID = 4
+
+    /** "new_pager, abc" -> ["new_pager"]. The IDs the user typed in Detection tools. */
+    fun parseExtra(raw: String): List<String> =
+        raw.split(',', ' ', '\n').map { it.trim().lowercase() }.filter { it.length >= MIN_EXTRA_ID }
+
+    /** [extraPlayerIds] are matched in addition to the built-in rules. A safe screen still wins. */
+    fun classify(app: TargetApp, viewId: String, description: String, extraPlayerIds: List<String> = emptyList()): Kind {
         // "com.instagram.android:id/clips_video" -> "clips_video"
         val id = viewId.lowercase().substringAfter(":id/")
         val desc = description.lowercase()
@@ -42,6 +50,8 @@ object Detection {
             TargetApp.SNAPCHAT -> snapchatSafe
         }
         if (safe.any { it in id }) return Kind.SAFE
+
+        if (extraPlayerIds.any { it in id }) return Kind.PLAYER
 
         // Bottom bars, tabs and buttons are never the player itself.
         if (navWords.any { it in id }) return Kind.OTHER
