@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Ruko Detection tools</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600;800&display=swap">
+<style>body{margin:0}a{color:#15211C;text-decoration:none}a:hover{color:#15211C}</style>
+</helmet>
+<div style="width: 390px; height: 1150px; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: #F2F4F1; color: #15211C; font-family: 'Anek Devanagari', sans-serif">
+<a href="Main.dc.html" style="min-height: 48px; display: flex; align-items: center; align-self: flex-start; padding: 0 12px; border-radius: 24px; font-size: 17px; font-weight: 600">← वापस</a>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.25; font-weight: 800">पहचान जाँचने के tools</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.45; color: #3E4B44">अगर Shorts या Reels न रुकें: नीचे report चालू करें, उस app में video कुछ second देखें, फिर यहाँ लौटकर Copy करें और भेज दें। इसमें सिर्फ़ view ID, class और size होता है, screen का text नहीं।</p>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<label style="display: flex; align-items: center; gap: 12px; min-height: 60px">
+<span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 18px; font-weight: 600">Detection report</span><span style="font-size: 15px; color: #55635B">काम होने पर बंद कर दें</span></span>
+<input type="checkbox" checked style="width: 24px; height: 24px; accent-color: #15211C">
+</label>
+<div style="background: #F2F4F1; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px">
+<div style="font: 400 12px/16px ui-monospace, Menlo, monospace; color: #3E4B44">16:41:07 YouTube Shorts screen 1080x2400</div>
+<div style="font: 400 12px/16px ui-monospace, Menlo, monospace; color: #3E4B44">  FrameLayout | id=reel_recycler | 1080x2220 | PLAYER</div>
+<div style="font: 400 12px/16px ui-monospace, Menlo, monospace; color: #3E4B44">  View | id=- | 1080x2400 | OTHER</div>
+<div style="font: 400 12px/16px ui-monospace, Menlo, monospace; color: #3E4B44">  -&gt; PLAYER found</div>
+</div>
+<button type="button" style="min-height: 48px; border: 0; border-radius: 24px; background: #15211C; color: #F2F4F1; font: 600 17px 'Anek Devanagari', sans-serif">Report copy करें</button>
+<button type="button" style="min-height: 48px; border: 2px solid #15211C; border-radius: 24px; background: #FFFFFF; color: #15211C; font: 600 16px 'Anek Devanagari', sans-serif">Report हटाएँ</button>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 20px; font-weight: 800">अपने view ID जोड़ें</div>
+<div style="font-size: 14px; line-height: 1.4; color: #55635B">हर app के लिए ID का खास हिस्सा (कम से कम 4 अक्षर), कॉमा से अलग।</div>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: #3E4B44">YouTube Shorts
+<input type="text" placeholder="जैसे: reel_recycler" style="width: 100%; box-sizing: border-box; min-height: 48px; border: 2px solid #15211C; border-radius: 16px; padding: 0 14px; background: #FFFFFF; color: #15211C; font: 400 16px 'Anek Devanagari', sans-serif">
+</label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: #3E4B44">Instagram Reels
+<input type="text" placeholder="जैसे: clips_viewer" style="width: 100%; box-sizing: border-box; min-height: 48px; border: 2px solid #15211C; border-radius: 16px; padding: 0 14px; background: #FFFFFF; color: #15211C; font: 400 16px 'Anek Devanagari', sans-serif">
+</label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: #3E4B44">Snapchat Spotlight
+<input type="text" placeholder="जैसे: spotlight" style="width: 100%; box-sizing: border-box; min-height: 48px; border: 2px solid #15211C; border-radius: 16px; padding: 0 14px; background: #FFFFFF; color: #15211C; font: 400 16px 'Anek Devanagari', sans-serif">
+</label>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1150}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
