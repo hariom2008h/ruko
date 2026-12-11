@@ -90,3 +90,23 @@ User chahta hai: users badhein to view ID apne aap detect hon, database me chali
 **Keemat/shart:** INTERNET permission chahiye (abhi Ruko me nahi hai, "kuch bahar nahi jaata" ka waada badalna padega, user hi faisla kare). Data jama karna DPDP ke daayre me aa sakta hai: pehle notice/consent, koi user pehchaan nahi. Backend ke liye user ka Supabase (Kamhai wala) ek option hai; ya GitHub par signed `rules.json` (bina database ke sabse sasta shuruaat).
 
 **Sujhaya raasta:** Charan 0 (abhi, bina internet): app version report me, shadow pager signal, "galat roka" button. Charan 1: user ke kehne par INTERNET + signed rules.json (haath se update, app bas laaye). Charan 2: anonymous opt-in reports + server par candidate ginti, insaan review ke saath. Charan 3: jab kaafi users aur bharosa ho, tab auto-promotion.
+
+## Signed rules + INTERNET (11 Dec, user ki "haan": internet permission theek, DPDP ke andar chalega)
+
+**User ka faisla:** INTERNET permission do, aur DPDP Act ke daayre me aaye to bhi theek. `CLAUDE.md` ka rule isi ke mutabik badla gaya.
+
+**Kya ban gaya (CI me test + build pass, commit 680a03c; PHONE PAR JAANCHA NAHI):**
+- Manifest me `INTERNET`. `service_description` sach rakha: screen ka kuch save/bheja nahi jata, Ruko sirf signed view-ID list download karta hai.
+- `rules/rules.txt` (shuru me khaali, `version 1`) + `rules/README.md` (phone se edit karne ka tareeka). Format: `version 3`, `youtube player new_pager`, `instagram safe story_card`. Ye file sirf JODTI hai; app ke andar ke pakke SAFE rules hata nahi sakti, aur SAFE hamesha PLAYER par bhaari rehta hai.
+- `core/RuleSet.kt`, `core/RulesVerifier.kt`, `data/RemoteRules.kt` (upar ARCHITECTURE me). Din me ek baar fetch (fail ho to 1 ghante baad dobara), purane version par wapas nahi jata, sab kuch "Service ka log" card me likhta hai (`rules: ...` lines). Request me koi ID/cookie nahi, user agent sirf "Ruko" (default se phone ka model leak hota). Server (GitHub) ko network address dikhta hai, jo har request me hota hai.
+- `Detection.classify` me `extraSafeIds`. `BlockerService` me rules mile-jule (user ke extra IDs + rules ke).
+- Detection report ki pehli line me ab target app ka version aur rules ka version aata hai (`app v19.x, rules v0`). Report me `pager-like:` line (ID-se-azaad signal) aur "pager-like view hai par PLAYER nahi mila: shayad ID badli" ka sandesh. Ye SIRF report me hai, kuch pause nahi karta.
+- `.github/workflows/sign-rules.yml`: `rules/rules.txt` badalne par `rules.txt.sig` banata hai. Secret `RULES_SIGNING_KEY` na ho to kuch nahi karta (chalaya, "No signing key yet" aaya). `build.yml` ab `rules/**` badalne par APK dobara nahi banata.
+- Tests: `RulesTest.kt` (parse, galat file, safe > player, signature sahi/galat/bina key, pager signal).
+
+**ROKA HUA (user ke kehne par):** signing key banana aur uska private hissa GitHub secret `RULES_SIGNING_KEY` (repo `hariom2008h/ruko`) me rakhna. Ek safety check ne block kiya, isliye maine dusre tareeke se koshish NAHI ki. Jab tak ye nahi hota: `RemoteRules.PUBLIC_KEY` khaali, app kuch download nahi karta, `rules.txt.sig` nahi hai. Key banane ke baad: (1) public key (base64) `PUBLIC_KEY` me, (2) `rules.txt.sig` banwana (workflow "Sign rules" ko `Run workflow` dabao), (3) ek test rules file chala kar "Service ka log" me `rules: updated to version N` dekhna, (4) rules wala kaam phone par pakka karna. Private key kabhi repo ya chat me nahi aani chahiye.
+
+**Abhi baaki (user ki "haan" aur design ke baad):**
+- "Ruko ne galat roka" button (overlay ka UI badalna: pehle design, WORKFLOW.md).
+- Charan 2: users se anonymous opt-in reports (backend, DPDP notice + consent screen, design pehle). Charan 3: server par candidate ginti, phir auto-promotion.
+- Pager signal ko report se aage pause tak tabhi badhana jab asli phone par jaanch ho jaye.

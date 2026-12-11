@@ -11,6 +11,9 @@ Sab `app/src/main/java/com/ruko/app/` mein.
 | `data/Store.kt` | SharedPreferences: settings aur aaj ke aankde |
 | `data/CrashLog.kt` | Aakhri error phone par `last_error.txt` me (kahin bheja nahi jaata) |
 | `service/Reminder.kt` | `ServiceState` (service ON hai?), `Reminder` (alarm + notification), `ReminderReceiver` |
+| `core/RuleSet.kt` | Signed rules file ka text parse karna (`version N`, `<app> <player|safe> <id>`); ek galat line = poori file bekaar |
+| `core/RulesVerifier.kt` | ECDSA P-256 signature jaanchna (public key khaali ho to kabhi valid nahi) |
+| `data/RemoteRules.kt` | App ka AKELA internet ka kaam: din me ek baar `rules/rules.txt` + `.sig` GitHub se, signature theek ho tab hi cache. `PUBLIC_KEY` khaali = kuch download nahi |
 | `data/DetectionReport.kt` | Detection tools ki report ki file (sirf ID, class, size) |
 | `ui/DetectionScreen.kt` | Report chalu/copy/hatao aur apne view ID jodna |
 | `RukoApp.kt` | Application: koi bhi crash `CrashLog` me likhta hai |
