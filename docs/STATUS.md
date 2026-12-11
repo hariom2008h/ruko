@@ -110,3 +110,19 @@ User chahta hai: users badhein to view ID apne aap detect hon, database me chali
 - "Ruko ne galat roka" button (overlay ka UI badalna: pehle design, WORKFLOW.md).
 - Charan 2: users se anonymous opt-in reports (backend, DPDP notice + consent screen, design pehle). Charan 3: server par candidate ginti, phir auto-promotion.
 - Pager signal ko report se aage pause tak tabhi badhana jab asli phone par jaanch ho jaye.
+
+## Faltu buttons hatana: har phone par sirf kaam ke button (11 Dec, user ka sawaal; SIRF PLAN, kuch bana nahi)
+
+**Samasya (sach):** abhi Setup ke teesre card me "Auto-start" aur "Battery saver" ke do button HAR phone par dikhte hain. Xiaomi ke bahar wo `openOrAppInfo` se sirf App info khol dete hain. User ko ye unprofessional lagta hai (HyperOS par battery optimize wala option bhi nahi dikhta).
+
+**Android kya padh sakta hai:**
+- Battery optimization: padh sakte hain (`PowerManager.isIgnoringBatteryOptimizations`, code me pehle se). Ho chuka to tick dikhao.
+- Auto-start: ON/OFF padhne ka koi public Android tareeka NAHI. Sirf yeh pata chal sakta hai ki phone par company ki wo screen khul sakti hai ya nahi (`resolveActivity`; Android 11+ me uske liye `<queries>` me company ka package likhna padega, warna galat "nahi hai" aayega). Hidden tareeke (jaise Xiaomi AppOps) supported nahi, upar se bharosa nahi; unpar nirbhar nahi hona.
+- "Accessibility ON karte hi OS khud battery/auto-start de deta hai": kuch phones par ho sakta hai, jaanchaa nahi hai. Battery wali me tick se apne aap pakda jayega; auto-start wali me nahi, use natije se dekhna padega.
+
+**Plan:**
+1. `core/Oem.kt` (Android se alag, tests ke saath): `Build.MANUFACTURER` se tay kare ki kaunsi screens is company ke liye hain (Xiaomi/Redmi/Poco, Oppo/Realme/OnePlus, Vivo, Huawei/Honor, Samsung...). Components purane app ke `openAutoStartSettings` aur `docs/HYPEROS_REPORT.md` se; JAANCHE NAHI GAYE.
+2. Button tabhi dikhe jab (a) phone us company ka ho, (b) screen khul sake, (c) abhi zaroorat ho. Warna button dikhe hi nahi.
+3. Setup do hisse: "Zaroori" (Accessibility, Overlay, Notification: sab phone par) aur "Ruko band ho jaye to" (battery, auto-start), jo chhupa rehta hai aur tab khulta hai jab phone aggressive company ka ho ya Ruko ne khud dekha ki service bina wajah band hui (`ApplicationExitInfo` aur Reminder pehle se hain). Saaf phone (Pixel, Motorola) par kuch extra nahi.
+4. Har OS par jaanchna mumkin nahi (sirf user ka Redmi Note 13 Pro hai). Isliye galti hone par button bas chhupe, kuch toote nahi. Log me "Phone info" line jodna (company, model, Android version, kaunsi screens khul sakti hain) taaki kisi aur phone par APK chala kar wo line bheji ja sake.
+5. Design pehle (WORKFLOW.md): Setup ka naya design dikhao, user ki "haan" ke baad code. Aage chalkar anonymous reports me bhi ye "phone info" aa sakti hai.
