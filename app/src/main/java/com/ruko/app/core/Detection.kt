@@ -38,8 +38,17 @@ object Detection {
     fun parseExtra(raw: String): List<String> =
         raw.split(',', ' ', '\n').map { it.trim().lowercase() }.filter { it.length >= MIN_EXTRA_ID }
 
-    /** [extraPlayerIds] are matched in addition to the built-in rules. A safe screen still wins. */
-    fun classify(app: TargetApp, viewId: String, description: String, extraPlayerIds: List<String> = emptyList()): Kind {
+    /**
+     * [extraPlayerIds] and [extraSafeIds] (typed by the user, or from the signed rules file) are matched in addition
+     * to the built-in rules. A safe screen always wins over a player.
+     */
+    fun classify(
+        app: TargetApp,
+        viewId: String,
+        description: String,
+        extraPlayerIds: List<String> = emptyList(),
+        extraSafeIds: List<String> = emptyList()
+    ): Kind {
         // "com.instagram.android:id/clips_video" -> "clips_video"
         val id = viewId.lowercase().substringAfter(":id/")
         val desc = description.lowercase()
@@ -49,7 +58,7 @@ object Detection {
             TargetApp.INSTAGRAM -> instagramSafe
             TargetApp.SNAPCHAT -> snapchatSafe
         }
-        if (safe.any { it in id }) return Kind.SAFE
+        if (safe.any { it in id } || extraSafeIds.any { it in id }) return Kind.SAFE
 
         if (extraPlayerIds.any { it in id }) return Kind.PLAYER
 
@@ -70,6 +79,27 @@ object Detection {
                 "spotlight" in id || ("spotlight" in desc && "tab" !in desc && "button" !in desc)
         }
         return if (isPlayer) Kind.PLAYER else Kind.OTHER
+    }
+
+    /**
+     * True when a scrolling container fills the screen and shows exactly one full page at a time. That is how
+     * Shorts, Reels and Spotlight are built, whatever their view IDs are called. It is only used to write a
+     * hint into the Detection report. It never pauses anything.
+     *
+     * @param childSizes width and height of each visible child of the container.
+     */
+    fun looksLikePager(
+        containerWidth: Int,
+        containerHeight: Int,
+        screenWidth: Int,
+        screenHeight: Int,
+        childSizes: List<Pair<Int, Int>>
+    ): Boolean {
+        if (!fillsScreen(containerWidth, containerHeight, screenWidth, screenHeight)) return false
+        fun isPage(size: Pair<Int, Int>) = size.first >= containerWidth * 0.9 && size.second >= containerHeight * 0.9
+        val pages = childSizes.count { isPage(it) }
+        val halfPages = childSizes.count { !isPage(it) && it.second >= containerHeight * 0.5 }
+        return pages == 1 && halfPages == 0
     }
 
     /** Feed videos and carousels are smaller than this; a full-screen player is not. */

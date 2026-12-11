@@ -1,0 +1,31 @@
+name: Sign rules
+
+on:
+  push:
+    branches: [ "main" ]
+    paths: [ 'rules/rules.txt' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign rules/rules.txt
+        env:
+          RULES_SIGNING_KEY: ${{ secrets.RULES_SIGNING_KEY }}
+        run: |
+          if [ -z "$RULES_SIGNING_KEY" ]; then
+            echo "No signing key yet, nothing signed."
+            exit 0
+          fi
+          printf '%s\n' "$RULES_SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
+          openssl dgst -sha256 -sign "$RUNNER_TEMP/key.pem" rules/rules.txt | base64 -w0 > rules/rules.txt.sig
+          rm -f "$RUNNER_TEMP/key.pem"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add rules/rules.txt.sig
+          git diff --cached --quiet || (git commit -m "Sign rules [skip ci]" && git push)

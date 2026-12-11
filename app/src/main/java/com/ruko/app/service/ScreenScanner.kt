@@ -15,17 +15,24 @@ object ScreenScanner {
     /**
      * The app whose short-video player fills the screen, or null. Reads view IDs, descriptions and sizes only.
      *
-     * @param extraIds view-ID pieces the user added, per app.
+     * @param extraIds view-ID pieces that mean "player", per app (typed by the user, or from the signed rules).
      * @param report when not null, gets a line for each large or recognised view: class, ID, size and what it was
      *   taken for. The text and descriptions of views are never written.
+     * @param extraSafeIds view-ID pieces that mean "never pause here", per app (from the signed rules).
+     * @param appVersions the installed version of each target app, written in the report's first line.
+     * @param rulesVersion version of the signed rules in use (0 = none), also written there.
      */
     fun playerOnScreen(
         root: AccessibilityNodeInfo,
         extraIds: Map<TargetApp, List<String>> = emptyMap(),
-        report: StringBuilder? = null
+        report: StringBuilder? = null,
+        extraSafeIds: Map<TargetApp, List<String>> = emptyMap(),
+        appVersions: Map<TargetApp, String> = emptyMap(),
+        rulesVersion: Int = 0
     ): TargetApp? {
         val app = TargetApp.fromPackage(root.packageName?.toString().orEmpty()) ?: return null
         val extra = extraIds[app].orEmpty()
+        val extraSafe = extraSafeIds[app].orEmpty()
         val screen = Rect().also { root.getBoundsInScreen(it) }
         val screenArea = screen.width().toLong() * screen.height()
         val bounds = Rect()
@@ -33,8 +40,12 @@ object ScreenScanner {
         queue.add(root)
         var visited = 0
         var found = false
+        var pagerHint = false
 
-        report?.append("${LocalTime.now().withNano(0)} ${app.label} screen ${screen.width()}x${screen.height()}\n")
+        report?.append(
+            "${LocalTime.now().withNano(0)} ${app.label} app v${appVersions[app].orEmpty().ifEmpty { "?" }}, " +
+                "rules v$rulesVersion, screen ${screen.width()}x${screen.height()}\n"
+        )
 
         while (queue.isNotEmpty() && visited < MAX_NODES) {
             val node = queue.removeFirst()
@@ -42,7 +53,7 @@ object ScreenScanner {
             if (!node.isVisibleToUser) continue
 
             val id = node.viewIdResourceName.orEmpty()
-            val kind = Detection.classify(app, id, node.contentDescription?.toString().orEmpty(), extra)
+            val kind = Detection.classify(app, id, node.contentDescription?.toString().orEmpty(), extra, extraSafe)
             if (report != null && report.length < MAX_REPORT_CHARS) {
                 node.getBoundsInScreen(bounds)
                 val big = bounds.width().toLong() * bounds.height() * 4 >= screenArea
@@ -50,6 +61,20 @@ object ScreenScanner {
                     val cls = node.className?.toString().orEmpty().substringAfterLast('.')
                     val shortId = id.substringAfter(":id/").ifEmpty { "-" }
                     report.append("  $cls | id=$shortId | ${bounds.width()}x${bounds.height()} | $kind\n")
+                }
+            }
+            if (report != null && report.length < MAX_REPORT_CHARS && node.isScrollable) {
+                val box = Rect().also { node.getBoundsInScreen(it) }
+                if (Detection.fillsScreen(box.width(), box.height(), screen.width(), screen.height())) {
+                    val sizes = (0 until node.childCount).mapNotNull { node.getChild(it) }.filter { it.isVisibleToUser }.map {
+                        val childBox = Rect().also { r -> it.getBoundsInScreen(r) }
+                        childBox.width() to childBox.height()
+                    }
+                    if (Detection.looksLikePager(box.width(), box.height(), screen.width(), screen.height(), sizes)) {
+                        pagerHint = true
+                        val cls = node.className?.toString().orEmpty().substringAfterLast('.')
+                        report.append("  pager-like: $cls | id=${id.substringAfter(":id/").ifEmpty { "-" }} | ${box.width()}x${box.height()}\n")
+                    }
                 }
             }
             if (kind == Detection.Kind.SAFE) {
@@ -66,6 +91,7 @@ object ScreenScanner {
             }
         }
         report?.append(if (found) "  -> PLAYER found\n" else "  -> no player\n")
+        if (!found && pagerHint) report?.append("  -> a pager-like view is on screen but no PLAYER was found: maybe the ID changed\n")
         return if (found) app else null
     }
 }

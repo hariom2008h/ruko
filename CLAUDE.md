@@ -22,7 +22,7 @@ Kaam shuru karne se pehle `docs/STATUS.md` padho. Baaki docs zaroorat ke hisaab 
 ## Code ke niyam
 
 - Kotlin + Jetpack Compose. Naya library tabhi jodo jab sach mein zaroorat ho.
-- **Internet permission mat jodo** jab tak user na kahe. App ka waada hai ki kuch bahar nahi jaata.
+- **INTERNET permission:** user ne 11 Dec 2026 ko di (DPDP ke andar rehkar). Sirf `data/RemoteRules.kt` use kare: signed rules file din me ek baar GitHub se laana. App ka waada: screen ka kuch bhi (text, view ID) aur user ki koi pehchaan bahar nahi jaati. Koi nayi network wali cheez (reports upload, analytics) user ke kehne aur DPDP notice/consent ke baad hi, usse pehle nahi.
 - Screen se sirf view ID, description aur size padhe jaate hain. Screen ka text save mat karo.
 - Har dikhne wala shabd `core/Strings.kt` mein, teeno bhashaon mein. UI file mein seedha text mat likho.
 - `core/` mein Android import mat karo, taaki test chal sakein. Naya rule = naya test.

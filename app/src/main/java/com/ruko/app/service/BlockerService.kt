@@ -20,6 +20,7 @@ import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
 import com.ruko.app.data.CrashLog
 import com.ruko.app.data.DetectionReport
+import com.ruko.app.data.RemoteRules
 import com.ruko.app.data.Store
 import com.ruko.app.ui.PauseFlow
 import com.ruko.app.ui.RukoTheme
@@ -43,6 +44,8 @@ class BlockerService : AccessibilityService() {
     private var scanPending = false
     private var lastScanAt = 0L
     private var lastReportAt = 0L
+    private var lastRulesTickAt = 0L
+    private val appVersions = mutableMapOf<TargetApp, String>()
 
     /** The target app currently in front, or null. */
     private var foreground: TargetApp? = null
@@ -60,6 +63,11 @@ class BlockerService : AccessibilityService() {
         override fun run() {
             guard("ticker") {
                 if (foreground != null && getSystemService(PowerManager::class.java).isInteractive) requestScan()
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastRulesTickAt >= RULES_TICK_MS) {
+                    lastRulesTickAt = now
+                    RemoteRules.refreshIfDue(this@BlockerService)
+                }
             }
             main.postDelayed(this, TICK_MS)
         }
@@ -90,6 +98,7 @@ class BlockerService : AccessibilityService() {
             alive = true
             main.postDelayed(ticker, TICK_MS)
             CrashLog.note(this, "service setup ok")
+            runCatching { RemoteRules.load(this) }
             runCatching { Reminder.showRunning(this) }
         } catch (e: Throwable) {
             // Write down why, instead of crashing and being switched off by Android.
@@ -150,18 +159,25 @@ class BlockerService : AccessibilityService() {
     private fun isKeyboard(source: String): Boolean =
         getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.packageName == source }
 
+    private fun versionOf(app: TargetApp): String = appVersions.getOrPut(app) {
+        runCatching { packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull().orEmpty()
+    }
+
     private fun requestScan() {
         if (scanPending || overlay.isShowing) return
         scanPending = true
         // Read the settings here on the main thread; the scan thread only gets copies.
-        val extra = TargetApp.entries.associateWith { Detection.parseExtra(store.extraIds(it)) }
+        val remote = RemoteRules.current
+        val extra = TargetApp.entries.associateWith { Detection.parseExtra(store.extraIds(it)) + remote.playerIds[it].orEmpty() }
+        val extraSafe = TargetApp.entries.associateWith { remote.safeIds[it].orEmpty() }
         val now = SystemClock.elapsedRealtime()
         val reportOn = store.detectionReport && now - lastReportAt >= REPORT_GAP_MS
         if (reportOn) lastReportAt = now
+        val versions = if (reportOn) TargetApp.entries.associateWith { versionOf(it) } else emptyMap()
         val wait = (lastScanAt + MIN_SCAN_GAP_MS - now).coerceAtLeast(0)
         scanner.postDelayed({
             val report = if (reportOn) StringBuilder() else null
-            val player = runCatching { rootInActiveWindow?.let { ScreenScanner.playerOnScreen(it, extra, report) } }.getOrNull()
+            val player = runCatching { rootInActiveWindow?.let { ScreenScanner.playerOnScreen(it, extra, report, extraSafe, versions, remote.version) } }.getOrNull()
             if (report != null && report.isNotEmpty()) DetectionReport.append(applicationContext, report.toString())
             main.post {
                 scanPending = false
@@ -281,6 +297,7 @@ class BlockerService : AccessibilityService() {
         const val TICK_MS = 1500L
         const val MIN_SCAN_GAP_MS = 400L
         const val REPORT_GAP_MS = 1500L
+        const val RULES_TICK_MS = 10 * 60 * 1000L
         const val SWIPE_DEBOUNCE_MS = 700L
         const val AFTER_BACK_MS = 2500L
     }

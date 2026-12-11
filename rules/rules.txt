@@ -1,0 +1,7 @@
+# Ruko: extra view IDs. One rule per line: <app> <player|safe> <id piece>
+# app: youtube, instagram or snapchat.
+# player = a short-video player. safe = a screen that must never be paused (camera, stories, chat).
+# Each ID piece needs at least 4 characters (a-z, 0-9, _ and .). One wrong line makes the whole file invalid.
+# Built-in rules cannot be removed from here; this file only adds.
+# Raise the version number by 1 on every change, or phones keep the old list.
+version 1
