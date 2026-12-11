@@ -59,3 +59,17 @@ Alag `ruko` repository abhi nahi bani hai. User banaye to code wahan le jaana ha
 ## Design ka link
 
 https://claude.ai/artifact/UTtwo17bQxBLpyMfx3MGyw (sirf owner ke account se khulega, jab tak share na ho)
+
+## Detection: report kaise bani aur platform ki view ID badal jaye to (11 Dec, user ka sawaal)
+
+**Report kaise banti hai:** Rules -> Detection tools me "Detection report" ON karo. Tab har baar jab Ruko YouTube/Instagram/Snapchat ki screen scan karta hai (kam se kam 1.5 second ke gap par), `ScreenScanner.playerOnScreen` screen ke dikhne wale views ko chalta hai (max 2000). Har view ke liye `Detection.classify` PLAYER / SAFE / OTHER batata hai. Report me sirf wo lines aati hain jo bade (screen ke chauthai hisse se zyada) ya pehchane hue hain: `class | id | chaudai x lambai | kind`. Upar ek line: time, app, screen size. Neeche: "PLAYER found", "no player" ya "safe screen, no pause". Screen ka text/description kabhi nahi likha jata. File `detection_report.txt`, app ke private folder me, aakhri 6000 akshar.
+
+**Kamzori (sach):** YouTube ki pehchaan sirf view ID se hai (`reel_recycler`, `shorts_*player`). Instagram/Snapchat me ID ke saath description ("reels", "clips", "spotlight") bhi dekhta hai, par wo app ki bhasha par nirbhar hai (Hindi me nahi milega). ID kisi bhi app update par badal sakti hai.
+
+**Abhi maujood bachaav:** (1) Detection tools me "extra IDs" box: nayi ID user khud daal sakta hai, naya APK nahi chahiye. (2) Report se pata chalta hai kaunsi ID daalni hai. (3) Poora screen bhar player hona (75%) alag se check hota hai.
+
+**Aage ke idea (user ne abhi chuna nahi, kuch bhi bana nahi):**
+- E. Report ki header me target app ka version likhna, taaki pata chale kis update se tuta. Chhota kaam.
+- A. ID-se-azaad dusra signal: scroll hone wali list jisme ek hi child lagbhag poori screen ka ho (Shorts/Reels/Spotlight pager ki pehchaan). Pehle sirf "shadow mode" me: report me likho ki "pager jaisa dikha par classify ne nahi pakda", pause na karo. Asli phone par jaanch ke baad hi chalu karo (CLAUDE.md niyam). False positive ka khatra: story viewer, full-screen cheezein.
+- B. Internet se ID list laana: INTERNET permission chahiye, Ruko ke "kuch bahar nahi jaata" waade ke khilaaf. Sirf user ke kehne par.
+- C. Tez update tareeka: rules ek hi file `Detection.kt` me, test ke saath. Toot-ne par user report bheje, ID badli jaye, GitHub Actions kuch minute me APK bana de.
