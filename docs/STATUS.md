@@ -73,3 +73,20 @@ https://claude.ai/artifact/UTtwo17bQxBLpyMfx3MGyw (sirf owner ke account se khul
 - A. ID-se-azaad dusra signal: scroll hone wali list jisme ek hi child lagbhag poori screen ka ho (Shorts/Reels/Spotlight pager ki pehchaan). Pehle sirf "shadow mode" me: report me likho ki "pager jaisa dikha par classify ne nahi pakda", pause na karo. Asli phone par jaanch ke baad hi chalu karo (CLAUDE.md niyam). False positive ka khatra: story viewer, full-screen cheezein.
 - B. Internet se ID list laana: INTERNET permission chahiye, Ruko ke "kuch bahar nahi jaata" waade ke khilaaf. Sirf user ke kehne par.
 - C. Tez update tareeka: rules ek hi file `Detection.kt` me, test ke saath. Toot-ne par user report bheje, ID badli jaye, GitHub Actions kuch minute me APK bana de.
+
+## Bada vision: ID apne aap seekhna, bina naye APK ke (11 Dec, user ka sawaal; SIRF IDEA, kuch bana nahi, faisla baaki)
+
+User chahta hai: users badhein to view ID apne aap detect hon, database me chali jayein, har baar naya APK na nikalna pade, Shorts/Reels/Spotlight kabhi blocking band na ho, aur Stories/Camera par galti se block na ho.
+
+**Sach:** "kabhi fail na ho" mumkin nahi (app update, A/B test me alag users ko alag ID, ID ka naam badalna). Mumkin hai: jaldi pakadna, jaldi theek karna, aur galti ka nuksaan chhota rakhna. Dono galtiyan ek saath zero nahi hoti: galat block (Stories/Camera) aur chhoota block (Shorts nikal gaya). Faisla chahiye ki kaunsi zyada buri hai. Suggestion: galat block ko zyada buri maano, "Ruko ne galat roka" ka button rakho.
+
+**Kaise ban sakta hai (charan):**
+1. Rules server par (ek table: app, app version, PLAYER ID, SAFE ID). App din me ek baar signed JSON laaye. Chhote staged rollout se (pehle thode users), rollback ke saath.
+2. Device par ID-se-azaad signal (scroll hone wala pager, ek page poori screen) + app ka version, report me.
+3. Users se anonymous report (sirf app, version, ID, class, size; koi text/user pehchaan nahi), pehle opt-in. Jab kai alag devices wahi ID dikhayein tab "candidate" bane. Shuru me insaan (user) review kare, bharosa hone par hi poori tarah automatic.
+4. Surakha: SAFE list hamesha PLAYER par bhaari rahe, server sirf PLAYER ID jod sake (SAFE hata na sake), kam se kam kitne alag devices chahiye (zehar daalne se bachne ke liye), rules par signature, kill switch. Ruko sirf 3 target apps scan karta hai, to galti ka daayra chhota hai.
+5. Tootne ka pata: "pager jaisa dikha par PLAYER nahi mila" ka ginti, jo badh jaye to alert.
+
+**Keemat/shart:** INTERNET permission chahiye (abhi Ruko me nahi hai, "kuch bahar nahi jaata" ka waada badalna padega, user hi faisla kare). Data jama karna DPDP ke daayre me aa sakta hai: pehle notice/consent, koi user pehchaan nahi. Backend ke liye user ka Supabase (Kamhai wala) ek option hai; ya GitHub par signed `rules.json` (bina database ke sabse sasta shuruaat).
+
+**Sujhaya raasta:** Charan 0 (abhi, bina internet): app version report me, shadow pager signal, "galat roka" button. Charan 1: user ke kehne par INTERNET + signed rules.json (haath se update, app bas laaye). Charan 2: anonymous opt-in reports + server par candidate ginti, insaan review ke saath. Charan 3: jab kaafi users aur bharosa ho, tab auto-promotion.
