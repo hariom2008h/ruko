@@ -126,3 +126,15 @@ User chahta hai: users badhein to view ID apne aap detect hon, database me chali
 3. Setup do hisse: "Zaroori" (Accessibility, Overlay, Notification: sab phone par) aur "Ruko band ho jaye to" (battery, auto-start), jo chhupa rehta hai aur tab khulta hai jab phone aggressive company ka ho ya Ruko ne khud dekha ki service bina wajah band hui (`ApplicationExitInfo` aur Reminder pehle se hain). Saaf phone (Pixel, Motorola) par kuch extra nahi.
 4. Har OS par jaanchna mumkin nahi (sirf user ka Redmi Note 13 Pro hai). Isliye galti hone par button bas chhupe, kuch toote nahi. Log me "Phone info" line jodna (company, model, Android version, kaunsi screens khul sakti hain) taaki kisi aur phone par APK chala kar wo line bheji ja sake.
 5. Design pehle (WORKFLOW.md): Setup ka naya design dikhao, user ki "haan" ke baad code. Aage chalkar anonymous reports me bhi ye "phone info" aa sakti hai.
+
+## Alag-alag phone/Android version par jaanchna, free (11 Dec, user ka sawaal; web search se, shartein badalti rehti hain)
+
+Koi ek free service nahi jo har company ki ROM (HyperOS, ColorOS, Funtouch/OriginOS, One UI, Realme UI) har Android version par muft chalaye.
+- **Samsung Remote Test Lab:** free, asli Samsung phone browser se, roz limited free credits. Sirf Samsung (One UI).
+- **Firebase Test Lab (Spark, free):** roz kul 15 test run (10 virtual + 5 asli device). Automatic test; "Android Device Streaming" me interactive 30 minute/mahina free. Device list dekhni padegi ki kaunsi company ke phone hain (jaanchi nahi).
+- **AWS Device Farm:** ek baar ka free trial (1000 device minute, limited-time offer; normal 250), baad me $0.17/minute. Asli devices par interactive access bhi hai.
+- **BrowserStack App Live:** free trial bahut chhota (ek purane review me 30 minute). Xiaomi me purane Redmi model dikhe; HyperOS wale hain ya nahi, jaanch nahi.
+- **Emulator (Android Studio, ya GitHub Actions me, repo public hai):** har Android version (26 se 36) free, par SIRF stock Android: "company ki screen na ho to button chhupe" wali jaanch ho sakti hai, company ki screen khulti hai ya nahi ye nahi. GitHub Actions me emulator chalana abhi set nahi kiya.
+- **Asli log (sabse sahi):** dost/parivaar ke alag-alag phone par APK chala kar "Phone info" line bhejna (plan upar). 
+- **dontkillmyapp.com:** company-wise data aur JSON API (har company ka alag JSON), unka tareeka: credit dena aur unhe email karna. Is data se table shuru karna, par Ruko ka apna "screen khulti hai to hi button" check zaroori rahega. Kuch open-source libraries bhi har company ke kai known screens ek-ek karke try karti hain aur na mile to fallback karti hain; wo screens OS version ke saath badalti hain.
+Purane Shorts Blocker se sirf screens ke NAAM ki shuruaati list li jayegi, uska "sab ko sab button dikhana" wala tareeka nahi.
