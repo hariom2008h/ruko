@@ -138,3 +138,11 @@ Koi ek free service nahi jo har company ki ROM (HyperOS, ColorOS, Funtouch/Origi
 - **Asli log (sabse sahi):** dost/parivaar ke alag-alag phone par APK chala kar "Phone info" line bhejna (plan upar). 
 - **dontkillmyapp.com:** company-wise data aur JSON API (har company ka alag JSON), unka tareeka: credit dena aur unhe email karna. Is data se table shuru karna, par Ruko ka apna "screen khulti hai to hi button" check zaroori rahega. Kuch open-source libraries bhi har company ke kai known screens ek-ek karke try karti hain aur na mile to fallback karti hain; wo screens OS version ke saath badalti hain.
 Purane Shorts Blocker se sirf screens ke NAAM ki shuruaati list li jayegi, uska "sab ko sab button dikhana" wala tareeka nahi.
+
+## User ka faisla: jo screen khul nahi sakti uska button nahi (11 Dec, 17:00)
+
+User ne pakka kiya: agar phone me wo setting screen hai hi nahi aur app use khol nahi sakti, to button dikhana hi nahi. Isi rule par Setup banega. Dhyan rakhne ki baatein (jab code likho):
+- `<queries>` me har company ka package/intent likhna zaroori, warna Android 11+ par screen hone par bhi "nahi hai" aayega aur sahi button chhup jayega.
+- Screen "khul sakti hai" (resolve) hone ka matlab "khulegi hi" nahi: khulte waqt error aaye to try/catch, App info par bhejna, aur wo button agli baar na dikhana.
+- Screen hone par bhi button tabhi jab zaroorat ho (jaise battery pehle se theek ho to tick, button nahi).
+- Ulta khatra: phone me setting hai par hamari list me nahi (nayi company ya badla hua raasta) to button nahi dikhega. Isliye ek chhota "Ruko band ho jata hai?" madad wala link rakho jo App info/battery settings khole.
