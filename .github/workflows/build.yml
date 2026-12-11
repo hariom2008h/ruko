@@ -14,9 +14,11 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: gradle
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
       - name: Build debug APK (standard debug key, no secrets)
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: old-code-test-apk
