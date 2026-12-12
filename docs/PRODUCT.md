@@ -40,13 +40,5 @@ soch-samajh kar liya faisla ho. **"वापस चलो" hamesha sabse bada bu
   line me aate hain ("ye bhi supported hain"), bina logo aur bina switch ke. Teeno na hon to saaf
   sandesh. Install/uninstall ka pata app dobara khulne par lagta hai. Jo app nahi hai uski switch-setting yaad rehti hai.
 - Practice screen pehle install app ka naam dikhati hai; koi na ho to "Short video".
-- Kaaran screen par keyboard teen tareeke se hat sakta hai: kahin aur tap, keyboard ka Done, ya
-  text ke neeche "Keyboard हटाएँ" button (jo likhte waqt dikhta hai).
-
-## Purane app se jo nahi liya
-
-Typed password, stealth mode, update checker, Telegram feedback, rozana relief minute,
-floating timer. User ke kehne par hi jodo.
-
-Notification ("Ruko chalu hai" / "Accessibility band hai") aur Detection report baad mein
-user ke kehne par jode gaye (Xiaomi par band hone aur ID badalne ki dikkat ke liye).
+- Kaaran screen par keyboard do tareeke se hat sakta hai: kahin aur tap, ya keyboard ka Done (✓).
+  Alag "Keyboard hatao" button nahi hai (user ko UI kharab lagi, 13 Dec).

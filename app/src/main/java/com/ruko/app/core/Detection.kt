@@ -23,7 +23,9 @@ object Detection {
         "direct_thread", "direct_edit_text", "message_list", "chat_input",
         "camera_shutter", "capture_button", "story_compose"
     )
-    private val youtubeSafe = listOf("shutter", "record_button", "shorts_editor", "shorts_creation")
+    // "shorts_edit" is the Shorts editor (seen in a real report: shorts_edit_container, shorts_edit_player_view).
+    // Its video view looks like a player, so the whole editor must be safe, not only one button inside it.
+    private val youtubeSafe = listOf("shutter", "record_button", "shorts_edit", "shorts_creation")
     private val snapchatSafe = listOf("memories", "camera_capture")
 
     private val instagramPlayers = listOf(

@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -149,11 +148,10 @@ private fun ReasonScreen(
 ) {
     var reason by remember { mutableStateOf("") }
     var minutes by remember { mutableIntStateOf(2) }
-    var typing by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     // This window is not always made smaller by the keyboard, so the buttons below can end up behind it.
-    // That is why the keyboard can be closed here: by a tap anywhere else, by Done, or by the button under the field.
+    // That is why the keyboard can be closed here: by a tap anywhere else, or by Done on the keyboard.
     val closeKeyboard: () -> Unit = {
         focus.clearFocus()
         keyboard?.hide()
@@ -188,7 +186,6 @@ private fun ReasonScreen(
             keyboardActions = KeyboardActions(onDone = { closeKeyboard() }),
             modifier = Modifier
                 .fillMaxWidth()
-                .onFocusChanged { typing = it.isFocused }
                 .semantics { contentDescription = strings.reasonHint },
             decorationBox = { field ->
                 Box(
@@ -204,16 +201,6 @@ private fun ReasonScreen(
                 }
             }
         )
-        if (typing) {
-            PillButton(
-                text = strings.hideKeyboard,
-                onClick = closeKeyboard,
-                modifier = Modifier.fillMaxWidth(),
-                background = Ink,
-                height = 48.dp,
-                fontSize = 17.sp
-            )
-        }
         Text(strings.howLong, fontWeight = FontWeight.SemiBold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Rules.PASS_MINUTES.forEach { choice ->

@@ -44,7 +44,6 @@ class InstalledTest {
             val s = Strings.of(it)
             assertTrue(s.noAppsInstalled.isNotBlank())
             assertTrue(s.shortVideo.isNotBlank())
-            assertTrue(s.hideKeyboard.isNotBlank())
             assertTrue(s.alsoSupported("Snapchat Spotlight").contains("Snapchat Spotlight"))
             assertTrue(s.opened(s.shortVideo).isNotBlank())
         }

@@ -61,6 +61,18 @@ class CoreTest {
     }
 
     @Test
+    fun youtubeShortsEditorIsSafeEvenWithoutItsButtons() {
+        val yt = "com.google.android.youtube:id/"
+        // Ids from a real report of the editor (YouTube 21.47.483). The video view alone looks like a player.
+        assertEquals(Kind.SAFE, Detection.classify(TargetApp.YOUTUBE, yt + "shorts_edit_container", ""))
+        assertEquals(Kind.SAFE, Detection.classify(TargetApp.YOUTUBE, yt + "shorts_edit_player_view", ""))
+        assertEquals(Kind.SAFE, Detection.classify(TargetApp.YOUTUBE, yt + "shorts_editor_sticker_picker_button", ""))
+        // The real feed is still caught.
+        assertEquals(Kind.PLAYER, Detection.classify(TargetApp.YOUTUBE, yt + "reel_recycler", ""))
+        assertEquals(Kind.PLAYER, Detection.classify(TargetApp.YOUTUBE, yt + "shorts_player_page", ""))
+    }
+
+    @Test
     fun onlyFullScreenCounts() {
         assertTrue(Detection.fillsScreen(1080, 2200, 1080, 2400))
         assertFalse(Detection.fillsScreen(1080, 1350, 1080, 2400))
