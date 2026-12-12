@@ -254,3 +254,16 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 - `PauseOverlay.kt` badla nahi.
 
 **Jaanchna baaki (user phone par):** (1) reason screen par type karke dekho: tap-bahar, Done, button teeno se keyboard hatta hai? Phir "देखने दो" aur minute buttons dikhte hain? (2) Home par agar Snapchat nahi hai to uski row gayab aur neeche line dikhti hai? (3) Spotlight ki pehchaan kisi Snapchat wale phone par abhi tak jaanchi nahi gayi, isliye "supported" shabd abhi bharose se nahi.
+
+## Detection report mili: YouTube Shorts BANANE wala hissa (13 Dec, 03:29; user ne phone se copy ki)
+
+**Report ka sach:** sirf YouTube (header "YouTube Shorts app v21.47.483, rules v0", screen 720x1650, upar-neeche 1507/1601/1650 tak badalti). Isme Shorts FEED ka ek bhi scan nahi. Gallery, editor aur camera ke scan hain. **Snapchat ka ek bhi scan nahi.**
+
+**Nateeje (report se):**
+- Gallery (`media_grid_*`, `design_bottom_sheet`): "no player", theek.
+- Editor: `shorts_edit_container` > `edit_video_container` > `shorts_edit_player_view` (720x1280, screen ka ~78%) PLAYER maana gaya, par `shorts_editor_sticker_picker_button` SAFE mila, isliye "safe screen, no pause", theek.
+- Camera: `reel_camera_layout`, `camera_preview_surface` OTHER; `shorts_record_button_view_container` SAFE ("record_button"), theek.
+- Kisi scan me PLAYER mila aur SAFE na mila, aisa is report me nahi dikha, yaani is hisse me galat pause nahi aaya (report sirf aakhri 6000 akshar rakhti hai, pehle ka dikhna zaroori nahi).
+- **Kamzori:** editor sirf ek sticker-button (SAFE) ki wajah se bachta hai. Wo button na dikhe to `shorts_edit_player_view` PLAYER hai aur editor par pause aa sakta hai. Sujhav: `shorts_edit` ko SAFE list me daalna (user ki "haan" ke baad; kuch badla nahi). Dhyan: SAFE me bahut chhota/aam shabd na daalo, warna asli feed ki rok band ho sakti hai.
+
+**Baaki (user ne kaha):** (1) YouTube me ek aur dikkat hai, screenshot "bhej raha hoon" par sirf txt aayi, screenshot nahi aaya; dobara maangna hai. (2) Snapchat Spotlight bilkul detect nahi ho raha. Abhi `Detection` Snapchat ke liye sirf id me "spotlight" ya description me "spotlight" dekhta hai; Snapchat ke asli view naam pata nahi. Snapchat Spotlight ke andar ki Detection report chahiye (steps user ko bataye).
