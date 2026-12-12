@@ -212,3 +212,25 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 8. Service band hone par: notification + alarm reminder (30 sec, max 10). Phone restart par `BootReceiver`.
 
 **Abhi bhi SACH:** asli phone par Shorts/Reels/Spotlight ka pakadna **jaancha nahi gaya**. Built-in IDs purane app aur andaaze par hain. User ne latest APK owner user me test karna tha; natija nahi aaya.
+
+## Idea: jo app phone me nahi hai, uska section Home par na dikhe (12 Dec, 22:21; user: "abhi SIRF DISCUSSION, implement kuch nahi karna"; kuch bana nahi)
+
+**User ki baat:** Snapchat install na ho to Home par uska logo ki jagah letter ka dabba ("S") dikhta hai, UI bigda hua lagta hai. Jo apps install hain sirf wahi section dikhe. Baaki apps ke liye neeche kahin ek line: "ye app bhi supported hai, download karoge to control apne aap aa jayenge".
+
+**Abhi code me kya hai (jaanch li):**
+- `HomeScreen` har baar `TargetApp.entries` (teeno) dikhata hai. `AppBadge` installed app ka icon lata hai; na mile to pehla letter dikhata hai (ye isliye ki dusri company ka logo code me nahi banana, CLAUDE.md).
+- `AndroidManifest <queries>` me teeno package pehle se hain, isliye "install hai ya nahi" jaanchne ke liye koi nayi permission nahi chahiye.
+- Rok ka kaam (`BlockerService`) sirf install apps ke events par chalta hai, isliye isme badlav nahi chahiye. Sirf UI ka badlav.
+- Practice screen (`MainActivity`, `Page.DEMO`) hamesha `TargetApp.INSTAGRAM` dikhati hai, install ho ya na ho.
+- `DetectionScreen` me teeno apps ke "extra ID" khaane hain, install ho ya na ho.
+
+**Sujhaya (user ki "haan" ke baad hi banega):**
+1. Home par sirf installed apps ki rows (icon + switch). Install/uninstall ka pata Home dobara khulne (resume) par.
+2. Jo app nahi hai uski switch-setting store me rehne do (dobara install par wahi). Default "rok chalu".
+3. Neeche chhoti line, sirf naam (logo nahi): "Ye bhi supported: Snapchat Spotlight. Install karoge to yahan switch aa jayega." Teeno bhashaon me `Strings.kt`. List `TargetApp` se banegi, naya app jodne par apne aap badhegi.
+4. Koi bhi install nahi ho to Home par saaf sandesh, khaali screen nahi.
+5. Practice screen me pehla installed app dikhao (koi nahi ho to saada "Short video" jaisa naam, letter wala dabba nahi).
+6. Detection tools me bhi sirf installed apps ke khaane.
+7. Naya app (jaise koi aur short-video app) jodna = APK update (naya package `<queries>` me).
+
+**Savdhani:** "supported" tabhi likhna jab uski pehchaan asli phone par parkhi ho (CLAUDE.md). Snapchat Spotlight ki pehchaan abhi kisi asli phone par jaanchi nahi gayi (user ke phone par shayad Snapchat hai hi nahi).
