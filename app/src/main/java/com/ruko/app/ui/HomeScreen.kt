@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruko.app.core.Installed
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
 import com.ruko.app.data.DayStats
@@ -34,6 +35,7 @@ fun HomeScreen(
     dailyPasses: Int,
     lastReason: String,
     blocked: Map<TargetApp, Boolean>,
+    installed: Set<TargetApp>,
     onToggle: (TargetApp, Boolean) -> Unit,
     onRules: () -> Unit,
     onTryPause: () -> Unit
@@ -108,8 +110,12 @@ fun HomeScreen(
             }
         }
 
+        val shown = Installed.shown(installed)
         Card {
-            TargetApp.entries.forEachIndexed { index, app ->
+            if (shown.isEmpty()) {
+                Text(strings.noAppsInstalled, fontSize = 16.sp, color = BodyText)
+            }
+            shown.forEachIndexed { index, app ->
                 val on = blocked[app] == true
                 if (index > 0) HorizontalDivider(color = Line)
                 Row(
@@ -130,6 +136,12 @@ fun HomeScreen(
                     )
                 }
             }
+        }
+
+        // Apps that are not on this phone: only their names, no logos and no switches.
+        val missing = Installed.missing(installed)
+        if (shown.isNotEmpty() && missing.isNotEmpty()) {
+            Text(strings.alsoSupported(missing.joinToString(", ") { it.label }), fontSize = 15.sp, color = Muted)
         }
 
         if (lastReason.isNotEmpty()) {

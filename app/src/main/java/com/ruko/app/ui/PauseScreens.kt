@@ -3,6 +3,7 @@ package com.ruko.app.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,11 +27,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -44,7 +52,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun PauseFlow(
     strings: Strings,
-    app: TargetApp,
+    app: TargetApp?,
     timesToday: Int,
     waitSeconds: Int,
     passesLeft: Int,
@@ -71,7 +79,7 @@ fun PauseFlow(
 @Composable
 private fun PauseScreen(
     strings: Strings,
-    app: TargetApp,
+    app: TargetApp?,
     timesToday: Int,
     secondsLeft: Int,
     passesLeft: Int,
@@ -109,8 +117,8 @@ private fun PauseScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            AppBadge(app)
-            Text(strings.opened(app.label), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+            if (app != null) AppBadge(app)
+            Text(strings.opened(app?.label ?: strings.shortVideo), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ink)
         }
         if (passesLeft > 0) {
             Box(
@@ -131,6 +139,7 @@ private fun PauseScreen(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun ReasonScreen(
     strings: Strings,
@@ -140,8 +149,18 @@ private fun ReasonScreen(
 ) {
     var reason by remember { mutableStateOf("") }
     var minutes by remember { mutableIntStateOf(2) }
+    var typing by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    // This window is not always made smaller by the keyboard, so the buttons below can end up behind it.
+    // That is why the keyboard can be closed here: by a tap anywhere else, by Done, or by the button under the field.
+    val closeKeyboard: () -> Unit = {
+        focus.clearFocus()
+        keyboard?.hide()
+    }
 
     Screen(
+        modifier = Modifier.pointerInput(Unit) { detectTapGestures { closeKeyboard() } },
         bottom = {
             PillButton(
                 strings.neverMind, onGoBack, Modifier.fillMaxWidth(),
@@ -165,9 +184,11 @@ private fun ReasonScreen(
             value = reason,
             onValueChange = { reason = it.take(200) },
             textStyle = TextStyle(fontFamily = Anek, color = Ink, fontSize = 19.sp),
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { closeKeyboard() }),
             modifier = Modifier
                 .fillMaxWidth()
+                .onFocusChanged { typing = it.isFocused }
                 .semantics { contentDescription = strings.reasonHint },
             decorationBox = { field ->
                 Box(
@@ -183,6 +204,16 @@ private fun ReasonScreen(
                 }
             }
         )
+        if (typing) {
+            PillButton(
+                text = strings.hideKeyboard,
+                onClick = closeKeyboard,
+                modifier = Modifier.fillMaxWidth(),
+                background = Ink,
+                height = 48.dp,
+                fontSize = 17.sp
+            )
+        }
         Text(strings.howLong, fontWeight = FontWeight.SemiBold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Rules.PASS_MINUTES.forEach { choice ->

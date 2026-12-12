@@ -36,6 +36,12 @@ soch-samajh kar liya faisla ho. **"वापस चलो" hamesha sabse bada bu
 - Chalu chhoot service ke restart hone par khatam ho jaati hai.
 - "रोक वाली screen आज़माएँ" abhyaas hai, usme kuch gina nahi jaata.
 - Rok screen aane par video ki awaaz band hoti hai, aur band hone par wapas aati hai.
+- Home par sirf wahi apps dikhte hain jo phone me install hain. Jo nahi hain unke naam neeche ek
+  line me aate hain ("ye bhi supported hain"), bina logo aur bina switch ke. Teeno na hon to saaf
+  sandesh. Install/uninstall ka pata app dobara khulne par lagta hai. Jo app nahi hai uski switch-setting yaad rehti hai.
+- Practice screen pehle install app ka naam dikhati hai; koi na ho to "Short video".
+- Kaaran screen par keyboard teen tareeke se hat sakta hai: kahin aur tap, keyboard ka Done, ya
+  text ke neeche "Keyboard हटाएँ" button (jo likhte waqt dikhta hai).
 
 ## Purane app se jo nahi liya
 

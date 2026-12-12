@@ -23,6 +23,7 @@ fun DetectionScreen(
     report: String,
     onCopy: () -> Unit,
     onClear: () -> Unit,
+    apps: List<TargetApp>,
     extraIds: Map<TargetApp, String>,
     onExtraIds: (TargetApp, String) -> Unit,
     onBack: () -> Unit
@@ -67,10 +68,11 @@ fun DetectionScreen(
             }
         }
 
-        Card {
+        // Only the apps that are installed have anything to add IDs for.
+        if (apps.isNotEmpty()) Card {
             Text(strings.extraIdsTitle, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Text(strings.extraIdsHint, fontSize = 14.sp, color = Muted)
-            for (app in TargetApp.entries) {
+            for (app in apps) {
                 OutlinedTextField(
                     value = extraIds[app].orEmpty(),
                     onValueChange = { onExtraIds(app, it) },

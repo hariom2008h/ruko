@@ -25,11 +25,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.ruko.app.core.Installed
 import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
 import com.ruko.app.data.CrashLog
 import com.ruko.app.data.DetectionReport
+import com.ruko.app.data.InstalledApps
 import com.ruko.app.data.Store
 import com.ruko.app.service.ServiceState
 import com.ruko.app.ui.DetectionScreen
@@ -70,6 +72,8 @@ private fun RukoApp(store: Store, resumes: Int) {
     var blocked by remember { mutableStateOf(TargetApp.entries.associateWith { store.isBlocked(it) }) }
     val strings = Strings.of(language)
 
+    // Read again each time the app comes to the front, so an app installed or removed meanwhile shows up.
+    val installed = remember(resumes) { InstalledApps.read(context) }
     val accessibilityOn = remember(resumes) { isServiceEnabled(context) }
     val overlayAllowed = remember(resumes) { Settings.canDrawOverlays(context) }
     val batteryOk = remember(resumes) {
@@ -152,6 +156,7 @@ private fun RukoApp(store: Store, resumes: Int) {
             dailyPasses = settings.dailyPasses,
             lastReason = lastReason,
             blocked = blocked,
+            installed = installed,
             onToggle = { app, on ->
                 store.setBlocked(app, on)
                 blocked = blocked + (app to on)
@@ -189,6 +194,7 @@ private fun RukoApp(store: Store, resumes: Int) {
                 DetectionReport.clear(context)
                 report = ""
             },
+            apps = Installed.shown(installed),
             extraIds = extraIds,
             onExtraIds = { app, text ->
                 store.setExtraIds(app, text)
@@ -200,7 +206,7 @@ private fun RukoApp(store: Store, resumes: Int) {
         // A practice run: nothing is counted.
         Page.DEMO -> PauseFlow(
             strings = strings,
-            app = TargetApp.INSTAGRAM,
+            app = Installed.practiceApp(installed),
             timesToday = stats.shown + 1,
             waitSeconds = Rules.waitSeconds(0, settings.growingWait),
             passesLeft = (settings.dailyPasses - stats.passesUsed).coerceAtLeast(1),

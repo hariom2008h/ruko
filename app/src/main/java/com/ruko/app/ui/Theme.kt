@@ -70,6 +70,7 @@ fun RukoTheme(content: @Composable () -> Unit) {
 /** A scrolling screen with one group at the top and one pinned to the bottom. */
 @Composable
 fun Screen(
+    modifier: Modifier = Modifier,
     background: Color = Paper,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     bottom: @Composable ColumnScope.() -> Unit = {},
@@ -78,6 +79,7 @@ fun Screen(
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
+            .then(modifier)
             .background(background)
             .safeDrawingPadding()
     ) {
