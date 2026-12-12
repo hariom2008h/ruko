@@ -146,3 +146,20 @@ User ne pakka kiya: agar phone me wo setting screen hai hi nahi aur app use khol
 - Screen "khul sakti hai" (resolve) hone ka matlab "khulegi hi" nahi: khulte waqt error aaye to try/catch, App info par bhejna, aur wo button agli baar na dikhana.
 - Screen hone par bhi button tabhi jab zaroorat ho (jaise battery pehle se theek ho to tick, button nahi).
 - Ulta khatra: phone me setting hai par hamari list me nahi (nayi company ya badla hua raasta) to button nahi dikhega. Isliye ek chhota "Ruko band ho jata hai?" madad wala link rakho jo App info/battery settings khole.
+
+## Idea: padhai ka dekh rahe ho to na roko, warna roko (12 Dec, user sirf DISCUSSION kar raha hai; kuch bana nahi, faisla nahi)
+
+User ka idea: bachche (padhne wale) YouTube par zyada padhai ki cheezein dekhte hain. Padhai ka ho to Ruko na roke, padhai ka na ho to roke.
+
+**Pehle ki baat:** Ruko normal YouTube videos (lambe lecture) ko rokta hi nahi, sirf Shorts/Reels/Spotlight. Sawaal sirf padhai wale Shorts ka hai.
+
+**Rukawat:** "padhai ka hai ya nahi" jaanne ke liye video ka title ya channel ka naam padhna padega, yaani screen ka text. Abhi ka waada (CLAUDE.md): screen se sirf view ID, description, size; text save nahi, kuch bahar nahi. Text padhna user ka faisla hai (aur sirf device ke andar, na save, na bheja). Shorts ki screen par channel naam accessibility me dikhta hai ya nahi, ye ASLI PHONE par jaanchna baaki hai (abhi pata nahi).
+
+**Teen tareeke:**
+- A. "Padhai pass" (jaise 30 minute na roko): koi text nahi padhta, par khud-ghoshna hai, aasani se galat use ho sakta hai.
+- B. Channel ki safed-soochi: user channel ke naam jodta hai (jaise padhai ke channel); Ruko naam ko sirf memory me milata hai, save/bheja nahi. Sabse bharosemand, default "roko". Chhoti list sambhalni padti hai.
+- C. Title ke shabd ya AI se andaza: kamzor (Hinglish, "#study" wale meme), baad me.
+
+**Privacy/DPDP (jaanch ke baad, wakeel nahi):** DPDP me 18 se kam ko bachcha maana gaya hai; unka data processing mata-pita ki sahmati se, aur bachchon par tracking, behavioural monitoring aur targeted ad par roke (dhara 9). Ye zimmedari "Data Fiduciary" par hai; sirf device ke andar, bina save/bheje text padhne par Ruko ka developer is dayre me aata hai ya nahi, wakeel se poochho. Ruko ko bachche istemal karte hain to ye zaroori sawaal hai.
+
+**Sujhaya raasta:** pehle A (privacy me badlav nahi), B tab jab user kahe aur asli phone par pakka ho ki channel naam padha ja sakta hai. Default hamesha "roko".
