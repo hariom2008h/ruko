@@ -267,3 +267,16 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 - **Kamzori:** editor sirf ek sticker-button (SAFE) ki wajah se bachta hai. Wo button na dikhe to `shorts_edit_player_view` PLAYER hai aur editor par pause aa sakta hai. Sujhav: `shorts_edit` ko SAFE list me daalna (user ki "haan" ke baad; kuch badla nahi). Dhyan: SAFE me bahut chhota/aam shabd na daalo, warna asli feed ki rok band ho sakti hai.
 
 **Baaki (user ne kaha):** (1) YouTube me ek aur dikkat hai, screenshot "bhej raha hoon" par sirf txt aayi, screenshot nahi aaya; dobara maangna hai. (2) Snapchat Spotlight bilkul detect nahi ho raha. Abhi `Detection` Snapchat ke liye sirf id me "spotlight" ya description me "spotlight" dekhta hai; Snapchat ke asli view naam pata nahi. Snapchat Spotlight ke andar ki Detection report chahiye (steps user ko bataye).
+
+## Detection tool jaancha aur sudhara (13 Dec, 03:32; user: "pehle ye batao detection tool sahi kaam karta bhi hai ya nahi; teeno apps par try kiya, report me sirf aakhri app ki hai")
+
+**Jawab:** tool kaam karta hai (YouTube ki report me header, ID, class, size, kind aur faisla sab sahi aaya), par uski YAADDAASHT kharab thi: ek hi file, sirf aakhri 6000 akshar, aur wahi screen baar-baar (har 1.5 sec) likhi jaati thi. Isliye aakhri app (YouTube ka editor/camera) ne pehle ke Instagram/Snapchat scan dhakel diye. Saboot: user ki report beech ke scan se shuru hoti thi (upar ki 4 lines bina header).
+
+**Sudhar (commit `ccead59`, CI run 49032077767 = success, tests + build):**
+- `core/ReportLog.kt`: har app ke aakhri **5 alag screen** rakhta hai; wahi screen dobara aaye to sirf samay badalta hai (`split` / `add` / `counts`). Android import nahi. `ReportLogTest.kt` me naye tests.
+- `data/DetectionReport.kt`: har app ki apni file `detection_report_<app>.txt` (purani `detection_report.txt` "Report हटाएँ" par mit jaati hai). `append(context, app, text)`.
+- `BlockerService`: scan thread me root ka package dekh kar sahi app ki file me likhta hai.
+- **Naya:** agar Android kisi target app ke liye koi screen-content hi na de (root null), to report me ek line aati hai "Android gave no screen content". Snapchat jaise app ke liye ye jaanna zaroori hai (app apne views chhupa sakta hai).
+- `DetectionScreen`: report ke upar "har app ke scan: YouTube Shorts N, Instagram Reels N, Snapchat Spotlight N" (teeno bhashaon me), taaki copy karne se pehle dikh jaaye kaunse app ki report hai.
+
+**Asli phone par abhi jaanch nahi hui.** Agla kadam: user teeno apps (khaaskar Snapchat Spotlight aur YouTube/Instagram feed) par naya APK ke saath report le, copy kare.
