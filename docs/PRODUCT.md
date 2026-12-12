@@ -40,4 +40,7 @@ soch-samajh kar liya faisla ho. **"वापस चलो" hamesha sabse bada bu
 ## Purane app se jo nahi liya
 
 Typed password, stealth mode, update checker, Telegram feedback, rozana relief minute,
-floating timer, notifications, detection report. User ke kehne par hi jodo.
+floating timer. User ke kehne par hi jodo.
+
+Notification ("Ruko chalu hai" / "Accessibility band hai") aur Detection report baad mein
+user ke kehne par jode gaye (Xiaomi par band hone aur ID badalne ki dikkat ke liye).

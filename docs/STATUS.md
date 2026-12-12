@@ -194,3 +194,21 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 - DPDP: bachchon par tracking/behavioural monitoring ki roke consent se bhi nahi khulti (dhara 9(3)), aur 18 se kam ke liye mata-pita ki verifiable sahmati chahiye. Sirf "disclaimer" kaafi NAHI. Bachche ka dekha hua channel/video server ko bhejna isi dayre me aa sakta hai: wakeel se poochhe bina mat banao.
 
 **Sujhaya:** abhi outbound (API/server) mat banao. Pehle Charan 0 (screen par text milta hai?), phir Charan 1 (hamari banayi channel-list, signed, sirf download; kuch bahar nahi jaata). Outbound tabhi jab wakeel haan kahe. Agar kabhi banana pade: sirf channel handle (public), koi user/device ID nahi, server par koi log nahi, sirf cache, aur umar-sima/mata-pita sahmati ka tareeka.
+
+## User ka faisla: baaki sab BAAD MEIN, pehle prototype ko promote karke donation (12 Dec, 22:08)
+
+**User ke shabd (saar):** signed-rules key, YouTube API, device model, server wali baatein "baad mein setup karenge". Abhi prototype ko promote karna hai taaki donation ikattha ho sake. Saath mein poocha: app me kaun-kaun se features hain aur kaise rokta hai (detail me). Jawab chat me diya gaya (neeche ka saar).
+
+**Isliye abhi kuch naya nahi banana** (outbound/API/model/key sab ruke hain). Dormant: `RemoteRules.PUBLIC_KEY = ""`.
+
+**Ruko kaise rokta hai (code se, 12 Dec):**
+1. `BlockerService` (AccessibilityService) sirf 3 packages ke events dekhta hai (YouTube, Instagram, Snapchat). Doosre app ka naya window khulne par pause band.
+2. Har event/1.5 sec ticker par `ScreenScanner` (alag thread, max 2000 view) view-tree ghoomta hai: sirf class, view ID, description, size. Text save nahi hota.
+3. `Detection.classify`: har view PLAYER / SAFE / OTHER. PLAYER tabhi maana jaata hai jab wo kam se kam 75% screen bhare. Kisi bhi SAFE view (camera, DM, story banana...) ke hote hi koi pause nahi.
+4. `Rules.decide`: night (23-06) ya sakht mode = seedha Back; chalu chhoot (aur 5 swipe nahi hue) = ALLOW; warna PAUSE.
+5. PAUSE: overlay (TYPE_APPLICATION_OVERLAY) + video ki awaaz band (MediaSilencer: media pause key + music stream mute, baad me wapas). Countdown 15/30/60/120. "वापस चलो" -> `GLOBAL_ACTION_BACK`, 2.5 sec tak dobara nahi rokta. "फिर भी देखना है" -> kaaran (3+ shabd) + 1/2/5 min.
+6. Chhoot ke dauraan `TYPE_VIEW_SCROLLED` se swipe gine jaate hain (debounce 700 ms); 5 par chhoot khatam.
+7. Chhoot ki ginti poore din ke liye ek hai (teeno apps mila kar); chalne ka samay har app ka alag.
+8. Service band hone par: notification + alarm reminder (30 sec, max 10). Phone restart par `BootReceiver`.
+
+**Abhi bhi SACH:** asli phone par Shorts/Reels/Spotlight ka pakadna **jaancha nahi gaya**. Built-in IDs purane app aur andaaze par hain. User ne latest APK owner user me test karna tha; natija nahi aaya.
