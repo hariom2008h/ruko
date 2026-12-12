@@ -280,3 +280,13 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 - `DetectionScreen`: report ke upar "har app ke scan: YouTube Shorts N, Instagram Reels N, Snapchat Spotlight N" (teeno bhashaon me), taaki copy karne se pehle dikh jaaye kaunse app ki report hai.
 
 **Asli phone par abhi jaanch nahi hui.** Agla kadam: user teeno apps (khaaskar Snapchat Spotlight aur YouTube/Instagram feed) par naya APK ke saath report le, copy kare.
+
+## Do sudhar (13 Dec, 03:37; user ne 2 screenshot bheje) — commit `0d93f0b`, CI run 49032423045 = success (tests + build); asli phone par jaanch BAAKI
+
+**1. "Hide keyboard" button hata diya.** User ko UI kharab lagi. Keyboard ab sirf (a) kahin aur tap, (b) keyboard ka Done (✓) se hatta hai. Screenshot me dikha: keyboard ke upar "For how long?" aur 1/2/5 min ke buttons aadhe keyboard ke peeche hain, aur "देखने दो / रहने दो" buttons neeche chhupe hain, yaani window abhi bhi keyboard se chhoti nahi hoti (HyperOS). Done/tap-bahar ke baad keyboard hatta hai to sab dikhta hai. Agar user ko ye bhi na jame to agla vikalp: field ko screen ke upar rakhna aur buttons ko scroll me laana.
+
+**2. YouTube Shorts EDITOR par galat rok (screenshot: editor me "Discard / Save as draft" sheet, upar toast "Ruko sent you back").**
+- Wajah: raat (23-06) ka SEND_BACK. `shorts_edit_player_view` PLAYER maana gaya; editor tab bachta tha jab `shorts_editor_sticker_picker_button` (SAFE) dikhe. Wo button na dikha to Ruko ne Back dabaya, aur Back ne khud "Discard / Save as draft" sheet khol di. (Ye wahi kamzori thi jo pichhli report me likhi thi.)
+- Sudhar: `Detection.youtubeSafe` me `shorts_editor` ki jagah `shorts_edit` (to `shorts_edit_container`, `shorts_edit_player_view`, `shorts_editor_*` sab SAFE). Test `youtubeShortsEditorIsSafeEvenWithoutItsButtons`: editor ids SAFE, `reel_recycler` aur `shorts_player_page` abhi bhi PLAYER.
+- Khatra: agar asli Shorts feed me kisi dikhne wale view ki id me "shorts_edit" aaya, to feed ki rok band ho jaayegi. Report me abhi aisa dikha nahi. Feed ki report ke baad dobara dekhna.
+- Dhyan: galat PLAYER par SEND_BACK sirf raat/sakht mode me hota hai, par Back khud app me asar daalta hai (yahan sheet khuli). Isliye SAFE ki list laapravaahi se chhoti na rakho.
