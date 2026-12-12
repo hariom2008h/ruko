@@ -175,10 +175,20 @@ class BlockerService : AccessibilityService() {
         if (reportOn) lastReportAt = now
         val versions = if (reportOn) TargetApp.entries.associateWith { versionOf(it) } else emptyMap()
         val wait = (lastScanAt + MIN_SCAN_GAP_MS - now).coerceAtLeast(0)
+        val inFront = foreground
         scanner.postDelayed({
             val report = if (reportOn) StringBuilder() else null
-            val player = runCatching { rootInActiveWindow?.let { ScreenScanner.playerOnScreen(it, extra, report, extraSafe, versions, remote.version) } }.getOrNull()
-            if (report != null && report.isNotEmpty()) DetectionReport.append(applicationContext, report.toString())
+            val root = runCatching { rootInActiveWindow }.getOrNull()
+            val player = runCatching { root?.let { ScreenScanner.playerOnScreen(it, extra, report, extraSafe, versions, remote.version) } }.getOrNull()
+            if (report != null) {
+                val rootApp = root?.packageName?.toString()?.let { TargetApp.fromPackage(it) }
+                if (rootApp != null && report.isNotEmpty()) {
+                    DetectionReport.append(applicationContext, rootApp, report.toString())
+                } else if (root == null && inFront != null) {
+                    // Android gave nothing at all for the app in front. That is worth knowing, so it goes in the report.
+                    DetectionReport.append(applicationContext, inFront, ScreenScanner.noContent(inFront, versions[inFront].orEmpty(), remote.version))
+                }
+            }
             main.post {
                 scanPending = false
                 lastScanAt = SystemClock.elapsedRealtime()

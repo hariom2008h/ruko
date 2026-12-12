@@ -12,6 +12,11 @@ object ScreenScanner {
     private const val MAX_NODES = 2000
     private const val MAX_REPORT_CHARS = 4000
 
+    /** A report entry for a moment when Android gave no screen content at all (the app may hide its views). */
+    fun noContent(app: TargetApp, appVersion: String, rulesVersion: Int): String =
+        "${LocalTime.now().withNano(0)} ${app.label} app v${appVersion.ifEmpty { "?" }}, rules v$rulesVersion, " +
+            "Android gave no screen content\n"
+
     /**
      * The app whose short-video player fills the screen, or null. Reads view IDs, descriptions and sizes only.
      *

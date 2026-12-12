@@ -98,6 +98,7 @@ data class Strings(
     val copyReport: String,
     val clearReport: String,
     val reportEmpty: String,
+    val reportHas: (String) -> String,
     val extraIdsTitle: String,
     val extraIdsHint: String
 ) {
@@ -209,6 +210,7 @@ data class Strings(
             copyReport = "Report copy करें",
             clearReport = "Report हटाएँ",
             reportEmpty = "अभी कोई report नहीं।",
+            reportHas = { "Report में हर app के आख़िरी scan: $it" },
             extraIdsTitle = "अपने view ID जोड़ें",
             extraIdsHint = "हर app के लिए ID का खास हिस्सा (कम से कम 4 अक्षर), कॉमा से अलग।"
         )
@@ -252,6 +254,7 @@ data class Strings(
             copyReport = "रिपोर्ट कॉपी करें",
             clearReport = "रिपोर्ट हटाएँ",
             reportEmpty = "अभी कोई रिपोर्ट नहीं।",
+            reportHas = { "रिपोर्ट में हर ऐप के आख़िरी स्कैन: $it" },
             extraIdsTitle = "अपने व्यू आईडी जोड़ें",
             extraIdsHint = "हर ऐप के लिए आईडी का खास हिस्सा (कम से कम 4 अक्षर), कॉमा से अलग।"
         )
@@ -343,6 +346,7 @@ data class Strings(
             copyReport = "Copy report",
             clearReport = "Clear report",
             reportEmpty = "No report yet.",
+            reportHas = { "Latest scans of each app in the report: $it" },
             extraIdsTitle = "Add your own view IDs",
             extraIdsHint = "For each app, a distinctive part of the ID (at least 4 characters), separated by commas."
         )

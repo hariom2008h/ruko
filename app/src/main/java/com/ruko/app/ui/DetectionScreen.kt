@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruko.app.core.ReportLog
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
 
@@ -45,6 +46,12 @@ fun DetectionScreen(
             if (report.isEmpty()) {
                 Text(strings.reportEmpty, fontSize = 15.sp, color = Muted)
             } else {
+                val counts = ReportLog.counts(report)
+                Text(
+                    strings.reportHas(TargetApp.entries.joinToString(", ") { "${it.label} ${counts[it] ?: 0}" }),
+                    fontSize = 14.sp,
+                    color = Muted
+                )
                 SelectionContainer {
                     Text(report, fontSize = 12.sp, lineHeight = 16.sp, color = BodyText, maxLines = 14, overflow = TextOverflow.Ellipsis)
                 }
