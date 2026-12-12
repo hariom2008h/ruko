@@ -163,3 +163,21 @@ User ka idea: bachche (padhne wale) YouTube par zyada padhai ki cheezein dekhte 
 **Privacy/DPDP (jaanch ke baad, wakeel nahi):** DPDP me 18 se kam ko bachcha maana gaya hai; unka data processing mata-pita ki sahmati se, aur bachchon par tracking, behavioural monitoring aur targeted ad par roke (dhara 9). Ye zimmedari "Data Fiduciary" par hai; sirf device ke andar, bina save/bheje text padhne par Ruko ka developer is dayre me aata hai ya nahi, wakeel se poochho. Ruko ko bachche istemal karte hain to ye zaroori sawaal hai.
 
 **Sujhaya raasta:** pehle A (privacy me badlav nahi), B tab jab user kahe aur asli phone par pakka ho ki channel naam padha ja sakta hai. Default hamesha "roko".
+
+## Padhai wala idea, aage ki baat: device ke andar model (12 Dec, 17:15; abhi bhi SIRF DISCUSSION, kuch bana nahi)
+
+User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone par; apna custom model; 2-3 tareeke ek saath: (1) server par channel ki list se milan, (2) title padh kar andaza, (3) khud sikhte rehna taaki galti na dohraye.
+
+**Mera jawab / sach:**
+- "Sirf taqatwar phone" zaroori nahi: channel-list milan har phone par (jaise ab). Chhota text-classifier (kuch MB, ya bina library ke hashed-shabd + logistic regression) bhi lagbhag har phone par ms me chalta hai. Bade language model (Gemini Nano jaise) sirf chuninda high-end phone par, bhaari, batt/garmi, scroll ke dauraan lagatar chalana vyavharik nahi: SUJHAV NAHI. Phone ke hisaab se list banane ke bajay runtime par RAM/speed check karke tay karo ki kaunsa star chale.
+- Channel list server par = pehle wale signed `rules` jaisi, sirf DOWNLOAD (kuch upload nahi). Naam badal sakte hain/nakal ho sakti hai: @handle behtar, agar screen par dikhe.
+- Dikkat dohrati hai: title/channel ka text padhne ke liye bhi sahi view dhoondhna padta hai; app update par ye bhi badal sakta hai (ID wali kamzori text par bhi).
+- Model ki sahi hona poori tarah labeled data par tika hai (Hinglish padhai Shorts titles). Abhi hamare paas koi data nahi. Data ikattha karna = bachchon ka data, DPDP.
+- "Khud train": asli neural training phone par bhaari aur bharosemand nahi. Sambhav aur sahi: sirf user ke sudhar (ye padhai tha / nahi tha) ko phone me local soochi me jodna. Khatra: bachcha sab "padhai tha" bol de; isliye mata-pita ka PIN ya server ki curated list. Local data bhi kam rakho, mitaane ka option do (behavioural monitoring jaisa na lage).
+- YouTube API se category nikalna video ID bahar bhejta hai: Ruko ke "on-device" waade ke khilaaf, nahi karna.
+
+**Sujhaye charan (user ki "haan" par):**
+0. Chhota prayog: asli phone par dekhna ki Shorts screen par channel/title ka text accessibility me milta hai ya nahi (sirf screen par dikhao, SAVE nahi). Isme `CLAUDE.md` ka "screen ka text mat padho" niyam badalna padega (user ka faisla). Iske bina baaki sab andaza hai.
+1. Channel list (signed, download) + "padhai pass".
+2. Chhota classifier sirf doosre vote ke taur par; default "roko"; pakka tabhi chhodo jab list me ho YA classifier bahut pakka ho.
+3. Local sudhar-soochi + PIN.
