@@ -234,3 +234,23 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 7. Naya app (jaise koi aur short-video app) jodna = APK update (naya package `<queries>` me).
 
 **Savdhani:** "supported" tabhi likhna jab uski pehchaan asli phone par parkhi ho (CLAUDE.md). Snapchat Spotlight ki pehchaan abhi kisi asli phone par jaanchi nahi gayi (user ke phone par shayad Snapchat hai hi nahi).
+
+## BANA: sirf install apps Home par + reason screen ka keyboard (12-13 Dec; user: "test baad me kar dunga, pehle ye kaam kar lo")
+
+**CI:** commit `210a4c3`, Build APK run 49029236201 = success (tests + build). **Asli phone par abhi koi jaanch nahi hui.**
+
+**1. Sirf install apps (upar ka "Idea" wala section ab bana diya):**
+- `core/Installed.kt` (shown / missing / practiceApp, android import nahi) + `data/InstalledApps.kt` (PackageManager se jaanch, `<queries>` me teeno package pehle se hain, nayi permission nahi) + `InstalledTest.kt` (naye tests).
+- Home: sirf install apps ki rows. Baaki apps ke naam neeche ek line me (sirf text, logo nahi). Koi bhi install nahi: saaf sandesh. `MainActivity` me `installed` har resume par dobara padha jaata hai.
+- Practice screen: pehla install app; koi nahi to "Short video" (letter wala dabba nahi). `PauseFlow(app: TargetApp?)`.
+- Detection tools: extra-ID khaane sirf install apps ke.
+- Jo app uninstall ho gaya uski switch-setting Store me rehti hai (dobara install par wahi).
+- Naye text (`noAppsInstalled`, `alsoSupported`, `shortVideo`, `hideKeyboard`) teeno bhashaon me `Strings.kt`.
+
+**2. Keyboard (reason screen, jab "फिर भी देखना है" dabate hain):**
+- Shikayat: note likhne ke baad keyboard hat nahi raha, neeche ke button keyboard ke peeche chhup jaate the; floating keyboard karke upar khiskana padta tha.
+- Asli wajah pakki nahi (overlay window me ADJUST_RESIZE + fitInsetsTypes pehle se laga hai, phir bhi HyperOS par window chhoti nahi hui, aisa lagta hai). Isliye window ke resize par bharosa nahi kiya.
+- Ab keyboard 3 tareeke se hatta hai: (a) screen par kahin aur tap, (b) keyboard ka "Done" (`ImeAction.Done`), (c) text ke theek neeche "Keyboard हटाएँ" button, jo sirf likhte waqt dikhta hai (field ke paas, isliye keyboard ke peeche nahi jaata). `Screen()` ko optional `modifier` mila.
+- `PauseOverlay.kt` badla nahi.
+
+**Jaanchna baaki (user phone par):** (1) reason screen par type karke dekho: tap-bahar, Done, button teeno se keyboard hatta hai? Phir "देखने दो" aur minute buttons dikhte hain? (2) Home par agar Snapchat nahi hai to uski row gayab aur neeche line dikhti hai? (3) Spotlight ki pehchaan kisi Snapchat wale phone par abhi tak jaanchi nahi gayi, isliye "supported" shabd abhi bharose se nahi.
