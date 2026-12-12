@@ -181,3 +181,16 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 1. Channel list (signed, download) + "padhai pass".
 2. Chhota classifier sirf doosre vote ke taur par; default "roko"; pakka tabhi chhodo jab list me ho YA classifier bahut pakka ho.
 3. Local sudhar-soochi + PIN.
+
+## YouTube API se padhai pehchaanna + disclaimer (12 Dec, 17:19; user: "zaroor karo, phone ke andar disclaimer de denge ki thoda data bahar jayega"; abhi kuch bana nahi)
+
+**User ka faisla (shabdon me):** agar YouTube API se ho sakta hai to karo; app me disclaimer ho ki is mode me thoda data phone ke bahar jayega.
+
+**Jaanch ke natije (web search, 12 Dec):**
+- API: default quota 10,000 unit/din POORE project ke liye (saare users mila kar). Padhna (videos/channels list) ~1 unit; search 100 unit. Zyada quota ke liye compliance audit chahiye. Video category (Education=27, Science&Tech=28...) uploader ka chuna hua hota hai, bharosemand nahi.
+- Per-video lookup 10,000/din me jaldi khatam; channel-level server cache (channel->category) bahut kam lookup maangta hai.
+- API ke Terms: privacy policy zaroori, user data jyada samay rakhna/jodna mana jaisi shartein, child-directed clients ke liye alag shart. Server par cache jama karna in shartom ke hisaab se theek hai ya nahi, padhna/audit zaroori (jaanchaa nahi).
+- ASLI atka hua sawaal: Shorts screen se Ruko ko video ID nahi milti (shayad); sirf jo text dikhta hai (@handle, title) padh sakta hai. Iske liye PEHLE asli phone par "text milta hai ya nahi" ka prayog (Charan 0) chahiye. Uske bina API bekaar.
+- DPDP: bachchon par tracking/behavioural monitoring ki roke consent se bhi nahi khulti (dhara 9(3)), aur 18 se kam ke liye mata-pita ki verifiable sahmati chahiye. Sirf "disclaimer" kaafi NAHI. Bachche ka dekha hua channel/video server ko bhejna isi dayre me aa sakta hai: wakeel se poochhe bina mat banao.
+
+**Sujhaya:** abhi outbound (API/server) mat banao. Pehle Charan 0 (screen par text milta hai?), phir Charan 1 (hamari banayi channel-list, signed, sirf download; kuch bahar nahi jaata). Outbound tabhi jab wakeel haan kahe. Agar kabhi banana pade: sirf channel handle (public), koi user/device ID nahi, server par koi log nahi, sirf cache, aur umar-sima/mata-pita sahmati ka tareeka.
