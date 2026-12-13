@@ -17,6 +17,7 @@ soch-samajh kar liya faisla ho. **"वापस चलो" hamesha sabse bada bu
 
 | Rule | Value | Default |
 | --- | --- | --- |
+| Rozana free minute | 0 se 30 (5 ke kadam), 0 = band | 10 |
 | Rozana chhoot | 1 se 10 | 3 |
 | Intezaar | 15, 30, 60, 120 second (aaj jitni chhoot li, utna lamba) | badhta hua: chalu |
 | Intezaar, badhna band | hamesha 15 second | |
@@ -28,6 +29,15 @@ soch-samajh kar liya faisla ho. **"वापस चलो" hamesha sabse bada bu
 | Apps ki rok | YouTube, Instagram, Snapchat alag-alag | teeno chalu |
 
 ## Barik baatein
+
+- **Free minute (13 Dec):** roz ke kuch minute bina sawaal, bina chhoot ke. Teeno apps ke liye ek hi bank,
+  aadhi raat ko wapas bharta hai. Sirf tab ginte jaate hain jab user asli me kisi roke hue app ke short video
+  dekh raha ho (screen chalu, rok screen na dikh rahi ho, koi chhoot na chal rahi ho). Raat ki rok aur sakht
+  mode me free minute nahi milte (wahan seedha Back). Bank khatam hone par normal rok screen + chhoot.
+  Free minute ke dauraan swipe seema nahi lagti. Shuru me "free N minute baaki" toast, minute me ek baar se
+  zyada nahi. Home par "aaj ke free minutes" line (0 ho, raat ho ya sakht mode ho to chhupi).
+- Maker wale buttons (Auto-start, Battery saver) sirf tab dikhte hain jab phone Xiaomi/Redmi/Poco ho aur wo
+  screen asli me khul sakti ho. Baaki phones par ye buttons nahi dikhte (13 Dec).
 
 - Chhoot sirf usi app ke liye hai jisme li gayi.
 - Chhoot khatam hone par bachi chhoot na ho to rok screen par sirf "वापस चलो" dikhta hai.

@@ -36,6 +36,7 @@ fun HomeScreen(
     lastReason: String,
     blocked: Map<TargetApp, Boolean>,
     installed: Set<TargetApp>,
+    reliefLeftMinutes: Int?,
     onToggle: (TargetApp, Boolean) -> Unit,
     onRules: () -> Unit,
     onTryPause: () -> Unit
@@ -107,6 +108,14 @@ fun HomeScreen(
                             .background(if (index < stats.passesUsed) Orange else EmptySlot)
                     )
                 }
+            }
+        }
+
+        // Free minutes: hidden when they are off, at night, or in strict mode.
+        if (reliefLeftMinutes != null) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(strings.reliefHome, fontWeight = FontWeight.SemiBold)
+                Text(strings.reliefLeft(reliefLeftMinutes))
             }
         }
 

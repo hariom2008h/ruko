@@ -2,6 +2,7 @@ package com.ruko.app.data
 
 import android.content.Context
 import com.ruko.app.core.Language
+import com.ruko.app.core.Relief
 import com.ruko.app.core.RuleSettings
 import com.ruko.app.core.TargetApp
 import java.time.LocalDate
@@ -39,6 +40,13 @@ class Store(context: Context) {
         prefs.edit().putString("extra_${app.name}", value.take(200)).apply()
     }
 
+    /** A maker's settings screen that was listed by the phone but failed to open: its button is hidden from then on. */
+    fun screenFailed(className: String): Boolean = prefs.getBoolean("screen_failed_$className", false)
+
+    fun markScreenFailed(className: String) {
+        prefs.edit().putBoolean("screen_failed_$className", true).apply()
+    }
+
     val lastReason: String
         get() = prefs.getString("last_reason", "").orEmpty()
 
@@ -49,7 +57,8 @@ class Store(context: Context) {
             growingWait = prefs.getBoolean("growing_wait", defaults.growingWait),
             nightBlock = prefs.getBoolean("night_block", defaults.nightBlock),
             swipeStop = prefs.getBoolean("swipe_stop", defaults.swipeStop),
-            strict = prefs.getBoolean("strict", defaults.strict)
+            strict = prefs.getBoolean("strict", defaults.strict),
+            reliefMinutes = Relief.clampMinutes(prefs.getInt("relief_minutes", defaults.reliefMinutes))
         )
     }
 
@@ -60,6 +69,7 @@ class Store(context: Context) {
             .putBoolean("night_block", settings.nightBlock)
             .putBoolean("swipe_stop", settings.swipeStop)
             .putBoolean("strict", settings.strict)
+            .putInt("relief_minutes", Relief.clampMinutes(settings.reliefMinutes))
             .apply()
     }
 
@@ -67,6 +77,20 @@ class Store(context: Context) {
 
     fun setBlocked(app: TargetApp, blocked: Boolean) {
         prefs.edit().putBoolean("block_${app.name}", blocked).apply()
+    }
+
+    /** Free minutes used today, in milliseconds. Starts again from zero at midnight. */
+    fun reliefUsedMs(): Long {
+        if (prefs.getString("relief_day", null) != LocalDate.now().toString()) return 0L
+        return prefs.getLong("relief_used_ms", 0L)
+    }
+
+    fun addReliefUsedMs(ms: Long) {
+        if (ms <= 0L) return
+        prefs.edit()
+            .putString("relief_day", LocalDate.now().toString())
+            .putLong("relief_used_ms", reliefUsedMs() + ms)
+            .apply()
     }
 
     fun today(): DayStats {

@@ -6,7 +6,9 @@ data class RuleSettings(
     val growingWait: Boolean = true,
     val nightBlock: Boolean = true,
     val swipeStop: Boolean = true,
-    val strict: Boolean = false
+    val strict: Boolean = false,
+    /** Free minutes per day (0 = off), see [Relief]. */
+    val reliefMinutes: Int = Relief.DEFAULT_MINUTES
 )
 
 object Rules {
@@ -29,9 +31,11 @@ object Rules {
     /**
      * @param passUntil when the running pass ends, 0 if there is none (same clock as [now])
      * @param swipes swipes made during the running pass
+     * @param reliefLeftMs free minutes still left today (see [Relief]); while above 0 nothing is paused
      */
-    fun decide(settings: RuleSettings, hour: Int, passUntil: Long, now: Long, swipes: Int): Action {
+    fun decide(settings: RuleSettings, hour: Int, passUntil: Long, now: Long, swipes: Int, reliefLeftMs: Long = 0L): Action {
         if (settings.strict || (settings.nightBlock && isNight(hour))) return Action.SEND_BACK
+        if (reliefLeftMs > 0L) return Action.ALLOW
         val swipedTooMuch = settings.swipeStop && swipes >= SWIPE_LIMIT
         return if (now < passUntil && !swipedTooMuch) Action.ALLOW else Action.PAUSE
     }

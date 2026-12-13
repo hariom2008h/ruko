@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruko.app.core.Language
+import com.ruko.app.core.Relief
 import com.ruko.app.core.RuleSettings
 import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
@@ -69,6 +70,26 @@ fun RulesScreen(
                 )
                 Stepper("+", strings.more, settings.dailyPasses < Rules.MAX_PASSES) {
                     onChange(settings.copy(dailyPasses = settings.dailyPasses + 1))
+                }
+            }
+        }
+
+        Card {
+            Text(strings.reliefTitle, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.reliefSub, Modifier.weight(1f), fontSize = 15.sp, color = Muted)
+                Stepper("−", strings.reliefFewer, settings.reliefMinutes > Relief.MIN_MINUTES) {
+                    onChange(settings.copy(reliefMinutes = Relief.clampMinutes(settings.reliefMinutes - Relief.STEP_MINUTES)))
+                }
+                Text(
+                    "${settings.reliefMinutes}",
+                    Modifier.widthIn(min = 52.dp),
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center
+                )
+                Stepper("+", strings.reliefMore, settings.reliefMinutes < Relief.MAX_MINUTES) {
+                    onChange(settings.copy(reliefMinutes = Relief.clampMinutes(settings.reliefMinutes + Relief.STEP_MINUTES)))
                 }
             }
         }

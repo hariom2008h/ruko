@@ -24,7 +24,9 @@ fun SetupScreen(
     onStart: () -> Unit,
     batteryOk: Boolean = true,
     onRequestBattery: () -> Unit = {},
+    showAutostart: Boolean = false,
     onOpenAutostart: () -> Unit = {},
+    showBatterySaver: Boolean = false,
     onOpenBatterySaver: () -> Unit = {},
     notificationsOk: Boolean = true,
     onOpenNotifications: () -> Unit = {}
@@ -74,9 +76,10 @@ fun SetupScreen(
             Text(strings.batteryText, color = BodyText)
             PermissionButton(batteryOk, strings.batteryButton, strings.granted, onRequestBattery)
             PermissionButton(notificationsOk, strings.notifButton, strings.granted, onOpenNotifications)
-            for ((label, action) in listOf(
-                strings.autostartButton to onOpenAutostart,
-                strings.batterySaverButton to onOpenBatterySaver
+            // Maker screens: only the ones this phone really has (decided in MainActivity).
+            for ((label, action) in listOfNotNull(
+                (strings.autostartButton to onOpenAutostart).takeIf { showAutostart },
+                (strings.batterySaverButton to onOpenBatterySaver).takeIf { showBatterySaver }
             )) {
                 PillButton(
                     text = label,

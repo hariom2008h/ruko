@@ -15,11 +15,13 @@
     <!-- Lets Ruko tell you when its Accessibility service went off. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Needed to read the icons of the three apps. -->
+    <!-- Needed to read the icons of the three apps, and to ask whether Xiaomi's own settings screens exist on this phone. -->
     <queries>
         <package android:name="com.google.android.youtube" />
         <package android:name="com.instagram.android" />
         <package android:name="com.snapchat.android" />
+        <package android:name="com.miui.securitycenter" />
+        <package android:name="com.miui.powerkeeper" />
     </queries>
 
     <application

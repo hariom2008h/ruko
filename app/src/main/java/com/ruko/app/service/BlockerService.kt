@@ -15,6 +15,9 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import com.ruko.app.core.Detection
+import com.ruko.app.core.Relief
+import com.ruko.app.core.ReliefClock
+import com.ruko.app.core.RuleSettings
 import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
 import com.ruko.app.core.SwipeCounter
@@ -60,12 +63,19 @@ class BlockerService : AccessibilityService() {
     private var scrollIsPager = false
     private var ignoreUntil = 0L
 
+    // Free minutes (see core/Relief.kt). The time is counted here and written to the Store every few seconds.
+    private val reliefClock = ReliefClock()
+    private var reliefPendingMs = 0L
+    private var reliefFlushedAt = 0L
+    private var lastReliefToastAt = 0L
+
     /** A pass can run out while the user is not touching the screen, so also look on a timer. */
     private val ticker = object : Runnable {
         override fun run() {
             guard("ticker") {
                 if (foreground != null && getSystemService(PowerManager::class.java).isInteractive) requestScan()
                 val now = SystemClock.elapsedRealtime()
+                tickRelief(now)
                 if (now - lastRulesTickAt >= RULES_TICK_MS) {
                     lastRulesTickAt = now
                     RemoteRules.refreshIfDue(this@BlockerService)
@@ -150,6 +160,7 @@ class BlockerService : AccessibilityService() {
         runCatching { Reminder.hideRunning(this) }
         if (alive) {
             alive = false
+            runCatching { flushRelief(SystemClock.elapsedRealtime()) }
             main.removeCallbacksAndMessages(null)
             scanThread.quitSafely()
             unregisterReceiver(screenOff)
@@ -202,19 +213,30 @@ class BlockerService : AccessibilityService() {
     private fun onScanned(app: TargetApp?) {
         // The user may have left while the scan was running.
         if (overlay.isShowing || foreground == null) return
+        val enteredFeed = watching == null && app != null
         watching = app
         val now = SystemClock.elapsedRealtime()
         if (app == null || now < ignoreUntil || !store.isBlocked(app)) return
 
+        val settings = store.settings()
+        val reliefLeft = reliefLeftMs(settings)
         val action = Rules.decide(
-            settings = store.settings(),
+            settings = settings,
             hour = LocalTime.now().hour,
             passUntil = passUntil[app] ?: 0L,
             now = now,
-            swipes = swipes[app]?.count ?: 0
+            swipes = swipes[app]?.count ?: 0,
+            reliefLeftMs = reliefLeft
         )
         when (action) {
-            Rules.Action.ALLOW -> Unit
+            Rules.Action.ALLOW -> {
+                // Free minutes are being used (no pass running): say how many are left, but not too often.
+                val usingRelief = reliefLeft > 0L && now >= (passUntil[app] ?: 0L)
+                if (usingRelief && enteredFeed && now - lastReliefToastAt >= Relief.TOAST_GAP_MS) {
+                    lastReliefToastAt = now
+                    toast(Strings.of(store.language).reliefToast(Relief.leftMinutes(reliefLeft)))
+                }
+            }
             Rules.Action.PAUSE -> showPause(app)
             Rules.Action.SEND_BACK -> sendBack()
         }
@@ -253,6 +275,31 @@ class BlockerService : AccessibilityService() {
             scanner.post { DetectionReport.append(applicationContext, app, line) }
         }
         return isPager
+    }
+
+    private fun reliefLeftMs(settings: RuleSettings): Long =
+        Relief.leftMs(settings.reliefMinutes, store.reliefUsedMs() + reliefPendingMs)
+
+    /**
+     * Takes time off the free-minutes bank, but only while the user really is watching a blocked app's short videos:
+     * screen on, no pause screen, no pass running, not at night or in strict mode, and some free time left.
+     */
+    private fun tickRelief(now: Long) {
+        val app = watching
+        val settings = store.settings()
+        val counting = app != null && foreground != null && !overlay.isShowing && now >= ignoreUntil &&
+            now >= (passUntil[app] ?: 0L) && store.isBlocked(app) &&
+            Relief.applies(settings, LocalTime.now().hour) &&
+            reliefLeftMs(settings) > 0L &&
+            getSystemService(PowerManager::class.java).isInteractive
+        reliefPendingMs += reliefClock.tick(now, counting)
+        if (reliefPendingMs > 0L && (!counting || now - reliefFlushedAt >= RELIEF_FLUSH_MS)) flushRelief(now)
+    }
+
+    private fun flushRelief(now: Long) {
+        if (reliefPendingMs > 0L) store.addReliefUsedMs(reliefPendingMs)
+        reliefPendingMs = 0L
+        reliefFlushedAt = now
     }
 
     private fun showPause(app: TargetApp) {
@@ -335,6 +382,7 @@ class BlockerService : AccessibilityService() {
         const val TICK_MS = 1500L
         const val MIN_SCAN_GAP_MS = 400L
         const val REPORT_GAP_MS = 1500L
+        const val RELIEF_FLUSH_MS = 10_000L
         const val RULES_TICK_MS = 10 * 60 * 1000L
         const val AFTER_BACK_MS = 2500L
     }
