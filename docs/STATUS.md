@@ -290,3 +290,21 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 - Sudhar: `Detection.youtubeSafe` me `shorts_editor` ki jagah `shorts_edit` (to `shorts_edit_container`, `shorts_edit_player_view`, `shorts_editor_*` sab SAFE). Test `youtubeShortsEditorIsSafeEvenWithoutItsButtons`: editor ids SAFE, `reel_recycler` aur `shorts_player_page` abhi bhi PLAYER.
 - Khatra: agar asli Shorts feed me kisi dikhne wale view ki id me "shorts_edit" aaya, to feed ki rok band ho jaayegi. Report me abhi aisa dikha nahi. Feed ki report ke baad dobara dekhna.
 - Dhyan: galat PLAYER par SEND_BACK sirf raat/sakht mode me hota hai, par Back khud app me asar daalta hai (yahan sheet khuli). Isliye SAFE ki list laapravaahi se chhoti na rakho.
+
+## Swipe ginti sudhari (13 Dec, 03:48; user: "Ruko swipe sahi nahi gin raha; comments ke swipe na gine, sirf Shorts/Reels/Spotlight badalna gine") — commit `c544370`, CI run 49056758662 = success (tests + build); asli phone par jaanch BAAKI
+
+**Pehle kya tha (galat):** app ka koi bhi `TYPE_VIEW_SCROLLED` (comments, description, carousel) + 700 ms ka sthir debounce. Lambi fling = 2 ginti, tez do swipe = 1 ginti, comments scroll = swipe.
+
+**Ab:**
+- `core/SwipeCounter.kt` (Android import nahi; `SwipeCounterTest.kt` me 9 tests):
+  - Agar scroll event me page number (`fromIndex`/`toIndex`, RecyclerView/ViewPager deta hai) ho: tabhi ginti jab page *tik kar naye page par* ruke. Aadha swipe jo wapas gir jaye = 0. Peeche swipe = 1. Ek baar me bahut pages kood jaye to max 3.
+  - Page number na ho: scroll events ka ek jhund (400 ms se kam gap) = 1 swipe.
+  - Naya pass shuru hone par `reset()`: ginti 0, page bhoola.
+- `ScreenScanner.isPager`: scroll karne wala view tabhi pager maana jaata hai jab wo screen ka 75%+ bhare AUR (id se PLAYER ho YA ek samay me ek poora page dikhaye). Comments list isme nahi aati.
+- `BlockerService.onScroll`: pass chal raha ho, pause band ho, player dikha ho; "kisne scroll kiya" ek jhund me ek hi baar poochha jaata hai (jaldi-jaldi binder call se bachne ke liye). Source na mile to ginti nahi hoti.
+- **Detection report me ab "scroll" lines** (jab report ON): class, id, from/to/items, aur "PAGER, counted" ya "not the pager, not counted" ya "no source". Isse pata chalega kis app ne page number diye aur pager pehchana gaya ya nahi. Report me ab har app ke 8 scan/line tak (pehle 5).
+
+**Khulle sawaal (phone par jaanchna):**
+1. YouTube/Instagram/Snapchat ke scroll event me `from/to` aate hain ya -1? (report batayegi)
+2. Pager sahi pehchana jaata hai ya "not the pager" likha aata hai? Agar asli pager "not counted" aaye to swipe-limit kabhi nahi lagegi us app me.
+3. Snapchat Spotlight pager ki pehchaan (abhi Spotlight pakad hi nahi raha, upar dekho).
