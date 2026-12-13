@@ -29,7 +29,6 @@ import com.ruko.app.core.Installed
 import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
-import com.ruko.app.data.CrashLog
 import com.ruko.app.data.DetectionReport
 import com.ruko.app.data.InstalledApps
 import com.ruko.app.data.Store
@@ -87,7 +86,6 @@ private fun RukoApp(store: Store, resumes: Int) {
     var report by remember(resumes, page) { mutableStateOf(DetectionReport.read(context)) }
     val stats = remember(resumes) { store.today() }
     val lastReason = remember(resumes) { store.lastReason }
-    var errorLog by remember(resumes) { mutableStateOf(CrashLog.read(context)) }
 
     val onLanguage = { choice: com.ruko.app.core.Language ->
         store.language = choice
@@ -137,11 +135,6 @@ private fun RukoApp(store: Store, resumes: Int) {
                         .putExtra("package_name", context.packageName)
                         .putExtra("package_label", "Ruko")
                 )
-            },
-            errorLog = errorLog,
-            onClearError = {
-                CrashLog.clear(context)
-                errorLog = ""
             }
         )
         return
