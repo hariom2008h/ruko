@@ -39,7 +39,13 @@ fun HomeScreen(
     reliefLeftMinutes: Int?,
     onToggle: (TargetApp, Boolean) -> Unit,
     onRules: () -> Unit,
-    onTryPause: () -> Unit
+    onTryPause: () -> Unit,
+    // When Accessibility is off after Setup, a banner shows at the top (see ServiceOffBanner).
+    serviceOn: Boolean = true,
+    showXiaomiHelp: Boolean = false,
+    onOpenAccessibility: () -> Unit = {},
+    onOpenAppInfo: () -> Unit = {},
+    onXiaomiHelp: () -> Unit = {}
 ) {
     Screen(
         bottom = {
@@ -70,6 +76,10 @@ fun HomeScreen(
                 height = 48.dp,
                 fontSize = 16.sp
             )
+        }
+
+        if (!serviceOn) {
+            ServiceOffBanner(strings, showXiaomiHelp, onOpenAccessibility, onOpenAppInfo, onXiaomiHelp)
         }
 
         Column(

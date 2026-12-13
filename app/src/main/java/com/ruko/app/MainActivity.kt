@@ -28,6 +28,7 @@ import com.ruko.app.core.Installed
 import com.ruko.app.core.Oem
 import com.ruko.app.core.Relief
 import com.ruko.app.core.Rules
+import com.ruko.app.core.SetupPlan
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
 import com.ruko.app.data.DetectionReport
@@ -42,6 +43,7 @@ import com.ruko.app.ui.PauseFlow
 import com.ruko.app.ui.RukoTheme
 import com.ruko.app.ui.RulesScreen
 import com.ruko.app.ui.SetupScreen
+import com.ruko.app.ui.XiaomiHelpScreen
 import java.time.LocalTime
 
 private enum class Page { HOME, RULES, DETECTION, DEMO }
@@ -69,6 +71,7 @@ class MainActivity : ComponentActivity() {
 private fun RukoApp(store: Store, resumes: Int) {
     val context = LocalContext.current
     var page by rememberSaveable { mutableStateOf(Page.HOME) }
+    var xiaomiHelp by rememberSaveable { mutableStateOf(false) }
     var language by remember { mutableStateOf(store.language) }
     var settings by remember { mutableStateOf(store.settings()) }
     var setupDone by remember { mutableStateOf(store.setupDone) }
@@ -93,6 +96,8 @@ private fun RukoApp(store: Store, resumes: Int) {
     val phoneLine = remember(autostartScreen, batterySaverScreen) {
         PhoneInfo.line(autostartScreen != null, batterySaverScreen != null)
     }
+    // Xiaomi, Redmi and POCO get the extra help screen; other phones never see it.
+    val isXiaomi = brand == Oem.Brand.XIAOMI
     var detectionOn by remember { mutableStateOf(store.detectionReport) }
     var extraIds by remember { mutableStateOf(TargetApp.entries.associateWith { store.extraIds(it) }) }
     var report by remember(resumes, page) { mutableStateOf(DetectionReport.read(context)) }
@@ -107,7 +112,32 @@ private fun RukoApp(store: Store, resumes: Int) {
         language = choice
     }
 
-    if (!setupDone || !accessibilityOn || !overlayAllowed || !notificationsOk) {
+    BackHandler(enabled = xiaomiHelp) { xiaomiHelp = false }
+
+    if (xiaomiHelp) {
+        XiaomiHelpScreen(
+            strings = strings,
+            autostartOpens = autostartScreen != null,
+            batterySaverOpens = batterySaverScreen != null,
+            onOpenAutostart = {
+                autostartScreen?.let { screen ->
+                    openMakerScreen(context, store, screen, OemScreens.autostartIntent(screen)) { failedScreens++ }
+                }
+            },
+            onOpenBatterySaver = {
+                batterySaverScreen?.let { screen ->
+                    openMakerScreen(context, store, screen, OemScreens.batterySaverIntent(context, screen)) { failedScreens++ }
+                }
+            },
+            onOpenAppInfo = {
+                context.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, context.packageUri()))
+            },
+            onBack = { xiaomiHelp = false }
+        )
+        return
+    }
+
+    if (SetupPlan.needsSetup(setupDone, overlayAllowed, notificationsOk)) {
         SetupScreen(
             strings = strings,
             language = language,
@@ -127,6 +157,8 @@ private fun RukoApp(store: Store, resumes: Int) {
             },
             batteryOk = batteryOk,
             notificationsOk = notificationsOk,
+            showXiaomiHelp = isXiaomi,
+            onXiaomiHelp = { xiaomiHelp = true },
             onOpenNotifications = {
                 context.openOrAppInfo(
                     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
@@ -168,7 +200,14 @@ private fun RukoApp(store: Store, resumes: Int) {
                 blocked = blocked + (app to on)
             },
             onRules = { page = Page.RULES },
-            onTryPause = { page = Page.DEMO }
+            onTryPause = { page = Page.DEMO },
+            serviceOn = accessibilityOn,
+            showXiaomiHelp = isXiaomi,
+            onOpenAccessibility = { context.open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+            onOpenAppInfo = {
+                context.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, context.packageUri()))
+            },
+            onXiaomiHelp = { xiaomiHelp = true }
         )
 
         Page.RULES -> RulesScreen(

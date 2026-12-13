@@ -120,11 +120,12 @@ fun PillButton(
     fontSize: TextUnit = 18.sp,
     fontWeight: FontWeight = FontWeight.SemiBold,
     textDecoration: TextDecoration? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    disabledAlpha: Float = 0.45f
 ) {
     val shape = RoundedCornerShape(50)
     var look = modifier
-        .alpha(if (enabled) 1f else 0.45f)
+        .alpha(if (enabled) 1f else disabledAlpha)
         .clip(shape)
         .background(background)
     if (border != null) look = look.border(border, shape)
