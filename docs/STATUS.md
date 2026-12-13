@@ -314,3 +314,16 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 - Setup (permission) screen se poora log card hata: log ka text, "Log हटाएँ" button, uska `errorLog` wiring (`SetupScreen`, `MainActivity`), aur 3 strings (`errorTitle/errorHint/errorClear`) teeno bhashaon se.
 - **`CrashLog` (data/CrashLog.kt) ab bhi chupke likhta rehta hai** (crash, service on/off, boot, rules ki lines) phone ke private folder me, kahin bheja nahi jaata, par ab ye screen par dikhta nahi. Agar service "apne aap band ho jaati hai" wali dikkat dobara aaye to log wapas dikhana padega (jaise Detection tools ke andar chhupa kar). Tab tak koi aur tareeka nahi.
 - Docs `ARCHITECTURE.md` me CrashLog ki line sahi hai (file ab bhi hai).
+
+## Idea: "daily relief" (rozana free chhoot) (13 Dec, 08:53; user: "thodi chhoot milni chahiye, uske baad pass; tumhare hisaab se kya sahi; SIRF DISCUSSION, kuch bana nahi, faisla baaki")
+
+**Abhi kya hai:** pehli baar Shorts khulte hi pause screen (15 sec) + kaaran (3 shabd) + minute chunna; har pass isi tarah. Purane app ka "rozana relief minute" jaan-boojh kar nahi liya gaya tha (PRODUCT.md), ab user wapas maang raha hai.
+
+**Mera jawab / sujhav (user ke faisle ke liye):**
+- Relief rakhna sahi hai: shuru se hi poori sakhti = app band/uninstall/Accessibility band hone ka khatra. Par relief "ruka" wale pal (Ruko ka mool vichaar) ko kamzor kar sakti hai.
+- **Vikalp 1 (meri pasand): free MINUTES ka roz ka bank**, jaise 10 min/din (Rules me 0-30, 0 = band). Jab tak bank bacha hai: pause screen nahi, kaaran nahi; bas ek chhoti toast "free 7 min baaki". Bank khatam: ab jaisa hai waisa (pause -> pass). Pass ki ginti alag. Naam alag rakho ("free minutes"), kyunki "छूट" pehle se pass ke liye hai.
+- **Vikalp 2:** din ka pehla pass "free": kaaran nahi, 5 sec wait, ek tap. "ruka" pal bachta hai, par kam asardar.
+- Niyam: raat ki rok aur sakht mode me relief NAHI chalegi. Samay sirf tab ginna jab player screen par ho aur screen on ho. Teeno apps ka ek hi bank. Aadhi raat reset. Swipe seema relief me nahi.
+- Dikkat: samay ki ginti player ki pehchaan par tiki hai, jo abhi asli phone par pakki nahi; pehchaan jhilmilaye to minute galat ginenge. Isliye pehle detection pakka, phir relief.
+- Banane me: naya `core` niyam + test, Home par "free minutes baaki", Rules me stepper, `Rules.decide` me ek naya raasta (ALLOW), service me samay ginne ka ticker.
+- User se pooochhna baaki: Vikalp 1 ya 2? default kitne minute (5 ya 10)?
