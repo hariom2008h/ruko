@@ -308,3 +308,9 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 1. YouTube/Instagram/Snapchat ke scroll event me `from/to` aate hain ya -1? (report batayegi)
 2. Pager sahi pehchana jaata hai ya "not the pager" likha aata hai? Agar asli pager "not counted" aaye to swipe-limit kabhi nahi lagegi us app me.
 3. Snapchat Spotlight pager ki pehchaan (abhi Spotlight pakad hi nahi raha, upar dekho).
+
+## "Service का log" card hata diya (13 Dec, 08:18; user: "MVP me iski kya zaroorat") — commit `b73504a`, CI run 49058310696 = success
+
+- Setup (permission) screen se poora log card hata: log ka text, "Log हटाएँ" button, uska `errorLog` wiring (`SetupScreen`, `MainActivity`), aur 3 strings (`errorTitle/errorHint/errorClear`) teeno bhashaon se.
+- **`CrashLog` (data/CrashLog.kt) ab bhi chupke likhta rehta hai** (crash, service on/off, boot, rules ki lines) phone ke private folder me, kahin bheja nahi jaata, par ab ye screen par dikhta nahi. Agar service "apne aap band ho jaati hai" wali dikkat dobara aaye to log wapas dikhana padega (jaise Detection tools ke andar chhupa kar). Tab tak koi aur tareeka nahi.
+- Docs `ARCHITECTURE.md` me CrashLog ki line sahi hai (file ab bhi hai).
