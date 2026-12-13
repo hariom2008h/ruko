@@ -3,7 +3,8 @@
 Ruko ek Android app hai. YouTube Shorts, Instagram Reels ya Snapchat Spotlight khulte hi yeh
 user ko ek pal rokta hai.
 
-Kaam shuru karne se pehle `docs/STATUS.md` padho. Baaki docs zaroorat ke hisaab se.
+Kaam shuru karne se pehle `docs/STATUS.md` aur `docs/TODO.md` (chalti hui list, numbered) padho. Baaki docs zaroorat ke hisaab se.
+User kuch naya bole to `docs/TODO.md` me jodo (number mat badlo).
 
 ## User se baat
 

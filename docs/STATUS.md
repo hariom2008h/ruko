@@ -327,3 +327,6 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 - Dikkat: samay ki ginti player ki pehchaan par tiki hai, jo abhi asli phone par pakki nahi; pehchaan jhilmilaye to minute galat ginenge. Isliye pehle detection pakka, phir relief.
 - Banane me: naya `core` niyam + test, Home par "free minutes baaki", Rules me stepper, `Rules.decide` me ek naya raasta (ALLOW), service me samay ginne ka ticker.
 - User se pooochhna baaki: Vikalp 1 ya 2? default kitne minute (5 ya 10)?
+
+## Chalti hui list shuru (13 Dec, 08:55; user: "complete list banate raho, jo update karna hai, main batata jaunga")
+`docs/TODO.md` banayi (A: karna hai, B: khule faisle, C: phone par jaanchna, D: baad me, E: ho chuka). Naya kaam bole to wahi judta hai. `CLAUDE.md` me iska zikr jod diya.

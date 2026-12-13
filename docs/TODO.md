@@ -1,0 +1,57 @@
+# Ruko: chalti hui list (user bolta jaata hai, yahan judta jaata hai)
+
+Nayi chat me pehle `docs/STATUS.md` aur ye file padho. Har item ka number badalna nahi, taaki user "#7 karo" bol sake.
+Aakhri update: 13 Dec 2026, 08:55.
+
+## A. User ne kaha, karna hai (abhi baaki)
+
+| # | Kaam | Haalat |
+| --- | --- | --- |
+| 1 | **Snapchat Spotlight bilkul detect nahi ho raha** | Snapchat ki Detection report chahiye (naya APK, Spotlight par 3-4 video swipe, Report copy). Report me "Android gave no screen content" aaye to Snapchat views chhupa raha hai |
+| 2 | **Faltu permission buttons phone ke hisaab se hatana** (jo screen phone me nahi, uska button nahi: Auto-start, Battery saver, aadi) | User ka niyam pakka. Plan STATUS.md me ("Faltu buttons"). Code nahi bana. `core/Oem.kt`, `<queries>`, "Phone info" log line |
+| 3 | **Permission/Setup screens ka naya design** | Design artifact bana hai (slug `8f01e8e7-72b0-4c36-801a-df6f3ce44970`, https://claude.ai/artifact/JfET9EDxAGAgdWi2zeuKqy, 4 artboard). User ki "haan" baaki. Saath me: Xiaomi-help screen, Home par "service band hai" banner |
+| 4 | **Prototype ko promote karna + donation** | User ne kaha baaki sab baad me. Soch: landing page/README, donation link (app ke andar nahi, UPI/Buy Me a Coffee), screenshots, privacy policy, Play Store ki Accessibility declaration. Kuch bana nahi |
+
+## B. Khule faisle (user ka jawab chahiye)
+
+| # | Sawaal | Meri raay |
+| --- | --- | --- |
+| 5 | **Daily relief (roz ke free minute)**: Vikalp 1 (free minutes ka bank, pause nahi) ya Vikalp 2 (din ka pehla pass free)? Default 5 ya 10 minute? | Vikalp 1. Pehle detection pakka. Detail STATUS.md me |
+| 6 | **"Ruko ne galat roka" button** (galat pause par user batae) | Pehle report/detection pakka, phir. Faisla nahi hua |
+| 7 | **Charan 0: Shorts screen par channel/title ka text milta hai ya nahi** (padhai wale idea ke liye) | Iske liye `CLAUDE.md` ka "screen ka text mat padho" niyam badalna padega. User ne haan nahi kaha |
+
+## C. Phone par jaanchna baaki (code bana hua hai, asli phone par kuch pakka nahi)
+
+| # | Kya dekhna hai |
+| --- | --- |
+| 8 | Shorts feed par Ruko rokta hai? Instagram Reels par? (built-in IDs andaze par hain) |
+| 9 | YouTube Shorts **editor** me galat pause nahi aata (`shorts_edit` ab SAFE). Saath me khatra: asli feed ki ID me "shorts_edit" na aaye. Feed ki report chahiye |
+| 10 | Camera / Stories / DM par galat pause nahi (Instagram, YouTube, Snapchat) |
+| 11 | **Swipe ginti**: 5 video badalne par pass khatam? Comments scroll na ginte? Report ki "scroll" lines me `from/to` aate hain ya -1, aur asli pager "PAGER, counted" likha aata hai? Warna us app me swipe limit kabhi nahi lagegi |
+| 12 | Reason screen: keyboard bahar tap ya Done (✓) se hatta hai? Phir "देखने दो" aur 1/2/5 min buttons dikhte hain? |
+| 13 | Home: jo app install nahi uski row gayab, neeche "ye bhi supported" line. Practice screen theek |
+| 14 | Detection report: teeno apps ke scan ek saath aate hain (upar wali ginti-line me teeno ke number) |
+| 15 | Owner user me service apne aap band to nahi hoti (Guest user me hoti hai, wo code dikkat nahi) |
+| 16 | Raat (23-06) ka SEND_BACK sahi jagah hi chalta hai, aur Back se koi sheet/dialog nahi khulta |
+| 17 | "Supported" shabd: Snapchat Spotlight ki pehchaan jaanchi nahi, isliye abhi bharose se nahi (item 1) |
+
+## D. Baad me (user ne khud taala ya abhi nahi karna)
+
+| # | Kaam | Note |
+| --- | --- | --- |
+| 18 | Signed rules ka key banana (`RULES_SIGNING_KEY` GitHub secret) | Sirf tab jab user in shabdon me khud kahe. Pehle ek safety-check ne roka tha, dusre tareeke se mat karo. Tab tak `RemoteRules.PUBLIC_KEY = ""`, kuch download nahi hota |
+| 19 | Padhai wala idea (padhai dekh rahe ho to na roko): channel list, "padhai pass", device-model, YouTube API | Sirf discussion. YouTube API/server tabhi jab wakeel DPDP (bachchon ka data) par haan kahe |
+| 20 | Anonymous opt-in reports / koi bhi naya network kaam | CLAUDE.md: user ke kehne aur DPDP notice/consent ke baad hi |
+| 21 | Release signing (play store ke liye) | Key kabhi commit nahi. Debug vs release samjha diya hai |
+| 22 | Alag phone/Android par jaanch (free): Samsung Remote Test Lab, Firebase Test Lab, emulator | User bolta hai test wo baad me khud karega |
+| 23 | Branch `old-code-test` hatana | Proxy ne mana kiya; user github.com/hariom2008h/ruko/branches se haath se hataye. Ho sakta hai pehle hi hata diya ho |
+| 24 | User ke purane public repo me keystore hain: asli ho to badalna | User ko bata diya hai |
+
+## E. Ho chuka (CI pass), phone par jaanch ke liye C dekho
+
+- Sirf install apps Home par + "ye bhi supported" line + practice/Detection fix (12 Dec)
+- Reason screen keyboard: bahar tap / Done; "Hide keyboard" button hata diya (13 Dec)
+- Detection report: har app ke aakhri 8 alag scan, "no screen content" line, ginti-line (13 Dec)
+- YouTube Shorts editor SAFE (13 Dec)
+- Swipe ginti ab sirf pager ke page badalne par (13 Dec)
+- "Service का log" card Setup screen se hata (13 Dec)
