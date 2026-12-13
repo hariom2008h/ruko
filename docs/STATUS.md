@@ -330,3 +330,31 @@ User ka plan: sab processing phone ke andar (DPDP ke liye); sirf taqatwar phone 
 
 ## Chalti hui list shuru (13 Dec, 08:55; user: "complete list banate raho, jo update karna hai, main batata jaunga")
 `docs/TODO.md` banayi (A: karna hai, B: khule faisle, C: phone par jaanchna, D: baad me, E: ho chuka). Naya kaam bole to wahi judta hai. `CLAUDE.md` me iska zikr jod diya.
+
+## BANA: faltu buttons hatana (#2) + free minutes (#5) (13 Dec, 13:00; user: "sabse pehle 2 number, aur 5 wala implement kar do") — commit `e2e6d19`, CI run 49082656138 = success (tests + build); asli phone par jaanch BAAKI
+
+User ke ek hi message me ye faisle bhi aaye:
+- **#6 "Ruko ne galat roka" button: nahi banana.** (RADD, TODO me likha.)
+- **Padhai wala idea (#7/#19)** baad me; `docs/FUTURE.md` me jod diya; **prototype me nahi**.
+- Phone par asli jaanch user baad me karega; use **list** chahiye → `docs/TEST_CHECKLIST.md` (chat me bhi di).
+- #3 (Setup/permission design) dobara dekhna chahta hai (artifact link chat me); code "haan" ke baad.
+- #4 (promote + donation): "isme kya kar sakte hain" (plan neeche).
+
+**#2 faltu buttons (kya bana):**
+- `core/Oem.kt` (pure, tests `OemTest`): `brandOf(manufacturer, brand)` → XIAOMI (xiaomi/redmi/poco) ya OTHER; `autostart(brand)` / `batterySaver(brand)` → `Screen(package, class)` ya null. Sirf Xiaomi ke do screen (purane app/HYPEROS_REPORT se; ASLI HyperOS par sirf Auto-start jaancha gaya tha, battery saver wala `HiddenAppsConfigActivity` jaancha nahi).
+- `data/OemScreens.kt`: `resolveActivity` se dekhta hai ki screen phone me hai. Android 11+ ke liye manifest `<queries>` me `com.miui.securitycenter` aur `com.miui.powerkeeper` jode. Agar listed screen khulne me fail ho (exception) to `Store.markScreenFailed` se wo button hamesha ke liye chhup jata hai aur App info khulta hai.
+- `SetupScreen`: `showAutostart` / `showBatterySaver` flags; dono false hon to battery card me sirf Battery + Notification buttons. Button ka naam se "(Xiaomi)" hata diya (ab sirf Xiaomi par dikhta hai).
+- `data/PhoneInfo.kt`: Detection report copy karne par sabse upar `phone: <company> <model>, Android <version> (SDK n), maker screens that open: autostart=yes/no, battery saver=yes/no`. Isme koi naam/number/ID nahi, aur kuch bheja nahi jata.
+- Dusre makers (Oppo/Realme/Vivo/Samsung/OnePlus) ke screen naam **jaanche nahi gaye**, isliye un phones par ye buttons abhi nahi dikhte. User ka niyam ("jo screen nahi khul sakti uska button nahi") isi se poora hota hai. "Ruko band ho jata hai?" help link/screen design (#3) ki "haan" ke baad.
+
+**#5 free minutes (kya bana, Vikalp 1):**
+- `core/Relief.kt`: `RuleSettings.reliefMinutes` (default 10, 0-30, 5 ke kadam, 0 = band), `Relief.leftMs/leftMinutes/applies/homeMinutes`, `ReliefClock` (ginti: do tick ke beech ka samay, 5 sec se bada gap nahi ginta). `Rules.decide(..., reliefLeftMs = 0L)`: raat/sakht pehle SEND_BACK; `reliefLeftMs > 0` to ALLOW (swipe seema nahi); warna purana pass-logic.
+- `Store`: `relief_minutes` (setting), `reliefUsedMs()` / `addReliefUsedMs()` (apni din-key `relief_day`, aadhi raat zero).
+- `BlockerService.tickRelief` (1.5 sec ticker, main thread): ginti tabhi jab `watching != null` (roke hue app ke short video), screen on, overlay nahi, `ignoreUntil` guzar gaya, koi chhoot nahi chal rahi, app ki rok chalu, `Relief.applies` aur bank me kuch bacha. Store me har 10 sec ya ginti ruke par likhta hai, service band hone par bhi.
+- Toast "रुको: free N मिनट बाकी": jab user feed me aata hai aur free minute chal rahe hain, minute me ek baar se zyada nahi.
+- UI: Rules me "रोज़ के free minutes" stepper; Home par "आज के free minutes: N मिनट बाकी / ख़त्म" (0, raat, sakht mode me chhupi). Teeno bhashaon me (Hindi me "मुफ़्त मिनट").
+- Tests `ReliefTest` (bank, clamp, applies, rules, clock, 10 min = bank khali).
+- SACH: ginti player ki pehchaan par tiki hai, jo asli phone par abhi pakki nahi. Pehchaan jhilmilaye to minute galat ginenge. Maine 10 min default **khud chuna** (user ne sirf "implement karo" kaha); badalna ho to bole.
+
+**#4 promote + donation (plan, kuch bana/public nahi):** (1) pehle `TEST_CHECKLIST.md` poori, kyunki detection abhi unverified hai; (2) README ko saaf aur imaandaar front page banana (kya karta hai, prototype hai, kya pakka nahi, kaise install); (3) GitHub Release me properly signed APK (release signing zaroori, key kabhi commit nahi); (4) privacy policy (DPDP + Accessibility ki wajah se Play me zaroori); (5) donation link app ke bahar (UPI/Buy Me a Coffee/Ko-fi), user ki apni ID/link; (6) chhota landing page (private artifact, user share karega); (7) kahan batana hai: Reddit/Telegram/Instagram par "Short-video aadat" wale logon me. Wakeel/tax: hum salah nahi dete.
+
