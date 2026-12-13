@@ -358,3 +358,22 @@ User ke ek hi message me ye faisle bhi aaye:
 
 **#4 promote + donation (plan, kuch bana/public nahi):** (1) pehle `TEST_CHECKLIST.md` poori, kyunki detection abhi unverified hai; (2) README ko saaf aur imaandaar front page banana (kya karta hai, prototype hai, kya pakka nahi, kaise install); (3) GitHub Release me properly signed APK (release signing zaroori, key kabhi commit nahi); (4) privacy policy (DPDP + Accessibility ki wajah se Play me zaroori); (5) donation link app ke bahar (UPI/Buy Me a Coffee/Ko-fi), user ki apni ID/link; (6) chhota landing page (private artifact, user share karega); (7) kahan batana hai: Reddit/Telegram/Instagram par "Short-video aadat" wale logon me. Wakeel/tax: hum salah nahi dete.
 
+## BANA: naya Setup UI (#3) + heading ka sawaal (13 Dec, 13:13; user: "naya UI update/implement kar do; phone ke andar jo permissions hain wahi dikhana, wo bhi kiya?; upar 'do/teen permission' wali line galat hogi jab alag phones me zyada permissions hon, uska solution?") — commit `2021e08`, CI run 49083616038 = success (tests + build); asli phone par jaanch BAAKI
+
+**Mool bug jo mila:** app me heading "दो अनुमति, फिर काम शुरू" thi, jabki "शुरू करें" ke liye teen cheezein chahiye thi (Accessibility, overlay, **notification**; notification battery card ke andar chhupi thi). Design artifact me "तीन अनुमति" tha. Yaani heading pehle se galat thi.
+
+**Solution (maine chuna, user ko bataya):**
+1. Heading me ginti hi nahi: "ज़रूरी अनुमति, फिर काम शुरू". Kabhi galat nahi hogi.
+2. **Zaroori** (har phone par ek jaise, `core/SetupPlan.kt`): 1 Accessibility, 2 overlay, 3 Notification. Card ka number screen khud `SetupPlan.number` se lagati hai (strings me digit nahi). Aage kisi phone par koi aur zaroori step jude to wo list me jodna hai, numbering aur Start-rule apne aap theek.
+3. **Extras** (phone ke hisaab se badalte hain): alag bina number wala card "Phone इसे बंद न करे" ("ज़रूरी नहीं, पर इनसे Ruko कम बार बंद होगा"): Battery, aur Auto-start / Battery saver sirf jab screen phone par ho. Ye kabhi ginti me nahi aate.
+4. Notification ab apna 3rd card hai (design me wo extras card me tha; ye design se alag hai, wajah upar).
+
+**Jo design se liya:** Setup cards, outlined "App info" button (pehle safed-par-safed tha, ab outline), "शुरू करें" band hone par dhundhla grey (design jaisa), Xiaomi madad screen (4 step: Auto-start, Battery saver "No restrictions", Recents lock, Restricted settings; step ke button tabhi jab wo screen phone par ho), Home par "Accessibility बंद है" banner (kala card + narangi button).
+**Jo maine badla:** madad ki intro me "...बंद कर सकता है / बंद हो सकती है" (design me "कर देता है / हो जाती है"), kyunki Accessibility ke apne aap band hone ki asli wajah Guest user nikli thi; Xiaomi ki battery wali baat pakki nahi, sirf sambhavna hai.
+**Naya vyavahar:** Setup ho chuka ho aur sirf Accessibility band ho jaye to Setup nahi, **Home + banner**. Overlay ya Notification hat jaye to Setup wapas (`SetupPlan.needsSetup`). Banner ke neeche: Xiaomi par "Xiaomi की मदद" link; baaki phones par "Restricted" hint + App info.
+**Xiaomi madad ka link** sirf Xiaomi/Redmi/POCO par dikhta hai (Setup ke extras card me, aur Home banner ke neeche).
+
+**User ke sawaal "phone me jo permissions hain wahi dikhana, wo bhi kiya?":** haan, #2 me (`e2e6d19`) Auto-start/Battery saver ke liye. Sach: sirf Xiaomi ke do screen jaane gaye hain. Dusre makers (Oppo/Realme/Vivo: auto-launch, Samsung: sleeping apps, MIUI: "background me pop-up" jaisi extra anumatiyan) ke screen naam jaanche nahi, isliye un phones par wo buttons nahi dikhte, bhale unhe wahi cheezein chahiye hon. Agla kadam (user ki "haan" par): un makers ke naam pakke karke `core/Oem.kt` me jodna, ya tab tak ek aam "App info" raasta.
+
+**Tests:** `SetupPlanTest` (numbering, Start-rule, needsSetup, heading/cards me digit nahi, naye strings teeno bhashaon me bhare). Compose screens ki jaanch phone par baaki (TEST_CHECKLIST section 8). Design artifact abhi sync nahi kiya.
+

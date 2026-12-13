@@ -1,7 +1,7 @@
 # Ruko: chalti hui list (user bolta jaata hai, yahan judta jaata hai)
 
 Nayi chat me pehle `docs/STATUS.md` aur ye file padho. Har item ka number badalna nahi, taaki user "#7 karo" bol sake.
-Aakhri update: 13 Dec 2026, 13:20.
+Aakhri update: 13 Dec 2026, 13:35.
 Saath ki files: `docs/TEST_CHECKLIST.md` (phone par kya jaanchna hai), `docs/FUTURE.md` (baad ka plan, prototype me nahi).
 
 ## A. User ne kaha, karna hai (abhi baaki)
@@ -10,7 +10,7 @@ Saath ki files: `docs/TEST_CHECKLIST.md` (phone par kya jaanchna hai), `docs/FUT
 | --- | --- | --- |
 | 1 | **Snapchat Spotlight bilkul detect nahi ho raha** | Snapchat ki Detection report chahiye (naya APK, Spotlight par 3-4 video swipe, Report copy). Report me "Android gave no screen content" aaye to Snapchat views chhupa raha hai |
 | 2 | **Faltu permission buttons phone ke hisaab se hatana** (jo screen phone me nahi, uska button nahi) | **BANA** (13 Dec, commit `e2e6d19`, CI pass; phone par jaanch baaki, C #26). Auto-start / Battery saver sirf Xiaomi-Redmi-Poco par aur sirf jab screen asli me khule; baaki phones par nahi. Dusre makers ke screen naam jaanche nahi gaye, isliye nahi jode (FUTURE.md). "Ruko band ho jata hai?" help screen design (#3) ke saath |
-| 3 | **Permission/Setup screens ka naya design** | Design artifact bana hai (slug `8f01e8e7-72b0-4c36-801a-df6f3ce44970`, https://claude.ai/artifact/JfET9EDxAGAgdWi2zeuKqy, 4 artboard). User ki "haan" baaki. Saath me: Xiaomi-help screen, Home par "service band hai" banner |
+| 3 | **Permission/Setup screens ka naya design** | **BANA** (13 Dec, commit `2021e08`, CI pass; phone par jaanch baaki, C #27). User ne "haan, implement karo" kaha. Setup (3 zaroori numbered cards + bina number ka extras card), Xiaomi madad screen (sirf Xiaomi/Redmi/POCO par), Home par "Accessibility बंद है" banner. Heading se ginti hata di. Design artifact (slug `8f01e8e7-...`) purana hai: usme notification extras card me hai aur heading "तीन अनुमति"; code ab sach hai |
 | 4 | **Prototype ko promote karna + donation** | 13 Dec: user ne poocha "isme kya kar sakte hain". Plan chat me diya (neeche STATUS.md me bhi). Kuch bana nahi, kuch public nahi kiya. Pehle phone-jaanch (C) kar lo, tab promote. User se chahiye: kaunsa kadam pehle, aur apni donation ID (UPI/link) khud dena; hum koi ID nahi banate |
 
 ## B. Khule faisle (user ka jawab chahiye)
@@ -39,6 +39,8 @@ Saath ki files: `docs/TEST_CHECKLIST.md` (phone par kya jaanchna hai), `docs/FUT
 | 25 | **Free minutes** (naya): pause nahi aata, toast aati hai, minute sirf asli dekhne par ghatte hain, khatam par pause wapas, raat/sakht me nahi, 0 par band | `docs/TEST_CHECKLIST.md` item 15-22 |
 | 26 | **Permission buttons phone ke hisaab se** (naya): Xiaomi par Auto-start/Battery saver dikhte aur khulte hain; dusre brand par nahi; report ke upar `phone:` line | `docs/TEST_CHECKLIST.md` item 23-26 |
 
+| 27 | **Naya Setup UI** (naya): 3 numbered cards + extras card; Start tabhi dabta hai jab 3 ho; Xiaomi par madad link/screen, dusre brand par nahi; Accessibility band hone par Home banner | `docs/TEST_CHECKLIST.md` section 8 |
+
 ## D. Baad me (user ne khud taala ya abhi nahi karna)
 
 | # | Kaam | Note |
@@ -62,3 +64,4 @@ Saath ki files: `docs/TEST_CHECKLIST.md` (phone par kya jaanchna hai), `docs/FUT
 - Faltu permission buttons: Xiaomi ke alawa phones par Auto-start/Battery saver gayab; `phone:` line report me (13 Dec, `e2e6d19`)
 - Free minutes (daily relief, Vikalp 1, default 10, 0-30): Rules stepper, Home line, toast, service ginti (13 Dec, `e2e6d19`)
 - Docs: `docs/FUTURE.md`, `docs/TEST_CHECKLIST.md` (13 Dec)
+- Naya Setup UI, Xiaomi madad screen, Home banner, heading se ginti hatana (13 Dec, `2021e08`)

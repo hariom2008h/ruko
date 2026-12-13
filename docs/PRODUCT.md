@@ -7,7 +7,12 @@ soch-samajh kar liya faisla ho. **"वापस चलो" hamesha sabse bada bu
 
 ## Flow
 
-1. **Setup**: bhasha chuno, Accessibility chalu karo, "Display over other apps" ki anumati do.
+1. **Setup** (13 Dec, naya design): bhasha chuno. **Zaroori** cards, jo har phone par ek jaise hain: 1 Accessibility,
+   2 Display over other apps, 3 Notification. "Shuru karein" tabhi dabta hai jab teeno ho chuke hon. Heading me
+   koi ginti nahi likhi ("ज़रूरी अनुमति, फिर काम शुरू"), kyunki phone ke hisaab se extra cheezein badalti hain.
+   Neeche ek **bina number wala extra card** ("Phone इसे बंद न करे", zaroori nahi): Battery ki chhoot, aur
+   Auto-start / Battery saver sirf jab phone par wo screen ho. Xiaomi/Redmi/POCO par "Xiaomi par poori madad"
+   link bhi (4 step ki alag screen).
 2. **Home**: aaj kitni baar ruke, kitni baar aage badhe, bachi chhoot, teeno apps ki rok, aakhri kaaran.
 3. **Rok screen**: short video khulte hi. Countdown chalta hai.
 4. **Kaaran screen**: kam se kam 3 shabd likho, 1 / 2 / 5 minute chuno.
@@ -36,6 +41,9 @@ soch-samajh kar liya faisla ho. **"वापस चलो" hamesha sabse bada bu
   mode me free minute nahi milte (wahan seedha Back). Bank khatam hone par normal rok screen + chhoot.
   Free minute ke dauraan swipe seema nahi lagti. Shuru me "free N minute baaki" toast, minute me ek baar se
   zyada nahi. Home par "aaj ke free minutes" line (0 ho, raat ho ya sakht mode ho to chhupi).
+- **Accessibility baad me band ho jaye (Setup ho chuka):** Setup par nahi bhejte; Home ke upar bada banner
+  "Accessibility बंद है" + "Accessibility चालू करें". Xiaomi par neeche "Xiaomi की मदद" link, dusre phones par
+  "Restricted" wali hint aur App info. Overlay ya Notification hat jaye to Setup wapas aata hai.
 - Maker wale buttons (Auto-start, Battery saver) sirf tab dikhte hain jab phone Xiaomi/Redmi/Poco ho aur wo
   screen asli me khul sakti ho. Baaki phones par ye buttons nahi dikhte (13 Dec).
 

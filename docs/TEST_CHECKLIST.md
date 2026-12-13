@@ -64,6 +64,16 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 30. Owner user me Accessibility apne aap band nahi hoti, notification "रुको चालू है" dikhti hai (#15)
 31. Raat (23-06) ka seedha Back sahi jagah chalta hai, aur Back se koi sheet/dialog nahi khulta (#16)
 
+## 8. Naya Setup UI (naya, 13 Dec, #3)
+
+32. Setup ke upar heading "ज़रूरी अनुमति, फिर काम शुरू" (koi ginti nahi). Cards: 1 Accessibility, 2 दूसरे apps के ऊपर, 3 Notification, phir bina number ka "Phone इसे बंद न करे" card
+33. "शुरू करें" tab tak dhundhla/band rehta hai jab tak 1-3 teeno hari (✓ हो गया) na ho jayein; teeno ke baad narangi hota hai
+34. "App info खोलें" button par dark kinara (outline) dikhta hai, safed par safed nahi
+35. Xiaomi/Redmi/POCO par: extras card me "Xiaomi / HyperOS पर पूरी मदद देखें" link dikhta hai, dabane par 4 step wali screen khulti hai, aur Back/"ठीक है, हो गया" se wapas aata hai. Dusre brand par ye link **nahi** dikhna chahiye
+36. Setup ho jane ke baad Accessibility band karo → app kholne par Home ke upar bada kala banner "Accessibility बंद है"; "Accessibility चालू करें" dabane par settings khulti hain; wapas aane par banner gayab
+37. Banner ke neeche: Xiaomi par "बार-बार बंद हो तो: Xiaomi की मदद", dusre phones par "Restricted" hint + "App info खोलें"
+38. Notification band karo (Setup ke baad) → Setup wapas aata hai; Accessibility band karne par Setup **nahi** aata, Home aata hai
+
 ## Natija kaise bhejna hai
 
 Phone se sirf itna: item number + ✅/❌ + ek line. Gadbad ho to us app ki **Detection report** (Report copy) bhejo; usme
