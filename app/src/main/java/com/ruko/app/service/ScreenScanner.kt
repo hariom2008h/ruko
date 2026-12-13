@@ -12,6 +12,33 @@ object ScreenScanner {
     private const val MAX_NODES = 2000
     private const val MAX_REPORT_CHARS = 4000
 
+    /**
+     * True when [source], the view that just scrolled, is the short-video pager and not, say, a comments list:
+     * it fills the screen, and it is either a player view by its ID or shows exactly one full page at a time.
+     * Reads view ID, size and the sizes of its children only.
+     */
+    fun isPager(
+        app: TargetApp,
+        source: AccessibilityNodeInfo,
+        screenWidth: Int,
+        screenHeight: Int,
+        extraIds: List<String> = emptyList(),
+        extraSafeIds: List<String> = emptyList()
+    ): Boolean {
+        val box = Rect().also { source.getBoundsInScreen(it) }
+        if (!Detection.fillsScreen(box.width(), box.height(), screenWidth, screenHeight)) return false
+        when (Detection.classify(app, source.viewIdResourceName.orEmpty(), "", extraIds, extraSafeIds)) {
+            Detection.Kind.SAFE -> return false
+            Detection.Kind.PLAYER -> return true
+            Detection.Kind.OTHER -> Unit
+        }
+        val sizes = (0 until source.childCount).mapNotNull { source.getChild(it) }.filter { it.isVisibleToUser }.map {
+            val childBox = Rect().also { r -> it.getBoundsInScreen(r) }
+            childBox.width() to childBox.height()
+        }
+        return Detection.looksLikePager(box.width(), box.height(), screenWidth, screenHeight, sizes)
+    }
+
     /** A report entry for a moment when Android gave no screen content at all (the app may hide its views). */
     fun noContent(app: TargetApp, appVersion: String, rulesVersion: Int): String =
         "${LocalTime.now().withNano(0)} ${app.label} app v${appVersion.ifEmpty { "?" }}, rules v$rulesVersion, " +

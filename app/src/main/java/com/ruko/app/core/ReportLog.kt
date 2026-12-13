@@ -9,7 +9,7 @@ package com.ruko.app.core
  */
 object ReportLog {
 
-    const val SCANS_PER_APP = 5
+    const val SCANS_PER_APP = 8
 
     private val timeLine = Regex("^\\d{2}:\\d{2}:\\d{2} ")
 

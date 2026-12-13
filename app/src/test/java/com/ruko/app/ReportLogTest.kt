@@ -49,7 +49,7 @@ class ReportLogTest {
         for (i in 1..12) kept = ReportLog.add(kept, scan("03:00:%02d".format(i), "YouTube Shorts", "id=screen$i"))
         assertEquals(ReportLog.SCANS_PER_APP, kept.size)
         assertTrue(kept.last().contains("screen12"))
-        assertTrue(kept.first().contains("screen8"))
+        assertTrue(kept.first().contains("screen${12 - ReportLog.SCANS_PER_APP + 1}"))
     }
 
     @Test

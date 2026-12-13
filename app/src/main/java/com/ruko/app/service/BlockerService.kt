@@ -17,6 +17,7 @@ import android.widget.Toast
 import com.ruko.app.core.Detection
 import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
+import com.ruko.app.core.SwipeCounter
 import com.ruko.app.core.TargetApp
 import com.ruko.app.data.CrashLog
 import com.ruko.app.data.DetectionReport
@@ -54,8 +55,9 @@ class BlockerService : AccessibilityService() {
     private var watching: TargetApp? = null
 
     private val passUntil = mutableMapOf<TargetApp, Long>()
-    private val swipes = mutableMapOf<TargetApp, Int>()
-    private var lastSwipeAt = 0L
+    private val swipes = mutableMapOf<TargetApp, SwipeCounter>()
+    private var lastScrollAt = 0L
+    private var scrollIsPager = false
     private var ignoreUntil = 0L
 
     /** A pass can run out while the user is not touching the screen, so also look on a timer. */
@@ -128,7 +130,7 @@ class BlockerService : AccessibilityService() {
             return
         }
         foreground = app
-        if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) countSwipe(app)
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) onScroll(app, event)
         requestScan()
     }
 
@@ -209,7 +211,7 @@ class BlockerService : AccessibilityService() {
             hour = LocalTime.now().hour,
             passUntil = passUntil[app] ?: 0L,
             now = now,
-            swipes = swipes[app] ?: 0
+            swipes = swipes[app]?.count ?: 0
         )
         when (action) {
             Rules.Action.ALLOW -> Unit
@@ -218,13 +220,39 @@ class BlockerService : AccessibilityService() {
         }
     }
 
-    private fun countSwipe(app: TargetApp) {
+    /**
+     * Counts a swipe only when the short-video pager itself scrolled, so scrolling comments or a description
+     * does not use up the limit. Who scrolled is asked once per burst of scroll events (one swipe), not for every event.
+     */
+    private fun onScroll(app: TargetApp, event: AccessibilityEvent) {
         val now = SystemClock.elapsedRealtime()
-        if (watching != app || now >= (passUntil[app] ?: 0L)) return
-        // One swipe fires several scroll events.
-        if (now - lastSwipeAt < SWIPE_DEBOUNCE_MS) return
-        lastSwipeAt = now
-        swipes[app] = (swipes[app] ?: 0) + 1
+        if (overlay.isShowing || watching != app || now >= (passUntil[app] ?: 0L)) return
+        val newBurst = now - lastScrollAt >= SwipeCounter.BURST_GAP_MS
+        lastScrollAt = now
+        if (newBurst) scrollIsPager = checkScrollSource(app, event)
+        if (!scrollIsPager) return
+        swipes.getOrPut(app) { SwipeCounter() }.onPagerScroll(now, event.fromIndex, event.toIndex)
+    }
+
+    private fun checkScrollSource(app: TargetApp, event: AccessibilityEvent): Boolean {
+        val source = event.source
+        val metrics = resources.displayMetrics
+        val remote = RemoteRules.current
+        val isPager = source != null && ScreenScanner.isPager(
+            app, source, metrics.widthPixels, metrics.heightPixels,
+            Detection.parseExtra(store.extraIds(app)) + remote.playerIds[app].orEmpty(),
+            remote.safeIds[app].orEmpty()
+        )
+        if (store.detectionReport) {
+            // Shows in the Detection report what scrolled and what numbers the app gave, to check the swipe count.
+            val line = "${LocalTime.now().withNano(0)} ${app.label} app v${versionOf(app).ifEmpty { "?" }}, rules v${remote.version}, scroll\n" +
+                "  ${event.className?.toString().orEmpty().substringAfterLast('.')} | id=" +
+                "${source?.viewIdResourceName.orEmpty().substringAfter(":id/").ifEmpty { "-" }} | " +
+                "from=${event.fromIndex} to=${event.toIndex} items=${event.itemCount} | " +
+                (if (source == null) "no source" else if (isPager) "PAGER, counted" else "not the pager, not counted") + "\n"
+            scanner.post { DetectionReport.append(applicationContext, app, line) }
+        }
+        return isPager
     }
 
     private fun showPause(app: TargetApp) {
@@ -264,7 +292,7 @@ class BlockerService : AccessibilityService() {
         if (!overlay.isShowing) return
         store.recordPass(reason)
         passUntil[app] = SystemClock.elapsedRealtime() + minutes * 60_000L
-        swipes[app] = 0
+        swipes.getOrPut(app) { SwipeCounter() }.reset()
         closePause()
     }
 
@@ -308,7 +336,6 @@ class BlockerService : AccessibilityService() {
         const val MIN_SCAN_GAP_MS = 400L
         const val REPORT_GAP_MS = 1500L
         const val RULES_TICK_MS = 10 * 60 * 1000L
-        const val SWIPE_DEBOUNCE_MS = 700L
         const val AFTER_BACK_MS = 2500L
     }
 }

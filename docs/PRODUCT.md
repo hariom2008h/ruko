@@ -22,7 +22,7 @@ soch-samajh kar liya faisla ho. **"वापस चलो" hamesha sabse bada bu
 | Intezaar, badhna band | hamesha 15 second | |
 | Chhoot ka samay | 1, 2, 5 minute | 2 chuna hua |
 | Kaaran | kam se kam 3 shabd, zyada se zyada 200 akshar | |
-| Swipe seema | chhoot ke dauraan 5 swipe, phir dobara rok | chalu |
+| Swipe seema | chhoot ke dauraan video 5 baar badle (sirf Shorts/Reels/Spotlight ka pager; comments ka scroll nahi), phir dobara rok | chalu |
 | Raat ki rok | 23:00 se 06:00, sawaal nahi, seedha Back | chalu |
 | Sakht mode | hamesha seedha Back | band |
 | Apps ki rok | YouTube, Instagram, Snapchat alag-alag | teeno chalu |
