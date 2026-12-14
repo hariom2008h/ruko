@@ -377,3 +377,20 @@ User ke ek hi message me ye faisle bhi aaye:
 
 **Tests:** `SetupPlanTest` (numbering, Start-rule, needsSetup, heading/cards me digit nahi, naye strings teeno bhashaon me bhare). Compose screens ki jaanch phone par baaki (TEST_CHECKLIST section 8). Design artifact abhi sync nahi kiya.
 
+## BANA: Notification toggle (14 Dec, 07:09; user ne exact behaviour likha) — commit `ec4af14`, CI run 49193518535 = success (tests + build); asli phone par jaanch BAAKI
+
+**Pehle poochha:** user ne "my Android app" likha, app ka naam nahi. Ruko me koi Notification toggle tha hi nahi, sirf Setup ka **zaroori** "Notification" step (Start uske bina band). Maine poochha kaunsa app / kya karna hai; user ne jawab diya "3" = **"Ruko, Setup ka step hi toggle bana do" (Notification zaroori nahi rahegi, Start bina uske dabega)**. Ye 11 Dec ke purane faisle ("notification compulsory") ko **palatta hai**; user ne jaan-boojh kar chuna.
+Sach: Xiaomi par purane app me chup notification isliye compulsory ki thi ki bina uske phone app ko jaldi band kar deta tha. Ab toggle OFF rakhne par ye khatra wapas aa sakta hai (jaanch nahi hui, sirf purana anubhav).
+
+**Kya bana:**
+- Manifest me `POST_NOTIFICATIONS` pehle se tha (`AndroidManifest.xml` line 16), kuch jodna nahi pada.
+- `core/NotificationRule.kt` (pure, tests `NotificationRuleTest`): `onTurnedOn(sdk, systemEnabled, permissionGranted)` → KEEP_ON / ASK_PERMISSION / DENY (SDK<33: `areNotificationsEnabled` se; SDK>=33: permission mili ho to KEEP_ON warna popup); `onPermissionResult(granted)`; `deniedSectionAfterResume(shown, systemEnabled)`.
+- `ui/NotificationToggle.kt`: app ka apna `Toggle` row (checkbox jaisa, baaki switches jaisa), `rememberLauncherForActivityResult(RequestPermission)`, neeche "Permission Denied" section (chhota sandesh + "Settings खोलें" = seedha `ACTION_APP_NOTIFICATION_SETTINGS` + `EXTRA_APP_PACKAGE`; fail ho to App info). Section shuru me composed hi nahi. Popup khulne ke dauraan toggle ON dikhta hai; mana hone par wapas OFF. `areNotificationsEnabled()` ke liye `NotificationManagerCompat` (androidx.core, naya library nahi jodi). onResume ke liye MainActivity ka maujooda `resumes` counter use hota hai (`LaunchedEffect(resumes)`).
+- `Store.notificationsOn` (saved). Default: fresh install = OFF; jinhone pehle Setup kar liya tha unke liye ON (kyunki tab notification compulsory thi), taaki update ke baad unki chup notification band na ho.
+- `Reminder.showRunning` / `showOff` ab `Store.notificationsOn` bhi dekhte hain. Toggle OFF karne par `hideRunning` + `clear` (alarm aur "band hai" notice hat jaate hain); ON karne par (Accessibility chalu ho to) `showRunning`.
+- `SetupPlan`: zaroori steps ab sirf Accessibility aur overlay; `needsSetup(setupDone, overlayAllowed)`; Start bina notification ke dabta hai.
+- Toggle **do jagah**: Setup (bina number ka card) aur Rules screen. Rules me maine jodi (user ne nahi kaha), kyunki Setup ke baad dobara badalne ka koi raasta nahi tha.
+- Strings 3 bhashaon me: `notifText` badla (ab "ज़रूरी नहीं..."), `notifDenied` naya, `notifButton` hata diya.
+
+**Dhyan:** design artifact ab aur purana (usme notification card/button alag tarah ka hai). Toggle ka asli vyavahar (popup, Android 15) phone par jaanchna baaki: TEST_CHECKLIST section 9. Android 12- ka raasta unit-test me hai par asli phone nahi.
+

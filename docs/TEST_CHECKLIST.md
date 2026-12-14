@@ -66,13 +66,25 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 
 ## 8. Naya Setup UI (naya, 13 Dec, #3)
 
-32. Setup ke upar heading "ज़रूरी अनुमति, फिर काम शुरू" (koi ginti nahi). Cards: 1 Accessibility, 2 दूसरे apps के ऊपर, 3 Notification, phir bina number ka "Phone इसे बंद न करे" card
-33. "शुरू करें" tab tak dhundhla/band rehta hai jab tak 1-3 teeno hari (✓ हो गया) na ho jayein; teeno ke baad narangi hota hai
+32. Setup ke upar heading "ज़रूरी अनुमति, फिर काम शुरू" (koi ginti nahi). Cards: 1 Accessibility, 2 दूसरे apps के ऊपर, phir bina number ka Notification toggle, phir bina number ka "Phone इसे बंद न करे" card
+33. "शुरू करें" tab tak dhundhla/band rehta hai jab tak 1 aur 2 dono hari (✓ हो गया) na ho jayein; dono ke baad narangi hota hai. Notification ON hone ki zaroorat nahi
 34. "App info खोलें" button par dark kinara (outline) dikhta hai, safed par safed nahi
 35. Xiaomi/Redmi/POCO par: extras card me "Xiaomi / HyperOS पर पूरी मदद देखें" link dikhta hai, dabane par 4 step wali screen khulti hai, aur Back/"ठीक है, हो गया" se wapas aata hai. Dusre brand par ye link **nahi** dikhna chahiye
 36. Setup ho jane ke baad Accessibility band karo → app kholne par Home ke upar bada kala banner "Accessibility बंद है"; "Accessibility चालू करें" dabane par settings khulti hain; wapas aane par banner gayab
 37. Banner ke neeche: Xiaomi par "बार-बार बंद हो तो: Xiaomi की मदद", dusre phones par "Restricted" hint + "App info खोलें"
-38. Notification band karo (Setup ke baad) → Setup wapas aata hai; Accessibility band karne par Setup **nahi** aata, Home aata hai
+38. Setup ke baad Accessibility band karo → Setup **nahi** aata, Home aata hai. Overlay ki anumati hatao → Setup wapas aata hai. Notification band karne par Setup **nahi** aana chahiye
+
+## 9. Notification toggle (naya, 14 Dec)
+
+39. Fresh install par Setup me Notification toggle **band** hai aur uske neeche koi "Permission Denied" section nahi dikhta
+40. **Android 13+ phone** (Redmi Note 13 Pro, Android 15): toggle ON karo → system popup aata hai. "Allow" → toggle ON rehta hai, koi denied section nahi
+41. Wahi, "Don't allow" → toggle turant wapas OFF, uske neeche "Notification की अनुमति ज़रूरी है..." + "Settings खोलें" button
+42. "Settings खोलें" → Ruko ki **Notification settings** seedhe khulti hain (App info nahi). Wahan notification chalu karke wapas aao → denied section apne aap chhup jata hai (toggle abhi OFF rahega, tum phir ON karo → ab seedha ON)
+43. Do baar "Don't allow" ke baad toggle ON karo (Android popup dabata hai) → bina popup ke toggle wapas OFF aur denied section dikhta hai
+44. Toggle ON hone par chup notification "रुको चालू है" dikhti hai (Accessibility chalu ho to); OFF karne par chali jati hai
+45. Toggle Rules screen me bhi hai aur wahi kaam karta hai; app band karke kholo to saved halat (ON/OFF) wahi rehti hai
+46. (Agar Android 12 ya purana phone mile) toggle ON karo: system me notification chalu ho to ON; system me band ho to toggle wapas OFF + denied section. Is phone par popup **nahi** aana chahiye
+47. Purani APK se update karne par (jinhone pehle Setup kar liya tha): toggle ON dikhta hai aur notification pehle jaisi chalti hai
 
 ## Natija kaise bhejna hai
 

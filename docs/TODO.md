@@ -1,7 +1,7 @@
 # Ruko: chalti hui list (user bolta jaata hai, yahan judta jaata hai)
 
 Nayi chat me pehle `docs/STATUS.md` aur ye file padho. Har item ka number badalna nahi, taaki user "#7 karo" bol sake.
-Aakhri update: 13 Dec 2026, 13:35.
+Aakhri update: 14 Dec 2026, 07:20.
 Saath ki files: `docs/TEST_CHECKLIST.md` (phone par kya jaanchna hai), `docs/FUTURE.md` (baad ka plan, prototype me nahi).
 
 ## A. User ne kaha, karna hai (abhi baaki)
@@ -39,6 +39,7 @@ Saath ki files: `docs/TEST_CHECKLIST.md` (phone par kya jaanchna hai), `docs/FUT
 | 25 | **Free minutes** (naya): pause nahi aata, toast aati hai, minute sirf asli dekhne par ghatte hain, khatam par pause wapas, raat/sakht me nahi, 0 par band | `docs/TEST_CHECKLIST.md` item 15-22 |
 | 26 | **Permission buttons phone ke hisaab se** (naya): Xiaomi par Auto-start/Battery saver dikhte aur khulte hain; dusre brand par nahi; report ke upar `phone:` line | `docs/TEST_CHECKLIST.md` item 23-26 |
 
+| 28 | **Notification toggle** (naya, 14 Dec): popup flow, Permission Denied section, onResume me chhupna, Android 12 aur 13+ | `docs/TEST_CHECKLIST.md` section 9 |
 | 27 | **Naya Setup UI** (naya): 3 numbered cards + extras card; Start tabhi dabta hai jab 3 ho; Xiaomi par madad link/screen, dusre brand par nahi; Accessibility band hone par Home banner | `docs/TEST_CHECKLIST.md` section 8 |
 
 ## D. Baad me (user ne khud taala ya abhi nahi karna)
@@ -65,3 +66,4 @@ Saath ki files: `docs/TEST_CHECKLIST.md` (phone par kya jaanchna hai), `docs/FUT
 - Free minutes (daily relief, Vikalp 1, default 10, 0-30): Rules stepper, Home line, toast, service ginti (13 Dec, `e2e6d19`)
 - Docs: `docs/FUTURE.md`, `docs/TEST_CHECKLIST.md` (13 Dec)
 - Naya Setup UI, Xiaomi madad screen, Home banner, heading se ginti hatana (13 Dec, `2021e08`)
+- Notification ab zaroori step nahi, apna toggle (Setup + Rules) popup-flow ke saath (14 Dec, `ec4af14`)

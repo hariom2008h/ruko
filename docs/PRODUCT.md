@@ -8,7 +8,8 @@ soch-samajh kar liya faisla ho. **"वापस चलो" hamesha sabse bada bu
 ## Flow
 
 1. **Setup** (13 Dec, naya design): bhasha chuno. **Zaroori** cards, jo har phone par ek jaise hain: 1 Accessibility,
-   2 Display over other apps, 3 Notification. "Shuru karein" tabhi dabta hai jab teeno ho chuke hon. Heading me
+   2 Display over other apps. "Shuru karein" tabhi dabta hai jab dono ho chuke hon. **Notification ab zaroori nahi
+   (14 Dec)**: bina number ka toggle (Setup me aur Rules screen me), neeche dekho. Heading me
    koi ginti nahi likhi ("ज़रूरी अनुमति, फिर काम शुरू"), kyunki phone ke hisaab se extra cheezein badalti hain.
    Neeche ek **bina number wala extra card** ("Phone इसे बंद न करे", zaroori nahi): Battery ki chhoot, aur
    Auto-start / Battery saver sirf jab phone par wo screen ho. Xiaomi/Redmi/POCO par "Xiaomi par poori madad"
@@ -35,6 +36,13 @@ soch-samajh kar liya faisla ho. **"वापस चलो" hamesha sabse bada bu
 
 ## Barik baatein
 
+- **Notification toggle (14 Dec, user ka faisla):** shuru me band, koi extra section nahi dikhta. ON karne par:
+  Android 12 ya purana: `areNotificationsEnabled()` true to ON rehta hai, false to wapas OFF + "Permission Denied"
+  section. Android 13+: `POST_NOTIFICATIONS` mili hui ho to ON, nahi to system popup. Popup me mana ho (ya
+  Android ne popup dabaya) to toggle wapas OFF (save), aur toggle ke neeche "Permission Denied" section: chhota
+  sandesh + "Settings खोलें" (seedha `ACTION_APP_NOTIFICATION_SETTINGS`). Settings se wapas aane par
+  (onResume) agar notification ab chalu hain to section apne aap chhup jata hai. Toggle ON hone par hi Ruko ki
+  chup "chal raha hai" notification aur "band ho gaya" yaad-dilaane wali notification dikhti hain.
 - **Free minute (13 Dec):** roz ke kuch minute bina sawaal, bina chhoot ke. Teeno apps ke liye ek hi bank,
   aadhi raat ko wapas bharta hai. Sirf tab ginte jaate hain jab user asli me kisi roke hue app ke short video
   dekh raha ho (screen chalu, rok screen na dikh rahi ho, koi chhoot na chal rahi ho). Raat ki rok aur sakht
@@ -43,7 +51,7 @@ soch-samajh kar liya faisla ho. **"वापस चलो" hamesha sabse bada bu
   zyada nahi. Home par "aaj ke free minutes" line (0 ho, raat ho ya sakht mode ho to chhupi).
 - **Accessibility baad me band ho jaye (Setup ho chuka):** Setup par nahi bhejte; Home ke upar bada banner
   "Accessibility बंद है" + "Accessibility चालू करें". Xiaomi par neeche "Xiaomi की मदद" link, dusre phones par
-  "Restricted" wali hint aur App info. Overlay ya Notification hat jaye to Setup wapas aata hai.
+  "Restricted" wali hint aur App info. Overlay hat jaye to Setup wapas aata hai.
 - Maker wale buttons (Auto-start, Battery saver) sirf tab dikhte hain jab phone Xiaomi/Redmi/Poco ho aur wo
   screen asli me khul sakti ho. Baaki phones par ye buttons nahi dikhte (13 Dec).
 
