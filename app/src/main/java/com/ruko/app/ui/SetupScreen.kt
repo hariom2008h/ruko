@@ -17,8 +17,9 @@ import com.ruko.app.core.SetupPlan.Step
 import com.ruko.app.core.Strings
 
 /**
- * Cards 1 to 3 are the permissions Ruko cannot work without: the same on every phone, numbered by [SetupPlan].
- * The last card holds extras that differ from phone to phone, so it has no number and the heading promises none.
+ * Cards 1 and 2 are the permissions Ruko cannot work without: the same on every phone, numbered by [SetupPlan].
+ * The Notification toggle and the last card (extras that differ from phone to phone) have no number, and the
+ * heading promises none.
  */
 @Composable
 fun SetupScreen(
@@ -27,11 +28,12 @@ fun SetupScreen(
     onLanguage: (Language) -> Unit,
     accessibilityOn: Boolean,
     overlayAllowed: Boolean,
-    notificationsOk: Boolean,
+    notificationsOn: Boolean,
+    onNotificationsChange: (Boolean) -> Unit,
+    resumes: Int,
     onOpenAccessibility: () -> Unit,
     onOpenAppInfo: () -> Unit,
     onOpenOverlay: () -> Unit,
-    onOpenNotifications: () -> Unit,
     onStart: () -> Unit,
     batteryOk: Boolean = true,
     onRequestBattery: () -> Unit = {},
@@ -42,7 +44,7 @@ fun SetupScreen(
     showXiaomiHelp: Boolean = false,
     onXiaomiHelp: () -> Unit = {}
 ) {
-    val canStart = SetupPlan.canStart(SetupPlan.done(accessibilityOn, overlayAllowed, notificationsOk))
+    val canStart = SetupPlan.canStart(SetupPlan.done(accessibilityOn, overlayAllowed))
     Screen(
         bottom = {
             PillButton(
@@ -77,10 +79,9 @@ fun SetupScreen(
             Text(strings.overlayText, color = BodyText)
             PermissionButton(overlayAllowed, strings.allow, strings.granted, onOpenOverlay)
         }
+        // Not a required step (since 14 Dec): the user's own toggle. Nothing else shows until a refusal.
         Card {
-            Text(numbered(Step.NOTIFICATIONS, strings.notifTitle), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-            Text(strings.notifText, color = BodyText)
-            PermissionButton(notificationsOk, strings.notifButton, strings.granted, onOpenNotifications)
+            NotificationToggle(strings, notificationsOn, onNotificationsChange, resumes)
         }
 
         // Extras: not needed to start, and the list differs from phone to phone.

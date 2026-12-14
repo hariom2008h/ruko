@@ -53,12 +53,14 @@ object Reminder {
 
     /**
      * A quiet notification that stays while the service is on. Phones such as Xiaomi stop apps
-     * that show nothing; the old Shorts Blocker needed this too, so Setup asks for it.
+     * that show nothing; the old Shorts Blocker needed this too, so Setup offers it (the user's Notification toggle,
+     * on or off since 14 Dec 2026).
      */
     fun showRunning(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
-        if (!manager.areNotificationsEnabled()) return
-        val strings = Strings.of(Store(context).language)
+        val store = Store(context)
+        if (!store.notificationsOn || !manager.areNotificationsEnabled()) return
+        val strings = Strings.of(store.language)
         manager.createNotificationChannel(
             NotificationChannel(RUNNING_CHANNEL, strings.runningTitle, NotificationManager.IMPORTANCE_MIN)
         )
@@ -84,8 +86,9 @@ object Reminder {
 
     fun showOff(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
-        if (!manager.areNotificationsEnabled()) return
-        val strings = Strings.of(Store(context).language)
+        val store = Store(context)
+        if (!store.notificationsOn || !manager.areNotificationsEnabled()) return
+        val strings = Strings.of(store.language)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, strings.offTitle, NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(
             context,

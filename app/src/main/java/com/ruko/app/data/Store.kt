@@ -23,6 +23,15 @@ class Store(context: Context) {
         get() = prefs.getBoolean("setup_done", false)
         set(value) = prefs.edit().putBoolean("setup_done", value).apply()
 
+    /**
+     * The user's Notification toggle: may Ruko show its notifications (the quiet "running" one and the
+     * "turned off" reminder)? Before the toggle existed Setup made notifications compulsory, so a user who had
+     * finished Setup already had them on; that stays the default for them. A fresh install starts OFF.
+     */
+    var notificationsOn: Boolean
+        get() = if (prefs.contains("notifications_on")) prefs.getBoolean("notifications_on", false) else setupDone
+        set(value) = prefs.edit().putBoolean("notifications_on", value).apply()
+
     /** Set while Ruko has muted the media volume, so a restarted service can undo it. */
     var mutedByUs: Boolean
         get() = prefs.getBoolean("muted_by_us", false)

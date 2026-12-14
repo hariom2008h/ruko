@@ -36,7 +36,10 @@ fun RulesScreen(
     settings: RuleSettings,
     onChange: (RuleSettings) -> Unit,
     onDetection: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    notificationsOn: Boolean,
+    onNotificationsChange: (Boolean) -> Unit,
+    resumes: Int
 ) {
     Screen {
         PillButton(
@@ -52,6 +55,10 @@ fun RulesScreen(
         Card {
             Text(strings.language, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             LanguagePicker(language, onLanguage)
+        }
+
+        Card {
+            NotificationToggle(strings, notificationsOn, onNotificationsChange, resumes)
         }
 
         Card {

@@ -1,6 +1,5 @@
 package com.ruko.app
 
-import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -29,6 +28,7 @@ import com.ruko.app.core.Oem
 import com.ruko.app.core.Relief
 import com.ruko.app.core.Rules
 import com.ruko.app.core.SetupPlan
+import com.ruko.app.service.Reminder
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
 import com.ruko.app.data.DetectionReport
@@ -85,8 +85,17 @@ private fun RukoApp(store: Store, resumes: Int) {
     val batteryOk = remember(resumes) {
         context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
     }
-    val notificationsOk = remember(resumes) {
-        context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+    // The user's Notification toggle (saved). Not a condition for Start.
+    var notificationsOn by remember { mutableStateOf(store.notificationsOn) }
+    val onNotificationsChange: (Boolean) -> Unit = { on ->
+        store.notificationsOn = on
+        notificationsOn = on
+        if (on) {
+            if (accessibilityOn) runCatching { Reminder.showRunning(context) }
+        } else {
+            runCatching { Reminder.hideRunning(context) }
+            runCatching { Reminder.clear(context) }
+        }
     }
     // Maker screens (Xiaomi only for now): found out per phone. A screen that fails to open is hidden from then on.
     var failedScreens by remember { mutableIntStateOf(0) }
@@ -137,7 +146,7 @@ private fun RukoApp(store: Store, resumes: Int) {
         return
     }
 
-    if (SetupPlan.needsSetup(setupDone, overlayAllowed, notificationsOk)) {
+    if (SetupPlan.needsSetup(setupDone, overlayAllowed)) {
         SetupScreen(
             strings = strings,
             language = language,
@@ -156,14 +165,11 @@ private fun RukoApp(store: Store, resumes: Int) {
                 setupDone = true
             },
             batteryOk = batteryOk,
-            notificationsOk = notificationsOk,
+            notificationsOn = notificationsOn,
+            onNotificationsChange = onNotificationsChange,
+            resumes = resumes,
             showXiaomiHelp = isXiaomi,
             onXiaomiHelp = { xiaomiHelp = true },
-            onOpenNotifications = {
-                context.openOrAppInfo(
-                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                )
-            },
             onRequestBattery = {
                 context.openOrAppInfo(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, context.packageUri()))
             },
@@ -220,7 +226,10 @@ private fun RukoApp(store: Store, resumes: Int) {
                 settings = it
             },
             onDetection = { page = Page.DETECTION },
-            onBack = { page = Page.HOME }
+            onBack = { page = Page.HOME },
+            notificationsOn = notificationsOn,
+            onNotificationsChange = onNotificationsChange,
+            resumes = resumes
         )
 
         Page.DETECTION -> DetectionScreen(

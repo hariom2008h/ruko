@@ -1,0 +1,110 @@
+package com.ruko.app.ui
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.ruko.app.core.NotificationRule
+import com.ruko.app.core.NotificationRule.Turn
+import com.ruko.app.core.Strings
+
+/**
+ * The Notification toggle, with the rules of [NotificationRule].
+ *
+ * Nothing but the toggle shows at first. The "Permission Denied" section appears right below it only after a
+ * refusal and goes away by itself when the user comes back with notifications turned on ([resumes] goes up on every
+ * onResume of the activity). The saved state is [enabled]; the caller stores it in [onEnabledChange].
+ * The toggle is the app's own [Toggle] row, so it looks like the other switches.
+ */
+@Composable
+fun NotificationToggle(
+    strings: Strings,
+    enabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+    resumes: Int
+) {
+    val context = LocalContext.current
+    var deniedShown by rememberSaveable { mutableStateOf(false) }
+    // While the system popup is open the toggle shows ON; a refusal puts it back OFF.
+    var asking by remember { mutableStateOf(false) }
+
+    fun apply(turn: Turn) {
+        when (turn) {
+            Turn.KEEP_ON -> {
+                onEnabledChange(true)
+                deniedShown = false
+            }
+            Turn.DENY -> {
+                onEnabledChange(false)
+                deniedShown = true
+            }
+            Turn.ASK_PERMISSION -> Unit
+        }
+    }
+
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        asking = false
+        apply(NotificationRule.onPermissionResult(granted))
+    }
+
+    // Back from system settings (or any return to the screen): hide the denied section once notifications are on.
+    LaunchedEffect(resumes) {
+        deniedShown = NotificationRule.deniedSectionAfterResume(deniedShown, systemEnabled(context))
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Toggle(strings.notifTitle, strings.notifText, checked = enabled || asking) { on ->
+            if (!on) {
+                onEnabledChange(false)
+            } else {
+                val granted = Build.VERSION.SDK_INT < NotificationRule.RUNTIME_PERMISSION_SDK ||
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+                    PackageManager.PERMISSION_GRANTED
+                val turn = NotificationRule.onTurnedOn(Build.VERSION.SDK_INT, systemEnabled(context), granted)
+                if (turn == Turn.ASK_PERMISSION) {
+                    asking = true
+                    launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    apply(turn)
+                }
+            }
+        }
+        if (deniedShown) {
+            Text(strings.notifDenied, fontSize = 15.sp, color = BodyText)
+            OutlinedPill(strings.openSettings, onClick = {
+                try {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    )
+                } catch (e: Exception) {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                            .setData(android.net.Uri.fromParts("package", context.packageName, null))
+                    )
+                }
+            })
+        }
+    }
+}
+
+private fun systemEnabled(context: android.content.Context): Boolean =
+    NotificationManagerCompat.from(context).areNotificationsEnabled()
