@@ -394,3 +394,32 @@ Sach: Xiaomi par purane app me chup notification isliye compulsory ki thi ki bin
 
 **Dhyan:** design artifact ab aur purana (usme notification card/button alag tarah ka hai). Toggle ka asli vyavahar (popup, Android 15) phone par jaanchna baaki: TEST_CHECKLIST section 9. Android 12- ka raasta unit-test me hai par asli phone nahi.
 
+
+## DESIGN (code nahi): login + wajah ke statistics (user ne 18 Dec 21:17 me kaha, design 19 Dec ko bana)
+
+User: "login system ki screens design karwani hain; jo jawab likhwate hain uska aisa statistic jo user ke kaam aaye, sirf aakhri likha jawab nahi."
+Kuch compile/test/commit nahi hua. WORKFLOW: design dekho, "haan" bolo, tab code.
+
+Design: claude.ai artifact "Ruko login aur aadat screens", https://claude.ai/artifact/GkB6CrMBdzDGMj9nzTjmk3 . Same Ruko look (Anek Devanagari, Ink/Paper/Orange/Green). Sab numbers SAMPLE hain.
+
+Login (optional, default = bina login):
+1. Shuruaat: "chaho to login karo", phone number / Google / "abhi nahi, bina login chalo" (teeno barabar dikhte hain).
+2. Phone number. 3. OTP (6 ank).
+4. "Kya jaayega, kya nahi": jaayega = phone number, aur backup chalu ho to ginti + settings; kabhi nahi = screen ka text / kaun si video / kisi ka account; likhi wajahen tabhi jab alag se haan. 18+ aur privacy notice ke do checkbox.
+5. Mera khata: naam (optional), "Backup" (on), "Wajahen bhi backup" (off by default), data download, logout, khata+data hatao.
+
+Statistics:
+6. Wajah likhna: text (kam se kam 3 shabd) + optional chip (bore ho raha / break / kaam ka video / dost ne bheja / bas aadat) + 1/2/5 min.
+7. Home card: "aakhri wajah" ki jagah "is hafte" ka hal (rukey, khud chhoda, minute dekhe, 7 din ka chhota chart, ek line ki seekh) + "aadat dekho" / "wajahen dekho".
+8. "आपकी आदत" (aaj / 7 / 30 din): rukey vs khud chhoda vs pass, roz ka chart, kis samay sabse zyada phisalte ho, kis app me, "jitna manga utna dekha?".
+9. "आपकी वजहें": kaun si wajah kitni baar, kis wajah par kitni der dekha, haal ki wajahen (filter), "itihas mitao".
+
+Dhyan dene wali baatein (code se pehle tay karni hain):
+- **Login aur waada:** CLAUDE.md ka waada hai "user ki koi pehchaan bahar nahi jaati" aur INTERNET sirf `RemoteRules` ke liye hai. Login = naya server, naya network kaam => user ki haan + DPDP notice/consent + privacy policy; 18 se kam umar walon ke liye parent ki ijazat (wakeel se poochna). Login KYUN chahiye (naye phone me backup / parent-bachcha / kuch aur) abhi user se tay nahi hua; screens "backup" maan kar bane hain.
+- **Google button:** design me Google ka logo nahi (CLAUDE.md: doosri companies ke logo nahi). Asli Google sign-in ke official button me unka logo zaroori hota hai => iska matlab phone OTP pehle, Google baad me.
+- **Statistics ke liye naya on-device history chahiye.** Abhi `Store` me sirf aaj ki ginti (`DayStats`) aur `lastReason` hai. Chahiye: har event ka time, app, nateeja (dekha/wapas gaye/pass), pass ke minute, asli dekhe gaye minute, chip, aur likhi wajah. Sab sirf phone me; koi network nahi; purana history ek limit ke baad hatana + "itihas mitao".
+- Wajah sirf pass lete waqt likhi jaati hai, isliye "wajah" ke aankde pass ki ginti jitne hi honge (kam).
+- "Asli dekhe gaye minute" ke liye pass ke dauran dekhne ka samay naapna padega (abhi sirf free-minute ka ticker hai). Phone par jaanche bina pakka nahi.
+- Ginti/hisaab `core/Insights.kt` me, bina Android import, har rule ka test (CLAUDE.md).
+- Naya library tabhi jab zaroori: history ke liye Room ki jagah chhoti file / seedha SQLite bhi chalega. Tay nahi hua.
+- Har naya dikhne wala shabd `core/Strings.kt` me teen bhashaon me.
