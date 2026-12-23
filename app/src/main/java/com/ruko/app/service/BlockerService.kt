@@ -15,6 +15,9 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import com.ruko.app.core.Detection
+import com.ruko.app.core.EventKind
+import com.ruko.app.core.HistoryEvent
+import com.ruko.app.core.ReasonChip
 import com.ruko.app.core.Relief
 import com.ruko.app.core.ReliefClock
 import com.ruko.app.core.RuleSettings
@@ -24,10 +27,12 @@ import com.ruko.app.core.SwipeCounter
 import com.ruko.app.core.TargetApp
 import com.ruko.app.data.CrashLog
 import com.ruko.app.data.DetectionReport
+import com.ruko.app.data.HistoryStore
 import com.ruko.app.data.RemoteRules
 import com.ruko.app.data.Store
 import com.ruko.app.ui.PauseFlow
 import com.ruko.app.ui.RukoTheme
+import java.time.LocalDate
 import java.time.LocalTime
 
 /**
@@ -69,6 +74,15 @@ class BlockerService : AccessibilityService() {
     private var reliefFlushedAt = 0L
     private var lastReliefToastAt = 0L
 
+    // History (see core/History.kt). Which app the pause screen is for, when each running pass was granted, and
+    // watching time that waits here a little while before it is written to the history file.
+    private var pausedApp: TargetApp? = null
+    private val passStartedAt = mutableMapOf<TargetApp, Long>()
+    private val passClock = ReliefClock()
+    private val watchPending = mutableMapOf<Pair<TargetApp, Long>, Long>()
+    private var watchFlushedAt = 0L
+    private var lastPruneDay = ""
+
     /** A pass can run out while the user is not touching the screen, so also look on a timer. */
     private val ticker = object : Runnable {
         override fun run() {
@@ -79,6 +93,7 @@ class BlockerService : AccessibilityService() {
                 if (now - lastRulesTickAt >= RULES_TICK_MS) {
                     lastRulesTickAt = now
                     RemoteRules.refreshIfDue(this@BlockerService)
+                    pruneHistoryIfNewDay()
                 }
             }
             main.postDelayed(this, TICK_MS)
@@ -161,6 +176,7 @@ class BlockerService : AccessibilityService() {
         if (alive) {
             alive = false
             runCatching { flushRelief(SystemClock.elapsedRealtime()) }
+            runCatching { flushWatch(SystemClock.elapsedRealtime()) }
             main.removeCallbacksAndMessages(null)
             scanThread.quitSafely()
             unregisterReceiver(screenOff)
@@ -238,7 +254,7 @@ class BlockerService : AccessibilityService() {
                 }
             }
             Rules.Action.PAUSE -> showPause(app)
-            Rules.Action.SEND_BACK -> sendBack()
+            Rules.Action.SEND_BACK -> sendBack(app)
         }
     }
 
@@ -287,13 +303,56 @@ class BlockerService : AccessibilityService() {
     private fun tickRelief(now: Long) {
         val app = watching
         val settings = store.settings()
+        val interactive = getSystemService(PowerManager::class.java).isInteractive
         val counting = app != null && foreground != null && !overlay.isShowing && now >= ignoreUntil &&
             now >= (passUntil[app] ?: 0L) && store.isBlocked(app) &&
             Relief.applies(settings, LocalTime.now().hour) &&
             reliefLeftMs(settings) > 0L &&
-            getSystemService(PowerManager::class.java).isInteractive
-        reliefPendingMs += reliefClock.tick(now, counting)
+            interactive
+        val reliefMs = reliefClock.tick(now, counting)
+        reliefPendingMs += reliefMs
         if (reliefPendingMs > 0L && (!counting || now - reliefFlushedAt >= RELIEF_FLUSH_MS)) flushRelief(now)
+
+        // History: the same kind of count for a running pass, and both kinds are written down per app.
+        val onPass = app != null && foreground != null && !overlay.isShowing && now < (passUntil[app] ?: 0L) &&
+            store.isBlocked(app) && interactive
+        val passMs = passClock.tick(now, onPass)
+        if (app != null) {
+            if (reliefMs > 0L) addWatch(app, 0L, reliefMs)
+            val startedAt = passStartedAt[app]
+            if (passMs > 0L && startedAt != null) addWatch(app, startedAt, passMs)
+        }
+        if (watchPending.isNotEmpty() && ((!counting && !onPass) || now - watchFlushedAt >= WATCH_FLUSH_MS)) flushWatch(now)
+    }
+
+    /** [passAt] is when the pass was granted, or 0 for free minutes. */
+    private fun addWatch(app: TargetApp, passAt: Long, ms: Long) {
+        val key = app to passAt
+        watchPending[key] = (watchPending[key] ?: 0L) + ms
+    }
+
+    private fun flushWatch(now: Long) {
+        watchFlushedAt = now
+        if (watchPending.isEmpty()) return
+        val at = System.currentTimeMillis()
+        val events = watchPending.map { (key, ms) ->
+            HistoryEvent(at, EventKind.WATCH, key.first, watchedMs = ms, passAt = key.second)
+        }
+        watchPending.clear()
+        HistoryStore.addAll(this, events)
+    }
+
+    private fun record(event: HistoryEvent) {
+        runCatching { HistoryStore.add(this, event) }
+    }
+
+    /** Old lines are dropped once a day, on the scan thread, so the main thread does not wait for it. */
+    private fun pruneHistoryIfNewDay() {
+        val day = LocalDate.now().toString()
+        if (day == lastPruneDay) return
+        lastPruneDay = day
+        val context = applicationContext
+        scanner.post { runCatching { HistoryStore.prune(context, System.currentTimeMillis()) } }
     }
 
     private fun flushRelief(now: Long) {
@@ -306,7 +365,7 @@ class BlockerService : AccessibilityService() {
         val strings = Strings.of(store.language)
         if (!Settings.canDrawOverlays(this)) {
             toast(strings.overlayMissing)
-            sendBack()
+            sendBack(app)
             return
         }
         // The pass is over (time or swipes).
@@ -328,16 +387,24 @@ class BlockerService : AccessibilityService() {
                     waitSeconds = waitSeconds,
                     passesLeft = passesLeft,
                     onGoBack = ::goBack,
-                    onWatch = { minutes, reason -> grantPass(app, minutes, reason) }
+                    onWatch = { minutes, reason, chip -> grantPass(app, minutes, reason, chip) }
                 )
             }
         }
-        if (shown) store.recordShown() else silencer.restore()
+        if (shown) {
+            store.recordShown()
+            pausedApp = app
+        } else {
+            silencer.restore()
+        }
     }
 
-    private fun grantPass(app: TargetApp, minutes: Int, reason: String) {
+    private fun grantPass(app: TargetApp, minutes: Int, reason: String, chip: ReasonChip?) {
         if (!overlay.isShowing) return
         store.recordPass(reason)
+        val grantedAt = System.currentTimeMillis()
+        passStartedAt[app] = grantedAt
+        record(HistoryEvent(grantedAt, EventKind.PASS, app, minutes, chip, reason))
         passUntil[app] = SystemClock.elapsedRealtime() + minutes * 60_000L
         swipes.getOrPut(app) { SwipeCounter() }.reset()
         closePause()
@@ -346,6 +413,7 @@ class BlockerService : AccessibilityService() {
     private fun goBack() {
         if (!overlay.isShowing) return
         store.recordWentBack()
+        pausedApp?.let { record(HistoryEvent(System.currentTimeMillis(), EventKind.WENT_BACK, it)) }
         ignoreUntil = SystemClock.elapsedRealtime() + AFTER_BACK_MS
         closePause()
         // Give the window a moment to go away, so Back reaches the app below.
@@ -353,9 +421,10 @@ class BlockerService : AccessibilityService() {
     }
 
     /** Strict mode and night: no questions. */
-    private fun sendBack() {
+    private fun sendBack(app: TargetApp) {
         store.recordShown()
         store.recordWentBack()
+        record(HistoryEvent(System.currentTimeMillis(), EventKind.SENT_BACK, app))
         ignoreUntil = SystemClock.elapsedRealtime() + AFTER_BACK_MS
         toast(Strings.of(store.language).sentBack)
         performGlobalAction(GLOBAL_ACTION_BACK)
@@ -363,6 +432,7 @@ class BlockerService : AccessibilityService() {
 
     private fun closePause() {
         if (!overlay.isShowing) return
+        pausedApp = null
         overlay.dismiss()
         silencer.restore()
     }
@@ -383,6 +453,7 @@ class BlockerService : AccessibilityService() {
         const val MIN_SCAN_GAP_MS = 400L
         const val REPORT_GAP_MS = 1500L
         const val RELIEF_FLUSH_MS = 10_000L
+        const val WATCH_FLUSH_MS = 30_000L
         const val RULES_TICK_MS = 10 * 60 * 1000L
         const val AFTER_BACK_MS = 2500L
     }

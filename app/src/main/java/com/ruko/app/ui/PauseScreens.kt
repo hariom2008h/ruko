@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -42,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruko.app.core.ReasonChip
 import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
@@ -56,7 +58,7 @@ fun PauseFlow(
     waitSeconds: Int,
     passesLeft: Int,
     onGoBack: () -> Unit,
-    onWatch: (minutes: Int, reason: String) -> Unit
+    onWatch: (minutes: Int, reason: String, chip: ReasonChip?) -> Unit
 ) {
     var secondsLeft by remember { mutableIntStateOf(waitSeconds) }
     var askingReason by remember { mutableStateOf(false) }
@@ -144,10 +146,11 @@ private fun ReasonScreen(
     strings: Strings,
     passesLeft: Int,
     onGoBack: () -> Unit,
-    onWatch: (minutes: Int, reason: String) -> Unit
+    onWatch: (minutes: Int, reason: String, chip: ReasonChip?) -> Unit
 ) {
     var reason by remember { mutableStateOf("") }
     var minutes by remember { mutableIntStateOf(2) }
+    var chip by remember { mutableStateOf<ReasonChip?>(null) }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     // This window is not always made smaller by the keyboard, so the buttons below can end up behind it.
@@ -166,7 +169,7 @@ private fun ReasonScreen(
             )
             PillButton(
                 text = strings.letMeWatch,
-                onClick = { onWatch(minutes, reason) },
+                onClick = { onWatch(minutes, reason, chip) },
                 modifier = Modifier.fillMaxWidth(),
                 background = Color.Transparent,
                 color = Ink,
@@ -201,6 +204,28 @@ private fun ReasonScreen(
                 }
             }
         )
+        // A quick reason is optional. It only helps the user's own statistics (the habit and reasons screens).
+        Text(strings.reasonChipsTitle, fontWeight = FontWeight.SemiBold)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            ReasonChip.entries.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    pair.forEach { option ->
+                        PillButton(
+                            text = strings.chipLabel(option),
+                            onClick = { chip = if (chip == option) null else option },
+                            modifier = Modifier.weight(1f),
+                            background = if (chip == option) Orange else Color.White,
+                            color = Ink,
+                            border = BorderStroke(2.dp, Ink),
+                            height = 48.dp,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
         Text(strings.howLong, fontWeight = FontWeight.SemiBold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Rules.PASS_MINUTES.forEach { choice ->
@@ -218,5 +243,6 @@ private fun ReasonScreen(
             }
         }
         Text(strings.passesAfter((passesLeft - 1).coerceAtLeast(0)), color = BodyText)
+        Text(strings.reasonStaysHere, color = Muted, fontSize = 15.sp)
     }
 }

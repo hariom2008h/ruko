@@ -124,8 +124,100 @@ data class Strings(
     val reportEmpty: String,
     val reportHas: (String) -> String,
     val extraIdsTitle: String,
-    val extraIdsHint: String
+    val extraIdsHint: String,
+    // Reason screen: quick reasons
+    val reasonChipsTitle: String,
+    val chipBored: String,
+    val chipBreak: String,
+    val chipWork: String,
+    val chipFriend: String,
+    val chipHabit: String,
+    val reasonStaysHere: String,
+    // Home: this week, and shared words for the habit and reasons screens
+    val weekTitle: String,
+    val weekEmpty: String,
+    val statStops: String,
+    val statSelf: String,
+    val statPasses: String,
+    val statMinutes: String,
+    val duration: (minutes: Int) -> String,
+    val lessThanBefore: (Int) -> String,
+    val moreThanBefore: (Int) -> String,
+    val insightPeak: (String) -> String,
+    val insightSelf: (Int) -> String,
+    val seeHabit: String,
+    val seeReasons: String,
+    val rangeToday: String,
+    val rangeWeek: String,
+    val rangeMonth: String,
+    val rangeAll: String,
+    val partMorning: String,
+    val partAfternoon: String,
+    val partEvening: String,
+    val partNight: String,
+    val weekdays: List<String>,
+    // Habit screen
+    val habitTitle: String,
+    val habitEmpty: String,
+    val habitStopsLabel: String,
+    val habitSelfOf: (Int) -> String,
+    val habitSentBack: (Int) -> String,
+    val chartDaily: String,
+    val legendSelf: String,
+    val legendSent: String,
+    val legendPass: String,
+    val chartParts: String,
+    val peakLine: (String) -> String,
+    val nightTip: (rule: String) -> String,
+    val chartApps: String,
+    val askedTitle: String,
+    val askedLine: (asked: String, watched: String) -> String,
+    val askedNone: String,
+    val freeLine: (String) -> String,
+    // Reasons screen
+    val reasonsTitle: String,
+    val reasonsEmpty: String,
+    val reasonsCountTitle: String,
+    val reasonsNoChip: (Int) -> String,
+    val reasonsAvgTitle: String,
+    val reasonsAvgNeeds: String,
+    val reasonsLongest: (String) -> String,
+    val reasonsShortest: (String) -> String,
+    val reasonsTip: (String) -> String,
+    val reasonsRecent: String,
+    val chipAll: String,
+    val entryAsked: (Int) -> String,
+    val entryWatched: (String) -> String,
+    val reasonsShowAll: (Int) -> String,
+    val reasonsShowLess: String,
+    val clearHistory: String,
+    val clearHistoryAsk: String,
+    val clearHistoryYes: String,
+    val clearHistoryNo: String,
+    val historyStaysHere: (days: Int) -> String
 ) {
+    fun chipLabel(chip: ReasonChip): String = when (chip) {
+        ReasonChip.BORED -> chipBored
+        ReasonChip.BREAK -> chipBreak
+        ReasonChip.WORK -> chipWork
+        ReasonChip.FRIEND -> chipFriend
+        ReasonChip.HABIT -> chipHabit
+    }
+
+    fun rangeLabel(range: Range): String = when (range) {
+        Range.TODAY -> rangeToday
+        Range.WEEK -> rangeWeek
+        Range.MONTH -> rangeMonth
+        Range.ALL -> rangeAll
+    }
+
+    fun partName(part: DayPart): String = when (part) {
+        DayPart.MORNING -> partMorning
+        DayPart.AFTERNOON -> partAfternoon
+        DayPart.EVENING -> partEvening
+        DayPart.NIGHT -> partNight
+    }
+
     companion object {
         fun of(language: Language): Strings = when (language) {
             Language.HINGLISH -> hinglish
@@ -259,7 +351,80 @@ data class Strings(
             reportEmpty = "अभी कोई report नहीं।",
             reportHas = { "Report में हर app के आख़िरी scan: $it" },
             extraIdsTitle = "अपने view ID जोड़ें",
-            extraIdsHint = "हर app के लिए ID का खास हिस्सा (कम से कम 4 अक्षर), कॉमा से अलग।"
+            extraIdsHint = "हर app के लिए ID का खास हिस्सा (कम से कम 4 अक्षर), कॉमा से अलग।",
+            reasonChipsTitle = "वजह चुनें (ज़रूरी नहीं)",
+            chipBored = "बोर हो रहा",
+            chipBreak = "ब्रेक चाहिए",
+            chipWork = "काम का video",
+            chipFriend = "दोस्त ने भेजा",
+            chipHabit = "बस आदत",
+            reasonStaysHere = "आपकी वजह सिर्फ़ इस phone में रहती है।",
+            weekTitle = "इस हफ़्ते",
+            weekEmpty = "अभी हिसाब नहीं है। आज से हर रुकना यहाँ जुड़ता जाएगा।",
+            statStops = "रुके",
+            statSelf = "ख़ुद छोड़ा",
+            statPasses = "छूट ली",
+            statMinutes = "मिनट देखे",
+            duration = { m ->
+                when {
+                    m < 1 -> "1 मिनट से कम"
+                    m < 60 -> "$m मिनट"
+                    m % 60 == 0 -> "${m / 60} घंटा"
+                    else -> "${m / 60} घंटा ${m % 60} मिनट"
+                }
+            },
+            lessThanBefore = { "इससे पहले के इतने ही दिनों से $it बार कम रुके।" },
+            moreThanBefore = { "इससे पहले के इतने ही दिनों से $it बार ज़्यादा रुके।" },
+            insightPeak = { "ज़्यादातर रुकना $it में हुआ।" },
+            insightSelf = { "$it बार आपने ख़ुद वापस जाना चुना।" },
+            seeHabit = "आदत देखें",
+            seeReasons = "वजहें देखें",
+            rangeToday = "आज",
+            rangeWeek = "7 दिन",
+            rangeMonth = "30 दिन",
+            rangeAll = "सब",
+            partMorning = "सुबह 6–12",
+            partAfternoon = "दोपहर 12–5",
+            partEvening = "शाम 5–9",
+            partNight = "रात 9–6",
+            weekdays = listOf("सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि"),
+            habitTitle = "आपकी आदत",
+            habitEmpty = "इस समय में कुछ दर्ज नहीं हुआ।",
+            habitStopsLabel = "कुल रुकना",
+            habitSelfOf = { "इनमें से $it बार आपने ख़ुद छोड़ा" },
+            habitSentBack = { "$it बार रुको ने बिना पूछे वापस भेजा (रात या सख़्त मोड)" },
+            chartDaily = "दिन के हिसाब से",
+            legendSelf = "ख़ुद छोड़ा",
+            legendSent = "रुको ने भेजा",
+            legendPass = "छूट ली",
+            chartParts = "दिन के किस समय",
+            peakLine = { "सबसे ज़्यादा रुकना: $it" },
+            nightTip = { "रात में सबसे ज़्यादा रुकना पड़ता है। नियम में “$it” चालू करके देखें।" },
+            chartApps = "किस app में",
+            askedTitle = "जितना माँगा, उतना देखा?",
+            askedLine = { asked, watched -> "आपने $asked माँगे, असल में $watched देखे।" },
+            askedNone = "अभी कोई छूट पूरी नहीं हुई।",
+            freeLine = { "मुफ़्त मिनट में $it देखे।" },
+            reasonsTitle = "आपकी वजहें",
+            reasonsEmpty = "अभी कोई वजह दर्ज नहीं है। “फिर भी देखना है” दबाकर वजह चुनेंगे तो यहाँ दिखेगी।",
+            reasonsCountTitle = "किस वजह से कितनी बार",
+            reasonsNoChip = { "$it छूट में वजह चुनी नहीं गई।" },
+            reasonsAvgTitle = "वजह के बाद कितना देखा",
+            reasonsAvgNeeds = "औसत के लिए एक वजह की कम से कम ${Insights.MIN_FINISHED_FOR_AVERAGE} पूरी हो चुकी छूट चाहिए।",
+            reasonsLongest = { "“$it” चुनने के बाद आप सबसे देर तक देखते हैं।" },
+            reasonsShortest = { "“$it” वाली छूट में सबसे कम देखा।" },
+            reasonsTip = { "अगली बार “$it” चुनें तो 1 मिनट वाली छूट लेकर देखें।" },
+            reasonsRecent = "लिखी हुई वजहें",
+            chipAll = "सब",
+            entryAsked = { "$it मिनट माँगे" },
+            entryWatched = { "$it देखे" },
+            reasonsShowAll = { "सारी $it वजहें देखें" },
+            reasonsShowLess = "कम दिखाएँ",
+            clearHistory = "इतिहास मिटाएँ",
+            clearHistoryAsk = "आदत और वजहों का सारा इतिहास मिट जाएगा। यह वापस नहीं आएगा।",
+            clearHistoryYes = "हाँ, मिटाएँ",
+            clearHistoryNo = "रहने दें",
+            historyStaysHere = { "वजहें और हिसाब सिर्फ़ इसी phone में रहते हैं, कहीं भेजे नहीं जाते। $it दिन बाद अपने आप हट जाते हैं।" }
         )
 
         private val hindi = hinglish.copy(
@@ -325,7 +490,11 @@ data class Strings(
             reportEmpty = "अभी कोई रिपोर्ट नहीं।",
             reportHas = { "रिपोर्ट में हर ऐप के आख़िरी स्कैन: $it" },
             extraIdsTitle = "अपने व्यू आईडी जोड़ें",
-            extraIdsHint = "हर ऐप के लिए आईडी का खास हिस्सा (कम से कम 4 अक्षर), कॉमा से अलग।"
+            extraIdsHint = "हर ऐप के लिए आईडी का खास हिस्सा (कम से कम 4 अक्षर), कॉमा से अलग।",
+            chipWork = "काम का वीडियो",
+            reasonStaysHere = "आपकी वजह सिर्फ़ इस फ़ोन में रहती है।",
+            chartApps = "किस ऐप में",
+            historyStaysHere = { "वजहें और हिसाब सिर्फ़ इसी फ़ोन में रहते हैं, कहीं भेजे नहीं जाते। $it दिन बाद अपने आप हट जाते हैं।" }
         )
 
         private val english = Strings(
@@ -440,7 +609,80 @@ data class Strings(
             reportEmpty = "No report yet.",
             reportHas = { "Latest scans of each app in the report: $it" },
             extraIdsTitle = "Add your own view IDs",
-            extraIdsHint = "For each app, a distinctive part of the ID (at least 4 characters), separated by commas."
+            extraIdsHint = "For each app, a distinctive part of the ID (at least 4 characters), separated by commas.",
+            reasonChipsTitle = "Pick a reason (optional)",
+            chipBored = "Bored",
+            chipBreak = "Need a break",
+            chipWork = "Useful video",
+            chipFriend = "A friend sent it",
+            chipHabit = "Just habit",
+            reasonStaysHere = "Your reason stays on this phone only.",
+            weekTitle = "This week",
+            weekEmpty = "Nothing counted yet. Every stop from today on will add up here.",
+            statStops = "Stopped",
+            statSelf = "Left on my own",
+            statPasses = "Passes used",
+            statMinutes = "Minutes watched",
+            duration = { m ->
+                when {
+                    m < 1 -> "Under 1 min"
+                    m < 60 -> "$m min"
+                    m % 60 == 0 -> "${m / 60} h"
+                    else -> "${m / 60} h ${m % 60} min"
+                }
+            },
+            lessThanBefore = { "$it fewer stops than in the same number of days before." },
+            moreThanBefore = { "$it more stops than in the same number of days before." },
+            insightPeak = { "Most of your stops: $it" },
+            insightSelf = { "You chose to leave on your own $it times." },
+            seeHabit = "See my habit",
+            seeReasons = "See my reasons",
+            rangeToday = "Today",
+            rangeWeek = "7 days",
+            rangeMonth = "30 days",
+            rangeAll = "All",
+            partMorning = "Morning 6–12",
+            partAfternoon = "Afternoon 12–5",
+            partEvening = "Evening 5–9",
+            partNight = "Night 9–6",
+            weekdays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+            habitTitle = "Your habit",
+            habitEmpty = "Nothing recorded for this time.",
+            habitStopsLabel = "Total stops",
+            habitSelfOf = { "Of these, you left on your own $it times" },
+            habitSentBack = { "Ruko sent you back without asking $it times (night or strict mode)" },
+            chartDaily = "Day by day",
+            legendSelf = "Left on my own",
+            legendSent = "Sent back by Ruko",
+            legendPass = "Pass used",
+            chartParts = "Time of day",
+            peakLine = { "Most stops: $it" },
+            nightTip = { "Most of your stops are at night. Try turning on “$it” in Rules." },
+            chartApps = "By app",
+            askedTitle = "Did you watch as long as you asked?",
+            askedLine = { asked, watched -> "You asked for $asked and really watched $watched." },
+            askedNone = "No pass has finished yet.",
+            freeLine = { "Watched in free minutes: $it." },
+            reasonsTitle = "Your reasons",
+            reasonsEmpty = "No reasons yet. When you tap “I still want to watch” and pick a reason, it will show up here.",
+            reasonsCountTitle = "How often, per reason",
+            reasonsNoChip = { "In $it passes no reason was picked." },
+            reasonsAvgTitle = "How long you watched after each reason",
+            reasonsAvgNeeds = "An average needs at least ${Insights.MIN_FINISHED_FOR_AVERAGE} finished passes for a reason.",
+            reasonsLongest = { "After “$it” you watch the longest." },
+            reasonsShortest = { "After “$it” you watch the least." },
+            reasonsTip = { "Next time you pick “$it”, try the 1-minute pass." },
+            reasonsRecent = "Reasons you wrote",
+            chipAll = "All",
+            entryAsked = { "asked $it min" },
+            entryWatched = { "watched $it" },
+            reasonsShowAll = { "Show all $it reasons" },
+            reasonsShowLess = "Show fewer",
+            clearHistory = "Delete history",
+            clearHistoryAsk = "All your habit and reason history will be deleted. It cannot be brought back.",
+            clearHistoryYes = "Yes, delete",
+            clearHistoryNo = "Keep it",
+            historyStaysHere = { "Reasons and counts stay on this phone and are never sent anywhere. They are removed after $it days." }
         )
     }
 }

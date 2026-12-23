@@ -16,6 +16,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,8 +24,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.ruko.app.core.HistoryEvent
+import com.ruko.app.core.Insight
+import com.ruko.app.core.InsightKind
+import com.ruko.app.core.Insights
 import com.ruko.app.core.Installed
 import com.ruko.app.core.Oem
+import com.ruko.app.core.Range
 import com.ruko.app.core.Relief
 import com.ruko.app.core.Rules
 import com.ruko.app.core.SetupPlan
@@ -32,21 +38,27 @@ import com.ruko.app.service.Reminder
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
 import com.ruko.app.data.DetectionReport
+import com.ruko.app.data.HistoryStore
 import com.ruko.app.data.InstalledApps
 import com.ruko.app.data.OemScreens
 import com.ruko.app.data.PhoneInfo
 import com.ruko.app.data.Store
 import com.ruko.app.service.ServiceState
 import com.ruko.app.ui.DetectionScreen
+import com.ruko.app.ui.HabitScreen
 import com.ruko.app.ui.HomeScreen
 import com.ruko.app.ui.PauseFlow
+import com.ruko.app.ui.ReasonsScreen
 import com.ruko.app.ui.RukoTheme
 import com.ruko.app.ui.RulesScreen
 import com.ruko.app.ui.SetupScreen
 import com.ruko.app.ui.XiaomiHelpScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.LocalTime
+import java.time.ZoneId
 
-private enum class Page { HOME, RULES, DETECTION, DEMO }
+private enum class Page { HOME, RULES, DETECTION, DEMO, HABIT, REASONS }
 
 class MainActivity : ComponentActivity() {
 
@@ -71,6 +83,8 @@ class MainActivity : ComponentActivity() {
 private fun RukoApp(store: Store, resumes: Int) {
     val context = LocalContext.current
     var page by rememberSaveable { mutableStateOf(Page.HOME) }
+    // Where Back goes from the reasons screen: it can be opened from Home or from the habit screen.
+    var reasonsFrom by rememberSaveable { mutableStateOf(Page.HOME) }
     var xiaomiHelp by rememberSaveable { mutableStateOf(false) }
     var language by remember { mutableStateOf(store.language) }
     var settings by remember { mutableStateOf(store.settings()) }
@@ -114,7 +128,15 @@ private fun RukoApp(store: Store, resumes: Int) {
     val reliefLeftMinutes = remember(resumes, settings) {
         Relief.homeMinutes(settings, LocalTime.now().hour, store.reliefUsedMs())
     }
-    val lastReason = remember(resumes) { store.lastReason }
+    // The history file is read off the main thread. null means it is still being read.
+    var historyVersion by remember { mutableIntStateOf(0) }
+    var history by remember { mutableStateOf<List<HistoryEvent>?>(null) }
+    LaunchedEffect(resumes, historyVersion) {
+        history = withContext(Dispatchers.IO) { HistoryStore.load(context) }
+    }
+    val zone = remember { ZoneId.systemDefault() }
+    val week = remember(history) { history?.let { Insights.summarize(it, Range.WEEK, System.currentTimeMillis(), zone) } }
+    val weekInsight = remember(week) { week?.let { Insights.insight(it) } ?: Insight(InsightKind.NONE) }
 
     val onLanguage = { choice: com.ruko.app.core.Language ->
         store.language = choice
@@ -190,14 +212,21 @@ private fun RukoApp(store: Store, resumes: Int) {
         return
     }
 
-    BackHandler(enabled = page != Page.HOME) { page = if (page == Page.DETECTION) Page.RULES else Page.HOME }
+    BackHandler(enabled = page != Page.HOME) {
+        page = when (page) {
+            Page.DETECTION -> Page.RULES
+            Page.REASONS -> reasonsFrom
+            else -> Page.HOME
+        }
+    }
 
     when (page) {
         Page.HOME -> HomeScreen(
             strings = strings,
             stats = stats,
             dailyPasses = settings.dailyPasses,
-            lastReason = lastReason,
+            week = week,
+            weekInsight = weekInsight,
             blocked = blocked,
             installed = installed,
             reliefLeftMinutes = reliefLeftMinutes,
@@ -207,6 +236,11 @@ private fun RukoApp(store: Store, resumes: Int) {
             },
             onRules = { page = Page.RULES },
             onTryPause = { page = Page.DEMO },
+            onHabit = { page = Page.HABIT },
+            onReasons = {
+                reasonsFrom = Page.HOME
+                page = Page.REASONS
+            },
             serviceOn = accessibilityOn,
             showXiaomiHelp = isXiaomi,
             onOpenAccessibility = { context.open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
@@ -265,7 +299,30 @@ private fun RukoApp(store: Store, resumes: Int) {
             waitSeconds = Rules.waitSeconds(0, settings.growingWait),
             passesLeft = (settings.dailyPasses - stats.passesUsed).coerceAtLeast(1),
             onGoBack = { page = Page.HOME },
-            onWatch = { _, _ -> page = Page.HOME }
+            onWatch = { _, _, _ -> page = Page.HOME }
+        )
+
+        Page.HABIT -> HabitScreen(
+            strings = strings,
+            events = history,
+            zone = zone,
+            onReasons = {
+                reasonsFrom = Page.HABIT
+                page = Page.REASONS
+            },
+            onBack = { page = Page.HOME }
+        )
+
+        Page.REASONS -> ReasonsScreen(
+            strings = strings,
+            events = history,
+            zone = zone,
+            onClear = {
+                HistoryStore.clear(context)
+                history = emptyList()
+                historyVersion++
+            },
+            onBack = { page = reasonsFrom }
         )
     }
 }
