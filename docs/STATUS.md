@@ -403,20 +403,20 @@ Kuch compile/test/commit nahi hua. WORKFLOW: design dekho, "haan" bolo, tab code
 Design: claude.ai artifact "Ruko login aur aadat screens", https://claude.ai/artifact/GkB6CrMBdzDGMj9nzTjmk3 . Same Ruko look (Anek Devanagari, Ink/Paper/Orange/Green). Sab numbers SAMPLE hain.
 
 Login (optional, default = bina login):
-1. Shuruaat: "chaho to login karo", phone number / Google / "abhi nahi, bina login chalo" (teeno barabar dikhte hain).
-2. Phone number. 3. OTP (6 ank).
-4. "Kya jaayega, kya nahi": jaayega = phone number, aur backup chalu ho to ginti + settings; kabhi nahi = screen ka text / kaun si video / kisi ka account; likhi wajahen tabhi jab alag se haan. 18+ aur privacy notice ke do checkbox.
-5. Mera khata: naam (optional), "Backup" (on), "Wajahen bhi backup" (off by default), data download, logout, khata+data hatao.
+1. Shuruaat: "chaho to login karo"; sirf "Google account se jaari rakho" aur "abhi nahi, bina login chalo". (User, 22 Dec: "Login with Google hi rakhna hai, mobile number nahi"; phone number aur OTP screens hata diye.)
+2. "Kya jaayega, kya nahi": jaayega = Google account ka email aur naam (login pehchaan ke liye), aur backup chalu ho to ginti + settings; kabhi nahi = screen ka text / kaun si video / kisi ka account; likhi wajahen tabhi jab alag se haan. 18+ aur privacy notice ke do checkbox.
+3. Mera khata: email aur naam Google se, "Backup" (on), "Wajahen bhi backup" (off by default), data download, logout, khata+data hatao.
 
 Statistics:
-6. Wajah likhna: text (kam se kam 3 shabd) + optional chip (bore ho raha / break / kaam ka video / dost ne bheja / bas aadat) + 1/2/5 min.
-7. Home card: "aakhri wajah" ki jagah "is hafte" ka hal (rukey, khud chhoda, minute dekhe, 7 din ka chhota chart, ek line ki seekh) + "aadat dekho" / "wajahen dekho".
-8. "आपकी आदत" (aaj / 7 / 30 din): rukey vs khud chhoda vs pass, roz ka chart, kis samay sabse zyada phisalte ho, kis app me, "jitna manga utna dekha?".
-9. "आपकी वजहें": kaun si wajah kitni baar, kis wajah par kitni der dekha, haal ki wajahen (filter), "itihas mitao".
+4. Wajah likhna: text (kam se kam 3 shabd) + optional chip (bore ho raha / break / kaam ka video / dost ne bheja / bas aadat) + 1/2/5 min.
+5. Home card: "aakhri wajah" ki jagah "is hafte" ka hal (rukey, khud chhoda, minute dekhe, 7 din ka chhota chart, ek line ki seekh) + "aadat dekho" / "wajahen dekho".
+6. "आपकी आदत" (aaj / 7 / 30 din): rukey vs khud chhoda vs pass, roz ka chart, kis samay sabse zyada phisalte ho, kis app me, "jitna manga utna dekha?".
+7. "आपकी वजहें": kaun si wajah kitni baar, kis wajah par kitni der dekha, haal ki wajahen (filter), "itihas mitao".
 
 Dhyan dene wali baatein (code se pehle tay karni hain):
 - **Login aur waada:** CLAUDE.md ka waada hai "user ki koi pehchaan bahar nahi jaati" aur INTERNET sirf `RemoteRules` ke liye hai. Login = naya server, naya network kaam => user ki haan + DPDP notice/consent + privacy policy; 18 se kam umar walon ke liye parent ki ijazat (wakeel se poochna). Login KYUN chahiye (naye phone me backup / parent-bachcha / kuch aur) abhi user se tay nahi hua; screens "backup" maan kar bane hain.
-- **Google button:** design me Google ka logo nahi (CLAUDE.md: doosri companies ke logo nahi). Asli Google sign-in ke official button me unka logo zaroori hota hai => iska matlab phone OTP pehle, Google baad me.
+- **Google button:** design me abhi text-only button hai, Google ka logo nahi (CLAUDE.md: doosri companies ke logo nahi). Asli Google sign-in ke official button par Google ka logo zaroori hota hai => user tay kare; text-only button Google ke rules me chalega ya nahi, jaanchna baaki.
+- **Sirf Google login:** INTERNET aur Google Play services chahiye (kuch phones/ROM me nahi). Login akela kuch nahi karta; backup ke liye apna server bhi chahiye.
 - **Statistics ke liye naya on-device history chahiye.** Abhi `Store` me sirf aaj ki ginti (`DayStats`) aur `lastReason` hai. Chahiye: har event ka time, app, nateeja (dekha/wapas gaye/pass), pass ke minute, asli dekhe gaye minute, chip, aur likhi wajah. Sab sirf phone me; koi network nahi; purana history ek limit ke baad hatana + "itihas mitao".
 - Wajah sirf pass lete waqt likhi jaati hai, isliye "wajah" ke aankde pass ki ginti jitne hi honge (kam).
 - "Asli dekhe gaye minute" ke liye pass ke dauran dekhne ka samay naapna padega (abhi sirf free-minute ka ticker hai). Phone par jaanche bina pakka nahi.
