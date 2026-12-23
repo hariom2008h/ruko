@@ -1,7 +1,7 @@
 # Ruko: chalti hui list (user bolta jaata hai, yahan judta jaata hai)
 
 Nayi chat me pehle `docs/STATUS.md` aur ye file padho. Har item ka number badalna nahi, taaki user "#7 karo" bol sake.
-Aakhri update: 23 Dec 2026 (#29: login sirf Google se).
+Aakhri update: 23 Dec 2026 (#29 login sirf Google se, #32 premium idea).
 Saath ki files: `docs/TEST_CHECKLIST.md` (phone par kya jaanchna hai), `docs/FUTURE.md` (baad ka plan, prototype me nahi).
 
 ## A. User ne kaha, karna hai (abhi baaki)
@@ -74,6 +74,7 @@ Design: claude.ai artifact "Ruko login aur aadat screens" (7 screens) https://cl
 
 | # | Kaam | Haalat |
 | --- | --- | --- |
-| 29 | **Login system, sirf Google se** (optional; mobile number / OTP NAHI, user ne 22 Dec ko kaha) | Design bana (3 screens: shuruaat, "kya jaayega", mera khata; phone aur OTP screens hata diye). Code NAHI. Google ke official button par unka logo zaroori hota hai, CLAUDE.md me doosri companies ke logo nahi: user tay kare (design me abhi text-only button). Pehle user batayega login KYUN chahiye (naye phone me backup / parent-bachcha / kuch aur). Phir: backend kya, DPDP notice + consent, 18 se kam umar ka consent (wakeel), aur CLAUDE.md ka waada "pehchaan bahar nahi jaati" badalna. INTERNET abhi sirf `RemoteRules` ke liye hai |
+| 29 | **Login system, sirf Google se** (optional; mobile number / OTP NAHI, user 22 Dec; karan: premium features, user 23 Dec) | Design bana (3 screens: shuruaat, "kya jaayega", mera khata; phone aur OTP screens hata diye). Code NAHI. Google ke official button par unka logo zaroori hota hai, CLAUDE.md me doosri companies ke logo nahi: user tay kare (design me abhi text-only button). Pehle user batayega login KYUN chahiye (naye phone me backup / parent-bachcha / kuch aur). Phir: backend kya, DPDP notice + consent, 18 se kam umar ka consent (wakeel), aur CLAUDE.md ka waada "pehchaan bahar nahi jaati" badalna. INTERNET abhi sirf `RemoteRules` ke liye hai |
 | 30 | **Wajah ke statistics** ("आपकी आदत", "आपकी वजहें", Home card, wajah likhte waqt chip) | Design bana (4 screens). Code NAHI. Isse pehle Home me sirf aakhri wajah dikhti thi. Isme naya on-device history chahiye (abhi sirf aaj ki ginti + `lastReason` bachta hai). Sab phone me rahega, network nahi |
 | 31 | Purana design artifact "Ruko permission screens" code se alag ho gaya | Abhi bhi "teen anumati" heading, Notification extras card me, Xiaomi buttons har phone par. Sync tabhi jab user bole |
+| 32 | **Premium features + donors ko free premium** (user 23 Dec; SIRF DISCUSSION, kuch bana nahi, faisla baaki) | Raay di: rokna (core) free rahe. Play Store par ho to features ke badle paisa Play Billing se (donation ke badle premium bhi isi me aa sakta hai; Play Console/CA se confirm). Login premium ke liye zaroori nahi (Play Billing Google account se judta hai), tab chahiye jab donors ko alag se premium do ya backup/sync. Premium list ke idea: schedules/profiles, custom pass-wait, 30 din+ aankde + export, zyada apps, padhai mode, PIN lock, backup. **Pehle tay:** Ruko Play Store par jayega ya sirf APK/GitHub? |
