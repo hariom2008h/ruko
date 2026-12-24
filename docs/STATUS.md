@@ -423,3 +423,28 @@ Dhyan dene wali baatein (code se pehle tay karni hain):
 - Ginti/hisaab `core/Insights.kt` me, bina Android import, har rule ka test (CLAUDE.md).
 - Naya library tabhi jab zaroori: history ke liye Room ki jagah chhoti file / seedha SQLite bhi chalega. Tay nahi hua.
 - Har naya dikhne wala shabd `core/Strings.kt` me teen bhashaon me.
+
+## BANA: wajah ke statistics (TODO #30), 24 Dec 2026
+
+User ne 23 Dec ko kaha: "haan, wajah ke statistics bana do, login me ye bhi mat banana". Login aur premium **nahi** bane.
+CI (commit `c4300d9`): compile + sab unit tests pass. **Phone par kuch jaancha nahi** (nayi checklist: `TEST_CHECKLIST.md` section 10).
+
+Kya bana:
+- `core/History.kt`: `HistoryEvent` (PASS / WENT_BACK / SENT_BACK / WATCH), ek line = ek event (tab se alag), toota line chhod diya jaata hai, 90 din se purani hat jaati hain. `ReasonChip` = BORED, BREAK, WORK, FRIEND, HABIT.
+- `core/Insights.kt`: sab hisaab (bina Android). "Rukna" = khud chhoda + Ruko ne bheja (raat/strict/overlay anumati nahi) + pass liya. Hisse: subah 6-12, dopahar 12-5, shaam 5-9, raat 9-6. "Jitna manga utna dekha" sirf **poori ho chuki** pass se, aur dekha hua samay manga se zyada nahi ginte. Wajah ka average tabhi jab us wajah ki kam se kam 2 poori pass hon. Pichhli avadhi se tulna tabhi jab history itni purani ho, aur sirf 2+ ka fark Home par likhte hain. Din ki seema phone ke time zone se.
+- `data/HistoryStore.kt`: `filesDir/history.log` (allowBackup band hai, to cloud me nahi jaati), sab thread se surakshit, likhna fail ho to chhod deta hai. Roz ek baar (rules tick par, scan thread par) purani lines hatati hai.
+- `BlockerService`: pass dene par PASS, wapas jaane par WENT_BACK, bina pooche bhejne par SENT_BACK. Asli dekha gaya samay `ReliefClock` jaisi ghadi se naapa (sirf jab us app ka short feed screen par ho, overlay na ho, screen on, pass/free minute chal raha ho); har 30 sec ya rukne par WATCH line likhti hai. `DayStats` aur `lastReason` jaise the waise (Store me `lastReason` ab Home par nahi dikhta).
+- UI: wajah screen par 5 optional chip + hint "आपकी वजह सिर्फ़ इस phone में रहती है।"; Home par `WeekCard` (3 ginti, 7 din ka chart, ek line, do button); `HabitScreen` (aaj / 7 / 30 din) aur `ReasonsScreen` (7 / 30 / सब) `ui/InsightsScreens.kt` me; Back: Aadat/Wajah se Home, Wajah se wahi jahan se aaye the. "इतिहास मिटाएँ" do kadam me.
+- `core/Strings.kt`: sab naye shabd Hinglish, हिंदी, English me.
+
+Design se jo alag hai (maine tay kiya):
+- Design me wajah chip chart "rukna" ke hisaab se tha; code me chart ke 3 rang: hara = khud chhoda, bhura = Ruko ne bheja, narangi = pass liya.
+- Wajah chip **optional** hai aur likhna (3 shabd) abhi bhi zaroori; chip na chuno to wo "wajah chuni nahi" me ginti hai.
+- Tip "1 minute wali chhoot lo" tabhi dikhta hai jab us wajah par average 2 minute se zyada ho. Raat ki tip sirf jab sabse zyada rukna raat (9-6) me ho aur 5+ rukna hon.
+- Demo ("रोक वाली screen आज़माएँ") history me kuch nahi likhta.
+
+Jo pakka NAHI (phone par jaanchna hai):
+- Asli dekhe gaye minute: ye is par tika hai ki scan thread `watching` sahi rakhe. Agar detection galat hui to ye minute bhi galat honge.
+- Service ka `watching` jab feed chhodne ke baad bhi kuch der rehta ho, to thoda zyada samay gin sakta hai.
+- Ek pass ke dauran app band hui to pending (<30 sec) watch likha nahi jaata ho sakta hai (onDestroy me likhne ki koshish hai).
+- Hindi me weekday ke naam: सोम, मंगल, बुध, गुरु, शुक्र, शनि, रवि.

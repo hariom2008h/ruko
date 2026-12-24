@@ -86,6 +86,22 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 46. (Agar Android 12 ya purana phone mile) toggle ON karo: system me notification chalu ho to ON; system me band ho to toggle wapas OFF + denied section. Is phone par popup **nahi** aana chahiye
 47. Purani APK se update karne par (jinhone pehle Setup kar liya tha): toggle ON dikhta hai aur notification pehle jaisi chalti hai
 
+## 10. Wajah ke statistics (naya, 24 Dec, #30)
+
+48. Pause screen par "फिर भी देखना है" → wajah screen par text box ke neeche 5 chip (बोर हो रहा, ब्रेक चाहिए, काम का video, दोस्त ने भेजा, बस आदत). Ek chip dabane par narangi, dobara dabane par hat jaata hai. Bina chip ke bhi "देखने दो" chalta hai (3 shabd likhne par)
+49. Wajah screen ke neeche "आपकी वजह सिर्फ़ इस phone में रहती है।" dikhta hai; teeno bhashaon me chip/line sahi dikhe
+50. Pehle kuch rukne ke baad Home kholo: "पिछली बार आपने लिखा था" **nahi** dikhna chahiye; uski jagah "इस हफ़्ते" card: रुके / ख़ुद छोड़ा / मिनट देखे, 7 din ka chart, ek line, aur "आदत देखें" / "वजहें देखें"
+51. Bilkul nayi install par (kuch record nahi): card me "अभी हिसाब नहीं है..." likha ho, koi button nahi
+52. 3-4 baar "वापस चलो" dabao, 1-2 baar chip chunkar pass lo, ek video dekho jab tak pass chale. "आदत देखें": aaj ka count sahi ho (ख़ुद छोड़ा = "वापस चलो" ki ginti, छूट ली = pass ki ginti)
+53. **Sabse zaroori:** pass ke dauran jitne minute asli me video dekha, "मिनट देखे" aur "जितना माँगा, उतना देखा?" me lagbhag utna hi dikhe (±1 min). Pass poora hone ke baad hi "माँगे/देखे" wali line aati hai. Free minute me dekhne par "मुफ़्त मिनट में ... देखे" line aani chahiye
+54. Raat (23-06) ya strict mode me bina pooche wapas bheja jaye: "रुको ने भेजा" ginti badhe (aadat screen ke upar line), hara nahi
+55. "वजहें देखें": kaun si wajah kitni baar (%), har wajah ke baad kitna dekha (2+ poori chhoot ke baad hi), haal ki likhi wajahen. Chip filter dabane par sirf wahi wajah dikhe. 5 se zyada ho to "सारी N वजहें देखें"
+56. "इतिहास मिटाएँ" → pehle poochta hai; "रहने दें" se kuch nahi hota; "हाँ, मिटाएँ" se sab saaf, Home ka card wapas "अभी हिसाब नहीं है"
+57. Back: Aadat → Home; Wajah (Home se khola) → Home; Wajah (Aadat se khola) → Aadat
+58. App band karke dobara kholo, phone restart karo: history bani rehni chahiye. Ruko ko "Force stop" karo, phir 1-2 rukne ke baad bhi purani ginti bachi ho
+59. "रोक वाली screen आज़माएँ" (demo) se history me kuch **nahi** judna chahiye
+60. Teeno bhashaon me (Hinglish, हिंदी, English) naye screens ke shabd poore dikhein, koi line katti ya bahar na nikle (khaas kar chhote phone par)
+
 ## Natija kaise bhejna hai
 
 Phone se sirf itna: item number + ✅/❌ + ek line. Gadbad ho to us app ki **Detection report** (Report copy) bhejo; usme
