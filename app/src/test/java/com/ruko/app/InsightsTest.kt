@@ -326,7 +326,8 @@ class InsightsTest {
         assertEquals(0, Insights.wholeMinutes(0L))
         assertEquals(0, Insights.wholeMinutes(29_999L))
         assertEquals(1, Insights.wholeMinutes(30_000L))
-        assertEquals(2, Insights.wholeMinutes(89_999L))
+        assertEquals(1, Insights.wholeMinutes(89_999L))
+        assertEquals(2, Insights.wholeMinutes(90_000L))
         assertEquals(60, Insights.wholeMinutes(3_600_000L))
     }
 
