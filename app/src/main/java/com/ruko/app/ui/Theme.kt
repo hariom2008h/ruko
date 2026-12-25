@@ -123,7 +123,9 @@ fun PillButton(
     enabled: Boolean = true,
     disabledAlpha: Float = 0.45f
 ) {
-    val shape = RoundedCornerShape(50)
+    // The round end is half the button's usual height, not "half of whatever height it ends up with":
+    // a label that wraps to a second line makes the button a rounded rectangle, not a bulging circle over the words.
+    val shape = RoundedCornerShape(height / 2)
     var look = modifier
         .alpha(if (enabled) 1f else disabledAlpha)
         .clip(shape)
@@ -165,7 +167,7 @@ fun LanguagePicker(selected: Language, onSelect: (Language) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Language.entries.forEach { language ->
             val on = language == selected
-            val shape = RoundedCornerShape(50)
+            val shape = RoundedCornerShape(24.dp)
             Box(
                 modifier = Modifier
                     .weight(1f)

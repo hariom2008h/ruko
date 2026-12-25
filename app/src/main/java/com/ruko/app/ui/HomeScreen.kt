@@ -23,10 +23,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ruko.app.core.Insight
 import com.ruko.app.core.Installed
 import com.ruko.app.core.Strings
-import com.ruko.app.core.Summary
 import com.ruko.app.core.TargetApp
 import com.ruko.app.data.DayStats
 
@@ -35,17 +33,13 @@ fun HomeScreen(
     strings: Strings,
     stats: DayStats,
     dailyPasses: Int,
-    /** The last seven days, or null while the history is still being read. */
-    week: Summary?,
-    weekInsight: Insight,
     blocked: Map<TargetApp, Boolean>,
     installed: Set<TargetApp>,
     reliefLeftMinutes: Int?,
     onToggle: (TargetApp, Boolean) -> Unit,
     onRules: () -> Unit,
     onTryPause: () -> Unit,
-    onHabit: () -> Unit,
-    onReasons: () -> Unit,
+    onAnalytics: () -> Unit,
     // When Accessibility is off after Setup, a banner shows at the top (see ServiceOffBanner).
     serviceOn: Boolean = true,
     showXiaomiHelp: Boolean = false,
@@ -169,6 +163,14 @@ fun HomeScreen(
             Text(strings.alsoSupported(missing.joinToString(", ") { it.label }), fontSize = 15.sp, color = Muted)
         }
 
-        WeekCard(strings, week, weekInsight, onHabit, onReasons)
+        PillButton(
+            text = strings.analyticsOpen,
+            onClick = onAnalytics,
+            modifier = Modifier.fillMaxWidth(),
+            background = Color.Transparent,
+            color = Ink,
+            border = BorderStroke(2.dp, Ink),
+            height = 52.dp
+        )
     }
 }

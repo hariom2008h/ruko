@@ -17,7 +17,7 @@ data class DayBucket(val date: LocalDate, val wentBack: Int, val sentBack: Int, 
 }
 
 /**
- * The numbers for the habit screen and the Home card.
+ * The numbers for the stats page.
  * A "stop" is every time the pause screen came up or Ruko sent the user back: wentBack + sentBack + passes.
  */
 data class Summary(
@@ -44,44 +44,19 @@ data class Summary(
     val watchedMs: Long get() = passWatchedMs + reliefWatchedMs
 }
 
-/** One row of the reasons screen. [avgWatchedMs] is null until there are enough finished passes for this reason. */
-data class ChipRow(val chip: ReasonChip, val count: Int, val percent: Int, val avgWatchedMs: Long?)
-
-data class ReasonStats(
-    val rows: List<ChipRow>,
-    val withChip: Int,
-    val withoutChip: Int,
-    /** The reason after which the user watched the most (and the least), or null when it cannot be said. */
-    val longest: ReasonChip?,
-    val shortest: ReasonChip?
-)
-
 /** A reason the user wrote, for the list. [watchedMs] is null while the pass is still running. */
 data class ReasonEntry(
     val at: Long,
     val app: TargetApp,
-    val chip: ReasonChip?,
     val text: String,
     val askedMinutes: Int,
     val watchedMs: Long?
 )
 
-enum class InsightKind { NONE, LESS_THAN_BEFORE, MORE_THAN_BEFORE, PEAK_PART, SELF_STOPPED }
-
-/** One sentence for the Home card. [number] and [part] fill the sentence for the kinds that need them. */
-data class Insight(val kind: InsightKind, val number: Int = 0, val part: DayPart? = null)
-
 /** All the sums. Pure functions over the history: no Android, no clock of their own (the zone and "now" come in). */
 object Insights {
-    /** A reason needs this many finished passes before its average is shown. */
-    const val MIN_FINISHED_FOR_AVERAGE = 2
-
-    /** The peak part of the day is only named with at least this many stops, and this share of them. */
+    /** The night tip is only given with at least this many stops. */
     const val PEAK_MIN_STOPS = 5
-    const val PEAK_MIN_PERCENT = 40
-
-    /** A change from the span before is only worth a sentence from this many stops. */
-    const val MIN_CHANGE = 2
 
     private const val DAY_MS = 86_400_000L
     private const val MINUTE_MS = 60_000L
@@ -152,50 +127,17 @@ object Insights {
         )
     }
 
-    /** The reasons screen: how often each quick reason was chosen and how long the user watched after it. */
-    fun reasonStats(events: List<HistoryEvent>, range: Range, now: Long, zone: ZoneId): ReasonStats {
-        val (from, to) = bounds(range, now, zone)
-        val passes = events.filter { it.kind == EventKind.PASS && it.at in from..to }
-        val chosen = passes.filter { it.chip != null }
-        val byPass = watchedByPass(events)
-
-        val rows = ReasonChip.entries.mapNotNull { chip ->
-            val ofChip = chosen.filter { it.chip == chip }
-            if (ofChip.isEmpty()) return@mapNotNull null
-            val finished = ofChip.filter { isFinished(it, now) }
-            val average = if (finished.size >= MIN_FINISHED_FOR_AVERAGE) {
-                finished.sumOf { passWatched(it, byPass) } / finished.size
-            } else null
-            ChipRow(chip, ofChip.size, percent(ofChip.size, chosen.size), average)
-        }.sortedByDescending { it.count }
-
-        val withAverage = rows.filter { it.avgWatchedMs != null }
-        val most = withAverage.maxByOrNull { it.avgWatchedMs ?: 0L }
-        val least = withAverage.minByOrNull { it.avgWatchedMs ?: 0L }
-        val canCompare = withAverage.size >= 2 && most != null && least != null && most.avgWatchedMs != least.avgWatchedMs
-
-        return ReasonStats(
-            rows = rows,
-            withChip = chosen.size,
-            withoutChip = passes.size - chosen.size,
-            longest = if (canCompare) most?.chip else null,
-            shortest = if (canCompare) least?.chip else null
-        )
-    }
-
-    /** The reasons the user wrote, newest first. Pass a [chip] to see only that reason. */
-    fun reasonEntries(events: List<HistoryEvent>, range: Range, chip: ReasonChip?, now: Long, zone: ZoneId): List<ReasonEntry> {
+    /** The reasons the user wrote, newest first. */
+    fun reasonEntries(events: List<HistoryEvent>, range: Range, now: Long, zone: ZoneId): List<ReasonEntry> {
         val (from, to) = bounds(range, now, zone)
         val byPass = watchedByPass(events)
         return events
-            .filter { it.kind == EventKind.PASS && it.at in from..to && (chip == null || it.chip == chip) }
-            .filter { it.reason.isNotBlank() || it.chip != null }
+            .filter { it.kind == EventKind.PASS && it.at in from..to && it.reason.isNotBlank() }
             .sortedByDescending { it.at }
             .map {
                 ReasonEntry(
                     at = it.at,
                     app = it.app,
-                    chip = it.chip,
                     text = it.reason,
                     askedMinutes = it.askedMinutes,
                     watchedMs = if (isFinished(it, now)) passWatched(it, byPass) else null
@@ -203,25 +145,7 @@ object Insights {
             }
     }
 
-    /** The one sentence under the Home card, from the week's [summary]. */
-    fun insight(summary: Summary): Insight {
-        if (summary.stops == 0) return Insight(InsightKind.NONE)
-        if (summary.comparable && summary.previousStops > 0) {
-            val change = summary.stops - summary.previousStops
-            if (change <= -MIN_CHANGE) return Insight(InsightKind.LESS_THAN_BEFORE, -change)
-            if (change >= MIN_CHANGE) return Insight(InsightKind.MORE_THAN_BEFORE, change)
-        }
-        val peak = summary.peakPart
-        if (peak != null && summary.stops >= PEAK_MIN_STOPS &&
-            percent(summary.dayParts[peak] ?: 0, summary.stops) >= PEAK_MIN_PERCENT
-        ) {
-            return Insight(InsightKind.PEAK_PART, part = peak)
-        }
-        if (summary.wentBack > 0) return Insight(InsightKind.SELF_STOPPED, summary.wentBack)
-        return Insight(InsightKind.NONE)
-    }
-
-    /** Whether the habit screen should point at the night block: the peak is at night and there are enough stops. */
+    /** Whether the stats page should point at the night block: the peak is at night and there are enough stops. */
     fun nightTip(summary: Summary): Boolean =
         summary.peakPart == DayPart.NIGHT && summary.stops >= PEAK_MIN_STOPS
 
@@ -244,8 +168,6 @@ object Insights {
         if (sorted.size > 1 && sorted[1].value == top.value) return null
         return top.key
     }
-
-    private fun percent(part: Int, whole: Int): Int = if (whole <= 0) 0 else (part * 100 + whole / 2) / whole
 
     private fun isFinished(pass: HistoryEvent, now: Long): Boolean = pass.at + pass.askedMinutes * MINUTE_MS <= now
 

@@ -3,11 +3,8 @@ package com.ruko.app
 import com.ruko.app.core.DayPart
 import com.ruko.app.core.EventKind
 import com.ruko.app.core.HistoryEvent
-import com.ruko.app.core.Insight
-import com.ruko.app.core.InsightKind
 import com.ruko.app.core.Insights
 import com.ruko.app.core.Range
-import com.ruko.app.core.ReasonChip
 import com.ruko.app.core.Summary
 import com.ruko.app.core.TargetApp
 import org.junit.Assert.assertEquals
@@ -41,10 +38,9 @@ class InsightsTest {
         date: String,
         time: String,
         asked: Int = 2,
-        chip: ReasonChip? = null,
         app: TargetApp = TargetApp.YOUTUBE,
         reason: String = "kuch likha hai yahan"
-    ) = HistoryEvent(ms(date, time), EventKind.PASS, app, asked, chip, reason)
+    ) = HistoryEvent(ms(date, time), EventKind.PASS, app, asked, reason)
 
     private fun watch(of: HistoryEvent, watchedMs: Long) =
         HistoryEvent(of.at + 1000, EventKind.WATCH, of.app, watchedMs = watchedMs, passAt = of.at)
@@ -132,7 +128,6 @@ class InsightsTest {
         assertEquals(30, s.days.size)
         assertNull(s.peakPart)
         assertEquals(0L, s.watchedMs)
-        assertEquals(Insight(InsightKind.NONE), Insights.insight(s))
     }
 
     @Test
@@ -229,7 +224,7 @@ class InsightsTest {
     fun askedVersusWatchedUsesOnlyFinishedPassesAndNeverCountsMoreThanAsked() {
         val done = pass("2026-12-23", "08:00:00", asked = 5)
         val over = pass("2026-12-23", "09:00:00", asked = 1)
-        val running = HistoryEvent(now - 30_000L, EventKind.PASS, TargetApp.YOUTUBE, 2, null, "abhi chal raha hai")
+        val running = HistoryEvent(now - 30_000L, EventKind.PASS, TargetApp.YOUTUBE, 2, "abhi chal raha hai")
         val events = listOf(
             done, watch(done, 2 * minute), watch(done, 1 * minute),
             over, watch(over, 90_000L),            // more than the minute asked: counted as one minute
@@ -241,82 +236,33 @@ class InsightsTest {
         assertEquals(4 * minute, s.watchedOfAskedMs)
     }
 
-    // --- reasons ---
-
-    private fun finishedPasses(count: Int, chip: ReasonChip?, asked: Int, watched: Long, hour: Int): List<HistoryEvent> =
-        (0 until count).flatMap { i ->
-            val p = pass("2026-12-22", "%02d:%02d:00".format(hour, i), asked = asked, chip = chip)
-            listOf(p, watch(p, watched))
-        }
+    // --- the list of written reasons ---
 
     @Test
-    fun countsEveryReasonAndFindsWhereTheUserWatchesLongest() {
-        val events = finishedPasses(3, ReasonChip.BORED, 5, 4 * minute, 20) +
-            finishedPasses(2, ReasonChip.WORK, 1, 1 * minute, 15) +
-            finishedPasses(1, ReasonChip.HABIT, 2, 2 * minute, 10) +
-            finishedPasses(1, null, 2, 1 * minute, 9)
-        val stats = Insights.reasonStats(events, Range.WEEK, now, zone)
-
-        assertEquals(6, stats.withChip)
-        assertEquals(1, stats.withoutChip)
-        assertEquals(listOf(ReasonChip.BORED, ReasonChip.WORK, ReasonChip.HABIT), stats.rows.map { it.chip })
-        assertEquals(listOf(50, 33, 17), stats.rows.map { it.percent })
-        assertEquals(4 * minute, stats.rows[0].avgWatchedMs)
-        assertEquals(1 * minute, stats.rows[1].avgWatchedMs)
-        assertNull(stats.rows[2].avgWatchedMs)   // only one finished pass: too little to say
-        assertEquals(ReasonChip.BORED, stats.longest)
-        assertEquals(ReasonChip.WORK, stats.shortest)
-    }
-
-    @Test
-    fun noLongestOrShortestWhenAveragesAreEqualOrMissing() {
-        val level = finishedPasses(2, ReasonChip.BORED, 2, minute, 20) + finishedPasses(2, ReasonChip.WORK, 2, minute, 15)
-        val a = Insights.reasonStats(level, Range.WEEK, now, zone)
-        assertNull(a.longest)
-        assertNull(a.shortest)
-
-        val single = finishedPasses(3, ReasonChip.BORED, 2, minute, 20)
-        val b = Insights.reasonStats(single, Range.WEEK, now, zone)
-        assertNull(b.longest)
-        assertNull(b.shortest)
-    }
-
-    @Test
-    fun aRunningPassDoesNotCountForTheAverage() {
-        val running = HistoryEvent(now - 10_000L, EventKind.PASS, TargetApp.YOUTUBE, 5, ReasonChip.BORED, "abhi chal raha")
-        val events = finishedPasses(2, ReasonChip.BORED, 2, 2 * minute, 20) + running + watch(running, 5_000L)
-        val row = Insights.reasonStats(events, Range.WEEK, now, zone).rows.single()
-        assertEquals(3, row.count)
-        assertEquals(2 * minute, row.avgWatchedMs)
-    }
-
-    @Test
-    fun reasonListIsNewestFirstAndCanBeFilteredByChip() {
-        val a = pass("2026-12-20", "10:00:00", chip = ReasonChip.BORED, reason = "pehli wajah likhi")
-        val b = pass("2026-12-22", "10:00:00", chip = ReasonChip.WORK, reason = "doosri wajah likhi")
-        val c = pass("2026-12-21", "10:00:00", chip = null, reason = "teesri wajah likhi")
-        val blank = pass("2026-12-21", "11:00:00", chip = null, reason = "")
-        val running = HistoryEvent(now - 10_000L, EventKind.PASS, TargetApp.YOUTUBE, 5, null, "chal raha hai abhi")
+    fun reasonListIsNewestFirstAndSkipsEmptyOnes() {
+        val a = pass("2026-12-20", "10:00:00", reason = "pehli wajah likhi")
+        val b = pass("2026-12-22", "10:00:00", reason = "doosri wajah likhi")
+        val c = pass("2026-12-21", "10:00:00", reason = "teesri wajah likhi")
+        val blank = pass("2026-12-21", "11:00:00", reason = "")
+        val running = HistoryEvent(now - 10_000L, EventKind.PASS, TargetApp.YOUTUBE, 5, "chal raha hai abhi")
         val events = listOf(a, b, c, blank, running, watch(b, 90_000L))
 
-        val all = Insights.reasonEntries(events, Range.WEEK, null, now, zone)
+        val all = Insights.reasonEntries(events, Range.WEEK, now, zone)
         assertEquals(listOf(running.at, b.at, c.at, a.at), all.map { it.at })
+        assertEquals("doosri wajah likhi", all[1].text)
         assertNull(all.first().watchedMs)             // still running
-        assertEquals(90_000L, all[1].watchedMs)
-
-        val bored = Insights.reasonEntries(events, Range.WEEK, ReasonChip.BORED, now, zone)
-        assertEquals(listOf(a.at), bored.map { it.at })
+        assertEquals(90_000L, all[1].watchedMs)       // finished: what was really watched
+        assertEquals(0L, all[2].watchedMs)            // finished, nothing watched
     }
 
     @Test
     fun reasonsFollowTheRange() {
-        val old = pass("2026-12-01", "10:00:00", chip = ReasonChip.BORED)
-        val fresh = pass("2026-12-22", "10:00:00", chip = ReasonChip.BORED)
+        val old = pass("2026-12-01", "10:00:00")
+        val fresh = pass("2026-12-22", "10:00:00")
         val events = listOf(old, fresh)
-        assertEquals(1, Insights.reasonStats(events, Range.WEEK, now, zone).withChip)
-        assertEquals(2, Insights.reasonStats(events, Range.ALL, now, zone).withChip)
-        assertEquals(1, Insights.reasonEntries(events, Range.WEEK, null, now, zone).size)
-        assertEquals(2, Insights.reasonEntries(events, Range.MONTH, null, now, zone).size)
+        assertEquals(1, Insights.reasonEntries(events, Range.WEEK, now, zone).size)
+        assertEquals(2, Insights.reasonEntries(events, Range.MONTH, now, zone).size)
+        assertEquals(2, Insights.reasonEntries(events, Range.ALL, now, zone).size)
     }
 
     // --- small helpers ---
@@ -336,56 +282,6 @@ class InsightsTest {
         val days = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
         assertEquals("Wed 23/12 09:05", Insights.stamp(ms("2026-12-23", "09:05:30"), zone, days))
         assertEquals("Sat 19/12 22:42", Insights.stamp(ms("2026-12-19", "22:42:00"), zone, days))
-    }
-
-    // --- the sentence on Home ---
-
-    @Test
-    fun noStopsNoSentence() {
-        assertEquals(Insight(InsightKind.NONE), Insights.insight(summary()))
-    }
-
-    @Test
-    fun saysWhenThereWereClearlyFewerOrMoreStopsThanBefore() {
-        assertEquals(
-            Insight(InsightKind.LESS_THAN_BEFORE, 5),
-            Insights.insight(summary(stops = 4, wentBack = 4, previousStops = 9, comparable = true))
-        )
-        assertEquals(
-            Insight(InsightKind.MORE_THAN_BEFORE, 6),
-            Insights.insight(summary(stops = 10, wentBack = 5, previousStops = 4, comparable = true))
-        )
-    }
-
-    @Test
-    fun aChangeOfOneIsNotWorthASentence() {
-        val s = summary(stops = 4, wentBack = 3, previousStops = 5, comparable = true)
-        assertEquals(Insight(InsightKind.SELF_STOPPED, 3), Insights.insight(s))
-    }
-
-    @Test
-    fun noComparisonSentenceWhenTheSpanIsNotComparable() {
-        val s = summary(stops = 4, wentBack = 3, previousStops = 20, comparable = false)
-        assertEquals(Insight(InsightKind.SELF_STOPPED, 3), Insights.insight(s))
-    }
-
-    @Test
-    fun namesThePeakPartWhenItIsClear() {
-        val s = summary(stops = 10, wentBack = 4, parts = mapOf(DayPart.NIGHT to 6, DayPart.MORNING to 4), peak = DayPart.NIGHT)
-        assertEquals(Insight(InsightKind.PEAK_PART, part = DayPart.NIGHT), Insights.insight(s))
-    }
-
-    @Test
-    fun doesNotNameAWeakPeak() {
-        val weak = summary(stops = 10, wentBack = 4, parts = mapOf(DayPart.NIGHT to 3, DayPart.MORNING to 2, DayPart.EVENING to 2, DayPart.AFTERNOON to 3), peak = DayPart.NIGHT)
-        assertEquals(Insight(InsightKind.SELF_STOPPED, 4), Insights.insight(weak))
-        val few = summary(stops = 4, wentBack = 2, parts = mapOf(DayPart.NIGHT to 4), peak = DayPart.NIGHT)
-        assertEquals(Insight(InsightKind.SELF_STOPPED, 2), Insights.insight(few))
-    }
-
-    @Test
-    fun noSelfStoppedSentenceWhenTheUserNeverWentBack() {
-        assertEquals(Insight(InsightKind.NONE), Insights.insight(summary(stops = 3, wentBack = 0)))
     }
 
     @Test

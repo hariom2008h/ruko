@@ -1,8 +1,5 @@
 package com.ruko.app.core
 
-/** The quick reasons the user can tap on the pause screen. Choosing one is optional. */
-enum class ReasonChip { BORED, BREAK, WORK, FRIEND, HABIT }
-
 /**
  * What happened. PASS: the user asked to keep watching. WENT_BACK: the user left on their own.
  * SENT_BACK: Ruko sent the user back without asking (night, strict mode, or no overlay permission).
@@ -19,15 +16,14 @@ enum class EventKind(val code: String) {
 /**
  * One line of the history kept on the phone.
  *
- * [at] is when it happened (milliseconds since 1970). A PASS has [askedMinutes], an optional [chip] and the
- * typed [reason]. A WATCH has [watchedMs] and [passAt]: the [at] of the PASS it belongs to, or 0 for free minutes.
+ * [at] is when it happened (milliseconds since 1970). A PASS has [askedMinutes] and the typed [reason].
+ * A WATCH has [watchedMs] and [passAt]: the [at] of the PASS it belongs to, or 0 for free minutes.
  */
 data class HistoryEvent(
     val at: Long,
     val kind: EventKind,
     val app: TargetApp,
     val askedMinutes: Int = 0,
-    val chip: ReasonChip? = null,
     val reason: String = "",
     val watchedMs: Long = 0L,
     val passAt: Long = 0L
@@ -41,6 +37,12 @@ object History {
 
     private const val SEPARATOR = "\t"
     private const val FIELDS = 8
+
+    /**
+     * The fifth column used to hold a quick-reason chip. The chips are gone, but the column stays (empty) so that
+     * lines written by the earlier build can still be read.
+     */
+    private const val RESERVED_COLUMN = ""
     private const val DAY_MS = 86_400_000L
 
     /** One line without a line break. Tabs and line breaks inside the reason become spaces. */
@@ -49,7 +51,7 @@ object History {
         event.at.toString(),
         event.app.name,
         event.askedMinutes.toString(),
-        event.chip?.name.orEmpty(),
+        RESERVED_COLUMN,
         event.watchedMs.toString(),
         event.passAt.toString(),
         cleanReason(event.reason)
@@ -63,11 +65,10 @@ object History {
         val at = part[1].toLongOrNull()?.takeIf { it > 0L } ?: return null
         val app = TargetApp.entries.firstOrNull { it.name == part[2] } ?: return null
         val asked = part[3].toIntOrNull()?.takeIf { it >= 0 } ?: return null
-        // A chip name this version does not know is kept as "no chip", the rest of the line is still good.
-        val chip = ReasonChip.entries.firstOrNull { it.name == part[4] }
+        // part[4] is the reserved column: whatever is in it is ignored.
         val watched = part[5].toLongOrNull()?.takeIf { it >= 0L } ?: return null
         val passAt = part[6].toLongOrNull()?.takeIf { it >= 0L } ?: return null
-        return HistoryEvent(at, kind, app, asked, chip, part[7], watched, passAt)
+        return HistoryEvent(at, kind, app, asked, part[7], watched, passAt)
     }
 
     fun parse(text: String): List<HistoryEvent> =

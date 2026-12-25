@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,11 +42,8 @@ import com.ruko.app.core.DayBucket
 import com.ruko.app.core.DayPart
 import com.ruko.app.core.History
 import com.ruko.app.core.HistoryEvent
-import com.ruko.app.core.Insight
-import com.ruko.app.core.InsightKind
 import com.ruko.app.core.Insights
 import com.ruko.app.core.Range
-import com.ruko.app.core.ReasonChip
 import com.ruko.app.core.ReasonEntry
 import com.ruko.app.core.Strings
 import com.ruko.app.core.Summary
@@ -58,101 +57,84 @@ private val Danger = Color(0xFFB3261E)
 private const val RECENT_LIMIT = 5
 
 // ---------------------------------------------------------------------------------------------
-// Home: the "this week" card
+// The stats page: one page, one scroll
 // ---------------------------------------------------------------------------------------------
 
-/** The week on Home: three numbers, a small chart, one sentence, and the way to the two screens. */
+/**
+ * Everything about the user's habit on one scrolling page: the headline, the charts, how long they really watched
+ * against what they asked for, and the reasons they wrote. One range picker at the top decides the whole page.
+ */
 @Composable
-fun WeekCard(
-    strings: Strings,
-    week: Summary?,
-    insight: Insight,
-    onHabit: () -> Unit,
-    onReasons: () -> Unit
-) {
-    // Still reading the history: show nothing rather than a card that flashes "nothing yet".
-    if (week == null) return
-    Card {
-        Text(strings.weekTitle, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-        if (week.stops == 0) {
-            Text(strings.weekEmpty, fontSize = 16.sp, color = BodyText)
-        } else {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile(week.stops.toString(), strings.statStops, Modifier.weight(1f))
-                StatTile(week.wentBack.toString(), strings.statSelf, Modifier.weight(1f))
-                StatTile(Insights.wholeMinutes(week.watchedMs).toString(), strings.statMinutes, Modifier.weight(1f))
-            }
-            DayChart(strings, week.days, chartHeight = 56.dp, showCounts = false)
-            insightText(strings, insight)?.let { Text(it, fontSize = 16.sp, color = BodyText) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillButton(
-                    text = strings.seeHabit,
-                    onClick = onHabit,
-                    modifier = Modifier.weight(1f),
-                    height = 48.dp,
-                    fontSize = 16.sp
-                )
-                PillButton(
-                    text = strings.seeReasons,
-                    onClick = onReasons,
-                    modifier = Modifier.weight(1f),
-                    background = Color.Transparent,
-                    color = Ink,
-                    border = BorderStroke(2.dp, Ink),
-                    height = 48.dp,
-                    fontSize = 16.sp
-                )
-            }
-        }
-    }
-}
-
-private fun insightText(strings: Strings, insight: Insight): String? = when (insight.kind) {
-    InsightKind.NONE -> null
-    InsightKind.LESS_THAN_BEFORE -> strings.lessThanBefore(insight.number)
-    InsightKind.MORE_THAN_BEFORE -> strings.moreThanBefore(insight.number)
-    InsightKind.PEAK_PART -> insight.part?.let { strings.insightPeak(strings.partName(it)) }
-    InsightKind.SELF_STOPPED -> strings.insightSelf(insight.number)
-}
-
-// ---------------------------------------------------------------------------------------------
-// Habit screen
-// ---------------------------------------------------------------------------------------------
-
-@Composable
-fun HabitScreen(
+fun AnalyticsScreen(
     strings: Strings,
     /** null while the history is still being read. */
     events: List<HistoryEvent>?,
     zone: ZoneId,
-    onReasons: () -> Unit,
+    onClear: () -> Unit,
     onBack: () -> Unit
 ) {
     var range by remember { mutableStateOf(Range.WEEK) }
-    val summary = remember(events, range) { events?.let { Insights.summarize(it, range, System.currentTimeMillis(), zone) } }
+    var showAll by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
+    val now = remember(events) { System.currentTimeMillis() }
+    val summary = remember(events, range) { events?.let { Insights.summarize(it, range, now, zone) } }
+    val entries = remember(events, range) { (events?.let { Insights.reasonEntries(it, range, now, zone) }).orEmpty() }
 
-    Screen(
-        bottom = {
-            if (summary != null && summary.stops > 0) {
-                PillButton(
-                    text = strings.seeReasons,
-                    onClick = onReasons,
-                    modifier = Modifier.fillMaxWidth(),
-                    height = 56.dp,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
-            }
+    Screen {
+        BackAndTitle(strings, strings.analyticsTitle, onBack)
+        RangePicker(strings, Range.entries, range) {
+            range = it
+            showAll = false
         }
-    ) {
-        BackAndTitle(strings, strings.habitTitle, onBack)
-        RangePicker(strings, listOf(Range.TODAY, Range.WEEK, Range.MONTH), range) { range = it }
         if (summary != null) {
             if (summary.stops == 0 && summary.watchedMs == 0L) {
                 Text(strings.habitEmpty, fontSize = 16.sp, color = BodyText)
             } else {
                 HabitBody(strings, summary)
+                ReasonsCard(strings, entries, zone, showAll) { showAll = !showAll }
             }
+
+            if (!events.isNullOrEmpty()) {
+                if (confirmClear) {
+                    Card {
+                        Text(strings.clearHistoryAsk, fontSize = 16.sp, color = BodyText)
+                        PillButton(
+                            text = strings.clearHistoryYes,
+                            onClick = {
+                                confirmClear = false
+                                onClear()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            background = Danger,
+                            color = Color.White,
+                            height = 48.dp,
+                            fontSize = 16.sp
+                        )
+                        PillButton(
+                            text = strings.clearHistoryNo,
+                            onClick = { confirmClear = false },
+                            modifier = Modifier.fillMaxWidth(),
+                            background = Color.Transparent,
+                            color = Ink,
+                            border = BorderStroke(2.dp, Ink),
+                            height = 48.dp,
+                            fontSize = 16.sp
+                        )
+                    }
+                } else {
+                    PillButton(
+                        text = strings.clearHistory,
+                        onClick = { confirmClear = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        background = Color.Transparent,
+                        color = Danger,
+                        border = BorderStroke(2.dp, Danger),
+                        height = 52.dp,
+                        fontSize = 17.sp
+                    )
+                }
+            }
+            Text(strings.historyStaysHere(History.RETENTION_DAYS), fontSize = 14.sp, color = Muted)
         }
     }
 }
@@ -188,10 +170,10 @@ private fun HabitBody(strings: Strings, s: Summary) {
         if (s.sentBack > 0) Text(strings.habitSentBack(s.sentBack), fontSize = 15.sp, color = MutedOnInk)
     }
 
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatTile(s.wentBack.toString(), strings.statSelf, Modifier.weight(1f), white = true)
-        StatTile(s.passes.toString(), strings.statPasses, Modifier.weight(1f), white = true)
-        StatTile(Insights.wholeMinutes(s.watchedMs).toString(), strings.statMinutes, Modifier.weight(1f), white = true)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        StatTile(s.wentBack.toString(), strings.statSelf, Modifier.weight(1f).fillMaxHeight(), white = true)
+        StatTile(s.passes.toString(), strings.statPasses, Modifier.weight(1f).fillMaxHeight(), white = true)
+        StatTile(Insights.wholeMinutes(s.watchedMs).toString(), strings.statMinutes, Modifier.weight(1f).fillMaxHeight(), white = true)
     }
 
     // One bar per day. A single day has nothing to compare, so there is no chart for "today".
@@ -251,166 +233,37 @@ private fun HabitBody(strings: Strings, s: Summary) {
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// Reasons screen
-// ---------------------------------------------------------------------------------------------
-
+/** The reasons the user wrote, newest first. */
 @Composable
-fun ReasonsScreen(
+private fun ReasonsCard(
     strings: Strings,
-    /** null while the history is still being read. */
-    events: List<HistoryEvent>?,
+    entries: List<ReasonEntry>,
     zone: ZoneId,
-    onClear: () -> Unit,
-    onBack: () -> Unit
+    showAll: Boolean,
+    onToggleAll: () -> Unit
 ) {
-    var range by remember { mutableStateOf(Range.WEEK) }
-    var filter by remember { mutableStateOf<ReasonChip?>(null) }
-    var showAll by remember { mutableStateOf(false) }
-    var confirmClear by remember { mutableStateOf(false) }
-    val now = remember(events) { System.currentTimeMillis() }
-    val stats = remember(events, range) { events?.let { Insights.reasonStats(it, range, now, zone) } }
-    val entries = remember(events, range, filter) {
-        (events?.let { Insights.reasonEntries(it, range, filter, now, zone) }).orEmpty()
-    }
-
-    Screen {
-        BackAndTitle(strings, strings.reasonsTitle, onBack)
-        RangePicker(strings, listOf(Range.WEEK, Range.MONTH, Range.ALL), range) {
-            range = it
-            showAll = false
-        }
-        if (stats != null) {
-            if (stats.withChip + stats.withoutChip == 0) {
-                Text(strings.reasonsEmpty, fontSize = 16.sp, color = BodyText)
-            } else {
-                Card {
-                    Text(strings.reasonsCountTitle, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                    val maxCount = (stats.rows.maxOfOrNull { it.count } ?: 0).coerceAtLeast(1)
-                    stats.rows.forEach { row ->
-                        BarRow(strings.chipLabel(row.chip), row.count, maxCount, Ink, "${row.count} · ${row.percent}%")
-                    }
-                    if (stats.withoutChip > 0) {
-                        Text(strings.reasonsNoChip(stats.withoutChip), fontSize = 14.sp, color = Muted)
-                    }
-                }
-
-                if (stats.rows.isNotEmpty()) {
-                    Card {
-                        Text(strings.reasonsAvgTitle, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                        val maxAverage = (stats.rows.maxOfOrNull { it.avgWatchedMs ?: 0L } ?: 0L).coerceAtLeast(1L)
-                        if (stats.rows.all { it.avgWatchedMs == null }) {
-                            Text(strings.reasonsAvgNeeds, fontSize = 15.sp, color = Muted)
-                        } else {
-                            stats.rows.forEach { row ->
-                                val average = row.avgWatchedMs
-                                BarRow(
-                                    label = strings.chipLabel(row.chip),
-                                    value = ((average ?: 0L) / 1000L).toInt(),
-                                    max = (maxAverage / 1000L).toInt().coerceAtLeast(1),
-                                    color = if (row.chip == stats.longest) Orange else Ink,
-                                    valueText = if (average == null) "—" else strings.duration(Insights.wholeMinutes(average))
-                                )
-                            }
-                        }
-                        stats.longest?.let {
-                            Text(strings.reasonsLongest(strings.chipLabel(it)), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = BodyText)
-                        }
-                        stats.shortest?.let {
-                            Text(strings.reasonsShortest(strings.chipLabel(it)), fontSize = 15.sp, color = BodyText)
-                        }
-                        // The 1-minute tip only makes sense when the user really watches longer than that.
-                        val longest = stats.rows.firstOrNull { it.chip == stats.longest }
-                        if (longest != null && Insights.wholeMinutes(longest.avgWatchedMs ?: 0L) >= 2) {
-                            Text(strings.reasonsTip(strings.chipLabel(longest.chip)), fontSize = 15.sp, color = BodyText)
-                        }
-                    }
-                }
-
-                Card {
-                    Text(strings.reasonsRecent, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                    val options: List<ReasonChip?> = listOf(null) + ReasonChip.entries
-                    options.chunked(3).forEach { rowOptions ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            rowOptions.forEach { option ->
-                                FilterPill(
-                                    label = option?.let { strings.chipLabel(it) } ?: strings.chipAll,
-                                    on = filter == option,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    filter = option
-                                    showAll = false
-                                }
-                            }
-                            repeat(3 - rowOptions.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                    }
-                    if (entries.isEmpty()) {
-                        Text(strings.habitEmpty, fontSize = 15.sp, color = Muted)
-                    }
-                    val shown = if (showAll) entries else entries.take(RECENT_LIMIT)
-                    shown.forEachIndexed { index, entry ->
-                        if (index > 0) HorizontalDivider(color = Line)
-                        ReasonRow(strings, entry, zone)
-                    }
-                    if (entries.size > RECENT_LIMIT) {
-                        PillButton(
-                            text = if (showAll) strings.reasonsShowLess else strings.reasonsShowAll(entries.size),
-                            onClick = { showAll = !showAll },
-                            modifier = Modifier.fillMaxWidth(),
-                            background = Color.Transparent,
-                            color = Ink,
-                            border = BorderStroke(2.dp, Ink),
-                            height = 48.dp,
-                            fontSize = 16.sp
-                        )
-                    }
-                }
+    Card {
+        Text(strings.reasonsRecent, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        if (entries.isEmpty()) {
+            Text(strings.reasonsEmpty, fontSize = 15.sp, color = Muted)
+        } else {
+            val shown = if (showAll) entries else entries.take(RECENT_LIMIT)
+            shown.forEachIndexed { index, entry ->
+                if (index > 0) HorizontalDivider(color = Line)
+                ReasonRow(strings, entry, zone)
             }
-
-            if (!events.isNullOrEmpty()) {
-                if (confirmClear) {
-                    Card {
-                        Text(strings.clearHistoryAsk, fontSize = 16.sp, color = BodyText)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PillButton(
-                                text = strings.clearHistoryYes,
-                                onClick = {
-                                    confirmClear = false
-                                    onClear()
-                                },
-                                modifier = Modifier.weight(1f),
-                                background = Danger,
-                                color = Color.White,
-                                height = 48.dp,
-                                fontSize = 16.sp
-                            )
-                            PillButton(
-                                text = strings.clearHistoryNo,
-                                onClick = { confirmClear = false },
-                                modifier = Modifier.weight(1f),
-                                background = Color.Transparent,
-                                color = Ink,
-                                border = BorderStroke(2.dp, Ink),
-                                height = 48.dp,
-                                fontSize = 16.sp
-                            )
-                        }
-                    }
-                } else {
-                    PillButton(
-                        text = strings.clearHistory,
-                        onClick = { confirmClear = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        background = Color.Transparent,
-                        color = Danger,
-                        border = BorderStroke(2.dp, Danger),
-                        height = 52.dp,
-                        fontSize = 17.sp
-                    )
-                }
+            if (entries.size > RECENT_LIMIT) {
+                PillButton(
+                    text = if (showAll) strings.reasonsShowLess else strings.reasonsShowAll(entries.size),
+                    onClick = onToggleAll,
+                    modifier = Modifier.fillMaxWidth(),
+                    background = Color.Transparent,
+                    color = Ink,
+                    border = BorderStroke(2.dp, Ink),
+                    height = 48.dp,
+                    fontSize = 16.sp
+                )
             }
-            Text(strings.historyStaysHere(History.RETENTION_DAYS), fontSize = 14.sp, color = Muted)
         }
     }
 }
@@ -423,8 +276,7 @@ private fun ReasonRow(strings: Strings, entry: ReasonEntry, zone: ZoneId) {
             .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        entry.chip?.let { Text(strings.chipLabel(it), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Green) }
-        if (entry.text.isNotBlank()) Text("“${entry.text}”", fontSize = 17.sp, color = BodyText)
+        Text("“${entry.text}”", fontSize = 17.sp, color = BodyText)
         val parts = buildList<String> {
             add(Insights.stamp(entry.at, zone, strings.weekdays))
             add(entry.app.label)
@@ -457,7 +309,7 @@ private fun RangePicker(strings: Strings, options: List<Range>, selected: Range,
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { option ->
             val on = option == selected
-            val shape = RoundedCornerShape(50)
+            val shape = RoundedCornerShape(24.dp)
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -465,34 +317,21 @@ private fun RangePicker(strings: Strings, options: List<Range>, selected: Range,
                     .background(if (on) Ink else Color.Transparent)
                     .border(2.dp, Ink, shape)
                     .selectable(selected = on, role = Role.RadioButton) { onSelect(option) }
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
+                // One line only: a label that wrapped inside a round end looked broken.
                 Text(
                     strings.rangeLabel(option),
                     color = if (on) Color.White else Ink,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun FilterPill(label: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(50)
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .background(if (on) Ink else Color.Transparent)
-            .border(1.5.dp, Ink, shape)
-            .selectable(selected = on, role = Role.RadioButton) { onClick() }
-            .heightIn(min = 40.dp)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(label, color = if (on) Color.White else Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
     }
 }
 
@@ -503,7 +342,8 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(if (white) Color.White else Paper)
             .padding(horizontal = 8.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(value, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
         Text(label, fontSize = 13.sp, color = Muted, textAlign = TextAlign.Center)

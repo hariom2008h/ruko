@@ -17,7 +17,6 @@ import android.widget.Toast
 import com.ruko.app.core.Detection
 import com.ruko.app.core.EventKind
 import com.ruko.app.core.HistoryEvent
-import com.ruko.app.core.ReasonChip
 import com.ruko.app.core.Relief
 import com.ruko.app.core.ReliefClock
 import com.ruko.app.core.RuleSettings
@@ -387,7 +386,7 @@ class BlockerService : AccessibilityService() {
                     waitSeconds = waitSeconds,
                     passesLeft = passesLeft,
                     onGoBack = ::goBack,
-                    onWatch = { minutes, reason, chip -> grantPass(app, minutes, reason, chip) }
+                    onWatch = { minutes, reason -> grantPass(app, minutes, reason) }
                 )
             }
         }
@@ -399,12 +398,12 @@ class BlockerService : AccessibilityService() {
         }
     }
 
-    private fun grantPass(app: TargetApp, minutes: Int, reason: String, chip: ReasonChip?) {
+    private fun grantPass(app: TargetApp, minutes: Int, reason: String) {
         if (!overlay.isShowing) return
         store.recordPass(reason)
         val grantedAt = System.currentTimeMillis()
         passStartedAt[app] = grantedAt
-        record(HistoryEvent(grantedAt, EventKind.PASS, app, minutes, chip, reason))
+        record(HistoryEvent(grantedAt, EventKind.PASS, app, minutes, reason))
         passUntil[app] = SystemClock.elapsedRealtime() + minutes * 60_000L
         swipes.getOrPut(app) { SwipeCounter() }.reset()
         closePause()

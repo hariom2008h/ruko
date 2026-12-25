@@ -3,10 +3,8 @@ package com.ruko.app
 import com.ruko.app.core.EventKind
 import com.ruko.app.core.History
 import com.ruko.app.core.HistoryEvent
-import com.ruko.app.core.ReasonChip
 import com.ruko.app.core.TargetApp
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -20,7 +18,6 @@ class HistoryTest {
         kind = EventKind.PASS,
         app = TargetApp.YOUTUBE,
         askedMinutes = 2,
-        chip = ReasonChip.BORED,
         reason = "bas thoda bore ho raha hoon"
     )
 
@@ -33,12 +30,6 @@ class HistoryTest {
         assertEquals(sent, History.decode(History.encode(sent)))
         val watch = HistoryEvent(1_700_000_003_000L, EventKind.WATCH, TargetApp.YOUTUBE, watchedMs = 30_000L, passAt = pass.at)
         assertEquals(watch, History.decode(History.encode(watch)))
-    }
-
-    @Test
-    fun aPassWithoutChipKeepsNoChip() {
-        val plain = pass.copy(chip = null)
-        assertNull(History.decode(History.encode(plain))?.chip)
     }
 
     @Test
@@ -77,11 +68,17 @@ class HistoryTest {
     }
 
     @Test
-    fun aChipFromANewerVersionIsTreatedAsNoChip() {
-        val line = "P\t1700000000000\tYOUTUBE\t1\tSOMETHING_NEW\t0\t0\twajah"
-        val event = History.decode(line)
-        assertEquals("wajah", event?.reason)
-        assertNull(event?.chip)
+    fun linesFromTheBuildWithChipsStillRead() {
+        // The earlier build wrote a quick-reason chip in the fifth column. It is ignored, the rest is kept.
+        val withChip = History.decode("P\t1700000000000\tYOUTUBE\t2\tBORED\t0\t0\twajah likhi hui")
+        assertEquals(HistoryEvent(1_700_000_000_000L, EventKind.PASS, TargetApp.YOUTUBE, 2, "wajah likhi hui"), withChip)
+        val unknown = History.decode("P\t1700000000000\tYOUTUBE\t2\tSOMETHING_NEW\t0\t0\twajah")
+        assertEquals("wajah", unknown?.reason)
+    }
+
+    @Test
+    fun theFifthColumnIsWrittenEmpty() {
+        assertEquals("", History.encode(pass).split('\t')[4])
     }
 
     @Test
