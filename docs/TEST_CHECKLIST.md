@@ -86,21 +86,21 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 46. (Agar Android 12 ya purana phone mile) toggle ON karo: system me notification chalu ho to ON; system me band ho to toggle wapas OFF + denied section. Is phone par popup **nahi** aana chahiye
 47. Purani APK se update karne par (jinhone pehle Setup kar liya tha): toggle ON dikhta hai aur notification pehle jaisi chalti hai
 
-## 10. Wajah ke statistics (naya, 24 Dec, #30)
+## 10. Aankde (statistics) (naya, 24 Dec, #30; 25 Dec ko badla: chips nahi, ek page)
 
-48. Pause screen par "फिर भी देखना है" → wajah screen par text box ke neeche 5 chip (बोर हो रहा, ब्रेक चाहिए, काम का video, दोस्त ने भेजा, बस आदत). Ek chip dabane par narangi, dobara dabane par hat jaata hai. Bina chip ke bhi "देखने दो" chalta hai (3 shabd likhne par)
-49. Wajah screen ke neeche "आपकी वजह सिर्फ़ इस phone में रहती है।" dikhta hai; teeno bhashaon me chip/line sahi dikhe
-50. Pehle kuch rukne ke baad Home kholo: "पिछली बार आपने लिखा था" **nahi** dikhna chahiye; uski jagah "इस हफ़्ते" card: रुके / ख़ुद छोड़ा / मिनट देखे, 7 din ka chart, ek line, aur "आदत देखें" / "वजहें देखें"
-51. Bilkul nayi install par (kuch record nahi): card me "अभी हिसाब नहीं है..." likha ho, koi button nahi
-52. 3-4 baar "वापस चलो" dabao, 1-2 baar chip chunkar pass lo, ek video dekho jab tak pass chale. "आदत देखें": aaj ka count sahi ho (ख़ुद छोड़ा = "वापस चलो" ki ginti, छूट ली = pass ki ginti)
+48. Pause screen par "फिर भी देखना है" → wajah screen par sirf text box aur minute chunna. **Koi chip nahi.** 3 shabd likhne par "देखने दो" chalta hai
+49. Wajah screen par "आपकी वजह सिर्फ़ इस phone में रहती है।" jaisi koi extra line nahi
+50. Home: "पिछली बार आपने लिखा था" aur "इस हफ़्ते" card **nahi** hone chahiye. Uski jagah ek poori chaudai ka outline button "आँकड़े देखें" (nayi install par bhi dikhe)
+51. Button dabao: ek alag page "आपके आँकड़े", sab kuch ek hi scroll me upar se neeche (alag "आदत" / "वजहें" screen nahi). Bilkul nayi install par (kuch record nahi): "अभी हिसाब नहीं..." jaisa saaf text, koi khali chart / 0 ka dhaancha nahi
+52. 3-4 baar "वापस चलो" dabao, 1-2 baar pass lo (wajah likhkar), ek video dekho jab tak pass chale. Aankde page: aaj ka count sahi ho (ख़ुद छोड़ा = "वापस चलो" ki ginti, छूट ली = pass ki ginti). Avadhi (aaj / 7 din / 30 din / सब) badalne par ginti badle
 53. **Sabse zaroori:** pass ke dauran jitne minute asli me video dekha, "मिनट देखे" aur "जितना माँगा, उतना देखा?" me lagbhag utna hi dikhe (±1 min). Pass poora hone ke baad hi "माँगे/देखे" wali line aati hai. Free minute me dekhne par "मुफ़्त मिनट में ... देखे" line aani chahiye
-54. Raat (23-06) ya strict mode me bina pooche wapas bheja jaye: "रुको ने भेजा" ginti badhe (aadat screen ke upar line), hara nahi
-55. "वजहें देखें": kaun si wajah kitni baar (%), har wajah ke baad kitna dekha (2+ poori chhoot ke baad hi), haal ki likhi wajahen. Chip filter dabane par sirf wahi wajah dikhe. 5 se zyada ho to "सारी N वजहें देखें"
-56. "इतिहास मिटाएँ" → pehle poochta hai; "रहने दें" se kuch nahi hota; "हाँ, मिटाएँ" se sab saaf, Home ka card wapas "अभी हिसाब नहीं है"
-57. Back: Aadat → Home; Wajah (Home se khola) → Home; Wajah (Aadat se khola) → Aadat
+54. Raat (23-06) ya strict mode me bina pooche wapas bheja jaye: "रुको ने भेजा" ginti badhe, "ख़ुद छोड़ा" nahi
+55. Page ke neeche likhi hui wajahen: sabse nayi upar, har ek ke saath din/samay, app, kitna माँगा / kitna देखा. 5 se zyada ho to "सब दिखाएँ" / "कम दिखाएँ". Koi chip ya wajah-wise % **nahi**. Pass ke liye wajah likhna zaroori hai, isliye is list me har pass dikhna chahiye
+56. "इतिहास मिटाएँ" → pehle poochta hai (inline, page me hi); "रहने दें" se kuch nahi hota; "हाँ, मिटाएँ" se sab saaf, page wapas "अभी हिसाब नहीं"
+57. Back: aankde page se Back → Home. Home se Back app band
 58. App band karke dobara kholo, phone restart karo: history bani rehni chahiye. Ruko ko "Force stop" karo, phir 1-2 rukne ke baad bhi purani ginti bachi ho
 59. "रोक वाली screen आज़माएँ" (demo) se history me kuch **nahi** judna chahiye
-60. Teeno bhashaon me (Hinglish, हिंदी, English) naye screens ke shabd poore dikhein, koi line katti ya bahar na nikle (khaas kar chhote phone par)
+60. Teeno bhashaon me (Hinglish, हिंदी, English) aankde page ke shabd poore dikhein. **Gol (pill) shape ki jaanch:** avadhi ke 4 button ek-ek line me, Home/Setup/Rules ke gol button, Language picker, aur pause screen ka "...खुला है" wala pill. Kisi me text ke neeche-neeche aakar shape ke upar na chadhe, aur kuch katta ya bahar nikalta na ho. **Chhote phone par aur Settings me bada font** lagakar bhi dekho
 
 ## Natija kaise bhejna hai
 

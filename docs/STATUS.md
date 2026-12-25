@@ -448,3 +448,21 @@ Jo pakka NAHI (phone par jaanchna hai):
 - Service ka `watching` jab feed chhodne ke baad bhi kuch der rehta ho, to thoda zyada samay gin sakta hai.
 - Ek pass ke dauran app band hui to pending (<30 sec) watch likha nahi jaata ho sakta hai (onDestroy me likhne ki koshish hai).
 - Hindi me weekday ke naam: सोम, मंगल, बुध, गुरु, शुक्र, शनि, रवि.
+
+## BADLA: chips hate, ek "आँकड़े" page, pill ka text (TODO #30), 25 Dec 2026
+
+User ne kaha: wajah ke optional chips poore hatao, aankdon ka page alag aur ek hi scroll me ho, aur jahan gol shape ke andar text do line me aata hai wahan shape bigadta hai.
+Code commit `f4af963`. CI: compile + sab unit tests pass. Upar wale "BANA: wajah ke statistics" section me jo chip / `WeekCard` / `HabitScreen` / `ReasonsScreen` ki baat hai wo ab **purani** hai.
+
+Kya badla:
+- Wajah screen par chips aur "आपकी वजह सिर्फ़ इस phone में रहती है।" hint hata (`ui/PauseScreens.kt` wapas chip se pehle wali). `onWatch(minutes, reason)` phir se.
+- `core/History.kt`: `ReasonChip` aur `chip` field hata. History line ka 5th column ab **reserved**: likhte waqt khali, padhte waqt ignore. Chip wali build me likhi purani lines ab bhi sahi padhi jaati hain (test: `linesFromTheBuildWithChipsStillRead`).
+- `core/Insights.kt`: chip ke hisaab (`reasonStats`, `insight`, wajah ka average) hata. `reasonEntries` ab sirf likhi hui wajahen newest-first deta hai.
+- `ui/InsightsScreens.kt` -> `ui/AnalyticsScreen.kt`: ek hi scroll page. Upar avadhi (aaj / 7 / 30 / sab), phir rukna ka bada card + pichhli avadhi se tulna, 3 ginti, roz ka chart, din ka hissa (+ raat ki tip), app wise, "जितना माँगा उतना देखा?", likhi hui wajahen (pehli 5, baaki "सब दिखाएँ"), "इतिहास मिटाएँ" (do kadam), neeche "sirf phone me" line.
+- `Page` me HABIT/REASONS ki jagah ek `ANALYTICS`. Home se "इस हफ़्ते" card hata, uski jagah ek full-width outline button "आँकड़े देखें". Back: aankde -> Home.
+- `ui/Theme.kt` `PillButton`: kona ab `height / 2` (pehle `50%`), isliye label do line me aaye to bhi shape gol-gubbara nahi banta, text ke upar nahi aata. **Ye sab PillButton par laagu hai (app me kai jagah)**; ek line wale button pehle jaise hi dikhte hain. `LanguagePicker` ka kona 24dp aur Pause screen ka "...खुला है" wala pill 30dp fixed, uska text ab jagah ke andar wrap hota hai.
+- Aankdon ke page me avadhi ke 4 button ek line me (text ek line, ... se kate), taaki wrap hi na ho.
+
+Jo ab NAHI hai (user ke kehne par): "kaun si wajah kitni baar" aur "kis wajah par kitna dekha". Wajah ab sirf likhi hui list me dikhti hai.
+
+Jo pakka NAHI: pehle jaisa. Asli dekhe gaye minute aur detection phone par jaanchne baaki. Pill ka text overlap sirf code se theek kiya hai, **phone par dekha nahi** (khaas kar chhote phone aur bade font size par). `TEST_CHECKLIST.md` section 10 naye hisaab se likha hai.
