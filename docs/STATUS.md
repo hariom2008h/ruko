@@ -467,9 +467,8 @@ Jo ab NAHI hai (user ke kehne par): "kaun si wajah kitni baar" aur "kis wajah pa
 
 Jo pakka NAHI: pehle jaisa. Asli dekhe gaye minute aur detection phone par jaanchne baaki. Pill ka text overlap sirf code se theek kiya hai, **phone par dekha nahi** (khaas kar chhote phone aur bade font size par). `TEST_CHECKLIST.md` section 10 naye hisaab se likha hai.
 
-## Code ki ek copy `hariom2008h/free-elite` me (26 Dec 2026)
+## `free-elite` repo (26 Dec 2026): Ruko ki copy daali thi, galti nikli, wapas kar di
 
-User ne 26 Dec ko kaha: Ruko ka code `free-elite` repo me push karo aur wahan ka purana sara code hata do.
-- `free-elite` me pehle ek **alag app** tha (`org.freeelite.app`, video editor, aakhri commit `3fcae57` "Simplify UI like CapCut/VN/Alight Motion..."). Wo ek normal commit se hataya gaya (force push nahi), poori history bachi hai: wapas chahiye to `git checkout 3fcae57` ya wo commit revert karo.
-- Ruko ki asli repo `hariom2008h/ruko` jaisi thi waisi hai. App ki `RemoteRules.BASE_URL` abhi bhi `ruko` repo ki `rules/` se padhti hai (badla nahi).
-- Dono repo me alag-alag push karoge to code alag ho jayega. Aage kaunsi repo chalani hai (aur dusri ko kya karna hai), ye user tay karega; poochhe bina `ruko` ke naam wala faisla (CLAUDE.md) mat badlo.
+User ne 26 Dec ko `free-elite` me Ruko ka code push karne ko kaha, phir thodi der baad bataya ki ye galti se hua tha.
+- `free-elite` ek **alag app** ki repo hai (`org.freeelite.app`, video editor). Ruko ka code wahan ee0eddd se gaya tha aur 8a1f516 (revert) se hata kar repo bilkul pehle jaisi (tree `3fcae57`) kar di gayi. Force push nahi hua.
+- **Ruko ka code sirf `hariom2008h/ruko` me hai.** `free-elite` me Ruko ka kuch nahi. Dobara bina pooche Ruko ko `free-elite` ya kisi aur repo me mat daalo.
