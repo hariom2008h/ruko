@@ -101,6 +101,8 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 58. App band karke dobara kholo, phone restart karo: history bani rehni chahiye. Ruko ko "Force stop" karo, phir 1-2 rukne ke baad bhi purani ginti bachi ho
 59. "रोक वाली screen आज़माएँ" (demo) se history me kuch **nahi** judna chahiye
 60. Teeno bhashaon me (Hinglish, हिंदी, English) aankde page ke shabd poore dikhein. **Gol (pill) shape ki jaanch:** avadhi ke 4 button ek-ek line me, Home/Setup/Rules ke gol button, Language picker, aur pause screen ka "...खुला है" wala pill. Kisi me text ke neeche-neeche aakar shape ke upar na chadhe, aur kuch katta ya bahar nikalta na ho. **Chhote phone par aur Settings me bada font** lagakar bhi dekho
+61. (#33) Phone Settings → Accessibility → Downloaded apps: Ruko ke saamne sirf ek chhoti line ("Shorts, Reels aur Spotlight par ek pal rokta hai") dikhe, 8-9 line ka lamba text nahi, aur kuch kat kar ya ulta-seedha na dikhe. Ruko par dabane se uske apne page par poori description (privacy wala wada) dikhe
+
 
 ## Natija kaise bhejna hai
 
