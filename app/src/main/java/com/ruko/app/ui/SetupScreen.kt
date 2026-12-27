@@ -79,9 +79,10 @@ fun SetupScreen(
             Text(strings.overlayText, color = BodyText)
             PermissionButton(overlayAllowed, strings.allow, strings.granted, onOpenOverlay)
         }
-        // Not a required step (since 14 Dec): the user's own toggle. Nothing else shows until a refusal.
+        // Not a required step (since 14 Dec). A card with a button like the others: it opens Android's own
+        // permission popup, and on Android 12 and older (no permission) it is simply done.
         Card {
-            NotificationToggle(strings, notificationsOn, onNotificationsChange, resumes)
+            NotificationToggle(strings, notificationsOn, onNotificationsChange, resumes, asButton = true)
         }
 
         // Extras: not needed to start, and the list differs from phone to phone.
@@ -90,9 +91,10 @@ fun SetupScreen(
             Text(strings.keepOptional, fontSize = 14.sp, color = Muted)
             Text(strings.batteryText, color = BodyText)
             PermissionButton(batteryOk, strings.batteryButton, strings.granted, onRequestBattery)
-            // Maker screens: only the ones this phone really has (decided in MainActivity).
-            if (showAutostart) OutlinedPill(strings.autostartButton, onOpenAutostart)
-            if (showBatterySaver) OutlinedPill(strings.batterySaverButton, onOpenBatterySaver)
+            // Maker screens: only the ones this phone really has (decided in MainActivity). On Xiaomi / HyperOS the
+            // same buttons are on the help page below, so the card keeps just the one main button and the link.
+            if (showAutostart && !showXiaomiHelp) OutlinedPill(strings.autostartButton, onOpenAutostart)
+            if (showBatterySaver && !showXiaomiHelp) OutlinedPill(strings.batterySaverButton, onOpenBatterySaver)
             if (showXiaomiHelp) {
                 PillButton(
                     text = strings.xiaomiLink,
@@ -112,7 +114,7 @@ fun SetupScreen(
 private fun numbered(step: Step, title: String): String = "${SetupPlan.number(step)}. $title"
 
 @Composable
-private fun PermissionButton(done: Boolean, label: String, doneLabel: String, onClick: () -> Unit) {
+internal fun PermissionButton(done: Boolean, label: String, doneLabel: String, onClick: () -> Unit) {
     PillButton(
         text = if (done) doneLabel else label,
         onClick = onClick,

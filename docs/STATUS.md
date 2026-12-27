@@ -484,3 +484,14 @@ Kya badla:
 - Home ke upar wali row: "रुको" naam `weight(1f)` leta hai, to "नियम" aur "सेटिंग्स" button do line me nahi tootte.
 Jo pakka NAHI: sab phone par dekhna baaki (khaas kar chhote phone / bada font par upar wali row).
 
+## Setup: battery ke buttons kam, Notification ka seedha popup (TODO #35), 27 Dec 2026
+
+User ne Setup ka screenshot bheja: battery ke liye itne button kyon, aur Notification ka checkbox jaisa button kyon; seedha Android ka notification permission popup hona chahiye, aur jis Android me permission ki zaroorat nahi wahan "mil gayi" dikhe.
+Kya badla:
+- `ui/NotificationToggle.kt` me `asButton` (Setup me true). Button mode: title + line + `PermissionButton` ("अनुमति दें" -> manzoor hone par "✓ हो गया"). Button seedha `NotificationRule` ka wahi raasta chalata hai (Android 13+ par `POST_NOTIFICATIONS` popup; mana kiya to "Permission Denied" section + "Settings खोलें"). `NotificationRule` aur uske tests nahi badle.
+- Android 12 ya purana: permission hoti hi nahi, isliye Setup khulte hi (system me notification band na ho to) `notificationsOn` apne aap ON ho jaata hai aur card "✓ हो गया" dikhata hai. Dhyan: agar user ne Settings me notification OFF kiya ho aur Setup baad me wapas aaye (overlay hatne par), to Android 12- par wo phir se ON ho jaayegi.
+- Settings page me (aur kahin bhi toggle me) on/off toggle jaisa tha waisa hi: `asButton = false`.
+- `ui/SetupScreen.kt`: Notification card ab button wala. "Phone इसे बंद न करे" card me `Auto-start` aur `Battery saver` ke button tab hi jab `showXiaomiHelp` false ho (Xiaomi par wo madad screen me hain, wahan pehle se step 1 aur 2).
+- `PermissionButton` ab `internal` (dusri file se use hota hai).
+Jo pakka NAHI: sab phone par dekhna baaki. Android 12- wala raasta (auto ON) is phone (Android 15) par nahi chal sakta, usko jaanchne ke liye purana phone chahiye (checklist item 46).
+

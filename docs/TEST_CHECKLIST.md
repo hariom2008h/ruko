@@ -49,9 +49,9 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 
 ## 6. Permission buttons phone ke hisaab se (naya, 13 Dec, #2)
 
-23. Redmi/Xiaomi par: Setup me "Auto-start खोलें" aur "Battery saver खोलें" dikhte hain, aur dabane par sahi screen khulti hai?
-24. Agar wo screen na khule: app info khulta hai, aur wo button ab dikhna band ho jata hai?
-25. **Dusre brand ke phone** (Samsung, Realme, Oppo, Vivo, OnePlus, Pixel...) par ye do buttons **nahi** dikhne chahiye.
+23. Redmi/Xiaomi par: Setup ke "Phone इसे बंद न करे" card me ab sirf **ek** bada button "Battery की छूट दें" aur neeche "Xiaomi / HyperOS पर पूरी मदद देखें" link (Auto-start / Battery saver ke alag button Setup me nahi). Link ke andar step 1 aur 2 me "Auto-start खोलें" / "Battery saver खोलें" hain aur dabane par sahi screen khulti hai? (#35)
+24. Agar wo screen na khule: app info khulta hai, aur wo button ab dikhna band ho jata hai? (Madad wali screen me bhi wo step bina button ke dikhe)
+25. **Dusre brand ke phone** (Samsung, Realme, Oppo, Vivo, OnePlus, Pixel...) par Xiaomi wala link **nahi** dikhna chahiye. Jis brand ki Auto-start / Battery saver screen phone me ho, uska button Setup me pehle jaisa dikhe
     Battery / Notification / Accessibility / Overlay wale buttons har phone par rahte hain
 26. Detection report copy karke dekho: sabse upar ek `phone:` line hai (company, model, Android version, kaunsi
     maker screen khulti hai)? Isse pata chalega ki doosre phone par kya hua
@@ -66,7 +66,7 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 
 ## 8. Naya Setup UI (naya, 13 Dec, #3)
 
-32. Setup ke upar heading "ज़रूरी अनुमति, फिर काम शुरू" (koi ginti nahi). Cards: 1 Accessibility, 2 दूसरे apps के ऊपर, phir bina number ka Notification toggle, phir bina number ka "Phone इसे बंद न करे" card
+32. Setup ke upar heading "ज़रूरी अनुमति, फिर काम शुरू" (koi ginti nahi). Cards: 1 Accessibility, 2 दूसरे apps के ऊपर, phir bina number ka Notification card (isme "अनुमति दें" button, checkbox nahi), phir bina number ka "Phone इसे बंद न करे" card
 33. "शुरू करें" tab tak dhundhla/band rehta hai jab tak 1 aur 2 dono hari (✓ हो गया) na ho jayein; dono ke baad narangi hota hai. Notification ON hone ki zaroorat nahi
 34. "App info खोलें" button par dark kinara (outline) dikhta hai, safed par safed nahi
 35. Xiaomi/Redmi/POCO par: extras card me "Xiaomi / HyperOS पर पूरी मदद देखें" link dikhta hai, dabane par 4 step wali screen khulti hai, aur Back/"ठीक है, हो गया" se wapas aata hai. Dusre brand par ye link **nahi** dikhna chahiye
@@ -76,15 +76,15 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 
 ## 9. Notification toggle (naya, 14 Dec)
 
-39. Fresh install par Setup me Notification toggle **band** hai aur uske neeche koi "Permission Denied" section nahi dikhta
-40. **Android 13+ phone** (Redmi Note 13 Pro, Android 15): toggle ON karo → system popup aata hai. "Allow" → toggle ON rehta hai, koi denied section nahi
-41. Wahi, "Don't allow" → toggle turant wapas OFF, uske neeche "Notification की अनुमति ज़रूरी है..." + "Settings खोलें" button
-42. "Settings खोलें" → Ruko ki **Notification settings** seedhe khulti hain (App info nahi). Wahan notification chalu karke wapas aao → denied section apne aap chhup jata hai (toggle abhi OFF rahega, tum phir ON karo → ab seedha ON)
-43. Do baar "Don't allow" ke baad toggle ON karo (Android popup dabata hai) → bina popup ke toggle wapas OFF aur denied section dikhta hai
+39. Fresh install par Setup ke Notification card me "अनुमति दें" button hai (checkbox / toggle nahi) aur uske neeche koi "Permission Denied" section nahi dikhta
+40. **Android 13+ phone** (Redmi Note 13 Pro, Android 15): "अनुमति दें" dabao → Android ka system popup seedha aata hai. "Allow" → button hara "✓ हो गया" ho jata hai, koi denied section nahi
+41. Wahi, "Don't allow" → button wapas "अनुमति दें" rehta hai, uske neeche "Notification की अनुमति ज़रूरी है..." + "Settings खोलें" button
+42. "Settings खोलें" → Ruko ki **Notification settings** seedhe khulti hain (App info nahi). Wahan notification chalu karke wapas aao → denied section apne aap chhup jata hai (button abhi "अनुमति दें" hi rahega, tum phir dabao → ab bina popup ke seedha "✓ हो गया")
+43. Do baar "Don't allow" ke baad "अनुमति दें" dabao (Android popup dabata hai) → bina popup ke denied section dikhta hai
 44. Toggle ON hone par chup notification "रुको चालू है" dikhti hai (Accessibility chalu ho to); OFF karne par chali jati hai
 45. Toggle ab **Settings** page me hai (Rules me nahi) aur wahi kaam karta hai; app band karke kholo to saved halat (ON/OFF) wahi rehti hai
-46. (Agar Android 12 ya purana phone mile) toggle ON karo: system me notification chalu ho to ON; system me band ho to toggle wapas OFF + denied section. Is phone par popup **nahi** aana chahiye
-47. Purani APK se update karne par (jinhone pehle Setup kar liya tha): toggle ON dikhta hai aur notification pehle jaisi chalti hai
+46. (Agar Android 12 ya purana phone mile) Setup me Notification card **apne aap "✓ हो गया"** dikhe (koi popup nahi), aur Settings page ka Notification toggle ON dikhe. Agar system me is app ki notification band ho to card "अनुमति दें" dikhaye, dabane par denied section aaye
+47. Purani APK se update karne par (jinhone pehle Setup kar liya tha): Settings page me Notification toggle ON dikhta hai aur notification pehle jaisi chalti hai
 
 ## 10. Aankde (statistics) (naya, 24 Dec, #30; 25 Dec ko badla: chips nahi, ek page)
 

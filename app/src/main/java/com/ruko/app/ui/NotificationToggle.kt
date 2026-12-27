@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
@@ -39,7 +40,9 @@ fun NotificationToggle(
     strings: Strings,
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit,
-    resumes: Int
+    resumes: Int,
+    // Setup shows it as a permission card with a button (like the other cards); Settings shows the on/off row.
+    asButton: Boolean = false
 ) {
     val context = LocalContext.current
     var deniedShown by rememberSaveable { mutableStateOf(false) }
@@ -70,21 +73,37 @@ fun NotificationToggle(
         deniedShown = NotificationRule.deniedSectionAfterResume(deniedShown, systemEnabled(context))
     }
 
+    fun turnOn() {
+        val granted = Build.VERSION.SDK_INT < NotificationRule.RUNTIME_PERMISSION_SDK ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        val turn = NotificationRule.onTurnedOn(Build.VERSION.SDK_INT, systemEnabled(context), granted)
+        if (turn == Turn.ASK_PERMISSION) {
+            asking = true
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            apply(turn)
+        }
+    }
+
+    // Setup, Android 12 and older: there is no permission to ask for, so the card is simply done (and the
+    // notification is on, as it would be after the user allowed it on a newer Android).
+    LaunchedEffect(asButton) {
+        if (asButton && Build.VERSION.SDK_INT < NotificationRule.RUNTIME_PERMISSION_SDK && !enabled && systemEnabled(context)) {
+            onEnabledChange(true)
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Toggle(strings.notifTitle, strings.notifText, checked = enabled || asking) { on ->
-            if (!on) {
-                onEnabledChange(false)
-            } else {
-                val granted = Build.VERSION.SDK_INT < NotificationRule.RUNTIME_PERMISSION_SDK ||
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED
-                val turn = NotificationRule.onTurnedOn(Build.VERSION.SDK_INT, systemEnabled(context), granted)
-                if (turn == Turn.ASK_PERMISSION) {
-                    asking = true
-                    launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    apply(turn)
-                }
+        if (asButton) {
+            val done = enabled && notificationsAllowed(context)
+            Text(strings.notifTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(strings.notifText, color = BodyText)
+            // The button asks Android's own permission popup right away (Android 13 and newer).
+            PermissionButton(done, strings.allow, strings.granted) { if (!done) turnOn() }
+        } else {
+            Toggle(strings.notifTitle, strings.notifText, checked = enabled || asking) { on ->
+                if (!on) onEnabledChange(false) else turnOn()
             }
         }
         if (deniedShown) {
@@ -108,3 +127,12 @@ fun NotificationToggle(
 
 private fun systemEnabled(context: android.content.Context): Boolean =
     NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+/** Android 13+: the permission is granted. Older: notifications are not switched off in the system settings. */
+private fun notificationsAllowed(context: android.content.Context): Boolean =
+    if (Build.VERSION.SDK_INT >= NotificationRule.RUNTIME_PERMISSION_SDK) {
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+    } else {
+        systemEnabled(context)
+    }
