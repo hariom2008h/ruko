@@ -24,6 +24,7 @@ data class Strings(
     // Home
     val brand: String,
     val rules: String,
+    val settings: String,
     val youStopped: String,
     val times: (Int) -> String,
     val wentAhead: (Int) -> String,
@@ -228,6 +229,7 @@ data class Strings(
             start = "शुरू करें",
             brand = "रुको",
             rules = "नियम",
+            settings = "सेटिंग्स",
             youStopped = "आज आप रुके",
             times = { "$it बार" },
             wentAhead = { "और $it बार आगे बढ़े" },
@@ -456,6 +458,7 @@ data class Strings(
             start = "Get started",
             brand = "Ruko",
             rules = "Rules",
+            settings = "Settings",
             youStopped = "Today you stopped",
             times = { if (it == 1) "1 time" else "$it times" },
             wentAhead = { if (it == 1) "and went ahead 1 time" else "and went ahead $it times" },

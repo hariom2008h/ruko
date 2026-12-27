@@ -472,3 +472,15 @@ Jo pakka NAHI: pehle jaisa. Asli dekhe gaye minute aur detection phone par jaanc
 User ne 26 Dec ko `free-elite` me Ruko ka code push karne ko kaha, phir thodi der baad bataya ki ye galti se hua tha.
 - `free-elite` ek **alag app** ki repo hai (`org.freeelite.app`, video editor). Ruko ka code wahan ee0eddd se gaya tha aur 8a1f516 (revert) se hata kar repo bilkul pehle jaisi (tree `3fcae57`) kar di gayi. Force push nahi hua.
 - **Ruko ka code sirf `hariom2008h/ruko` me hai.** `free-elite` me Ruko ka kuch nahi. Dobara bina pooche Ruko ko `free-elite` ya kisi aur repo me mat daalo.
+
+## Settings page alag, Rules me sirf niyam (TODO #34), 27 Dec 2026
+
+User ne screenshot bheja (Rules page): Language aur Notification "नियम" me kyon hain, ye Settings me hone chahiye; aur "रोज़ की छूट" / "रोज़ के free minutes" ka design theek nahi.
+Kya badla:
+- `Page` me naya `SETTINGS`. `ui/SettingsScreen.kt`: Back, "सेटिंग्स", Language card, Notification toggle. Entry: Home ke upar "रुको" ke saamne "नियम" ke saath "सेटिंग्स" button. Back: Settings -> Home.
+- `RulesScreen` se `language`, `onLanguage`, `notificationsOn`, `onNotificationsChange`, `resumes` hat gaye (ab sirf `SettingsScreen` ko diye jaate hain). Rules me abhi: roz ki chhoot, free minutes, 4 toggle (har baar intezaar badhe, raat, swipe, sakht mode), "पहचान जाँचने के tools".
+- Naya shabd `Strings.settings` ("सेटिंग्स" / "Settings"); test `SettingsStringsTest`.
+- Rules ke do number card ek hi `NumberStepper`: title, poori chaudai me line, beech me 52dp gol −/+ aur 96dp chaudai ka number. Pehle line aur stepper ek hi row me the (line 4 line me dab jaati thi aur free-minutes card ka stepper alag jagah par tha, kyunki number ki chaudai 44 aur 52 dp thi).
+- Home ke upar wali row: "रुको" naam `weight(1f)` leta hai, to "नियम" aur "सेटिंग्स" button do line me nahi tootte.
+Jo pakka NAHI: sab phone par dekhna baaki (khaas kar chhote phone / bada font par upar wali row).
+

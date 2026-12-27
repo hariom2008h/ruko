@@ -46,6 +46,7 @@ import com.ruko.app.ui.HomeScreen
 import com.ruko.app.ui.PauseFlow
 import com.ruko.app.ui.RukoTheme
 import com.ruko.app.ui.RulesScreen
+import com.ruko.app.ui.SettingsScreen
 import com.ruko.app.ui.SetupScreen
 import com.ruko.app.ui.XiaomiHelpScreen
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +54,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalTime
 import java.time.ZoneId
 
-private enum class Page { HOME, RULES, DETECTION, DEMO, ANALYTICS }
+private enum class Page { HOME, RULES, SETTINGS, DETECTION, DEMO, ANALYTICS }
 
 class MainActivity : ComponentActivity() {
 
@@ -218,6 +219,7 @@ private fun RukoApp(store: Store, resumes: Int) {
                 blocked = blocked + (app to on)
             },
             onRules = { page = Page.RULES },
+            onSettings = { page = Page.SETTINGS },
             onTryPause = { page = Page.DEMO },
             onAnalytics = { page = Page.ANALYTICS },
             serviceOn = accessibilityOn,
@@ -231,18 +233,23 @@ private fun RukoApp(store: Store, resumes: Int) {
 
         Page.RULES -> RulesScreen(
             strings = strings,
-            language = language,
-            onLanguage = onLanguage,
             settings = settings,
             onChange = {
                 store.save(it)
                 settings = it
             },
             onDetection = { page = Page.DETECTION },
-            onBack = { page = Page.HOME },
+            onBack = { page = Page.HOME }
+        )
+
+        Page.SETTINGS -> SettingsScreen(
+            strings = strings,
+            language = language,
+            onLanguage = onLanguage,
             notificationsOn = notificationsOn,
             onNotificationsChange = onNotificationsChange,
-            resumes = resumes
+            resumes = resumes,
+            onBack = { page = Page.HOME }
         )
 
         Page.DETECTION -> DetectionScreen(

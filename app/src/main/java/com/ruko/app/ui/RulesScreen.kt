@@ -6,7 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
@@ -22,24 +23,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ruko.app.core.Language
 import com.ruko.app.core.Relief
 import com.ruko.app.core.RuleSettings
 import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
 
+/** The rules of the pauses. Language and Notification are not rules: they are on the Settings page. */
 @Composable
 fun RulesScreen(
     strings: Strings,
-    language: Language,
-    onLanguage: (Language) -> Unit,
     settings: RuleSettings,
     onChange: (RuleSettings) -> Unit,
     onDetection: () -> Unit,
-    onBack: () -> Unit,
-    notificationsOn: Boolean,
-    onNotificationsChange: (Boolean) -> Unit,
-    resumes: Int
+    onBack: () -> Unit
 ) {
     Screen {
         PillButton(
@@ -52,53 +48,38 @@ fun RulesScreen(
         )
         Text(strings.yourRules, fontSize = 36.sp, lineHeight = 45.sp, fontWeight = FontWeight.ExtraBold)
 
-        Card {
-            Text(strings.language, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-            LanguagePicker(language, onLanguage)
-        }
-
-        Card {
-            NotificationToggle(strings, notificationsOn, onNotificationsChange, resumes)
-        }
-
+        // Both number cards share one layout: title, the line under it across the whole card, then the stepper
+        // in the middle. (The text used to share a row with the stepper and got squeezed into a narrow column.)
         Card {
             Text(strings.dailyPasses, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.dailyPassesSub, Modifier.weight(1f), fontSize = 15.sp, color = Muted)
-                Stepper("−", strings.fewer, settings.dailyPasses > Rules.MIN_PASSES) {
-                    onChange(settings.copy(dailyPasses = settings.dailyPasses - 1))
-                }
-                Text(
-                    "${settings.dailyPasses}",
-                    Modifier.widthIn(min = 44.dp),
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center
-                )
-                Stepper("+", strings.more, settings.dailyPasses < Rules.MAX_PASSES) {
-                    onChange(settings.copy(dailyPasses = settings.dailyPasses + 1))
-                }
-            }
+            Text(strings.dailyPassesSub, Modifier.fillMaxWidth(), fontSize = 15.sp, color = Muted)
+            NumberStepper(
+                value = settings.dailyPasses,
+                minusLabel = strings.fewer,
+                minusEnabled = settings.dailyPasses > Rules.MIN_PASSES,
+                onMinus = { onChange(settings.copy(dailyPasses = settings.dailyPasses - 1)) },
+                plusLabel = strings.more,
+                plusEnabled = settings.dailyPasses < Rules.MAX_PASSES,
+                onPlus = { onChange(settings.copy(dailyPasses = settings.dailyPasses + 1)) }
+            )
         }
 
         Card {
             Text(strings.reliefTitle, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.reliefSub, Modifier.weight(1f), fontSize = 15.sp, color = Muted)
-                Stepper("−", strings.reliefFewer, settings.reliefMinutes > Relief.MIN_MINUTES) {
+            Text(strings.reliefSub, Modifier.fillMaxWidth(), fontSize = 15.sp, color = Muted)
+            NumberStepper(
+                value = settings.reliefMinutes,
+                minusLabel = strings.reliefFewer,
+                minusEnabled = settings.reliefMinutes > Relief.MIN_MINUTES,
+                onMinus = {
                     onChange(settings.copy(reliefMinutes = Relief.clampMinutes(settings.reliefMinutes - Relief.STEP_MINUTES)))
-                }
-                Text(
-                    "${settings.reliefMinutes}",
-                    Modifier.widthIn(min = 52.dp),
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center
-                )
-                Stepper("+", strings.reliefMore, settings.reliefMinutes < Relief.MAX_MINUTES) {
+                },
+                plusLabel = strings.reliefMore,
+                plusEnabled = settings.reliefMinutes < Relief.MAX_MINUTES,
+                onPlus = {
                     onChange(settings.copy(reliefMinutes = Relief.clampMinutes(settings.reliefMinutes + Relief.STEP_MINUTES)))
                 }
-            }
+            )
         }
 
         Card {
@@ -132,17 +113,48 @@ fun RulesScreen(
     }
 }
 
+/** "−  N  +", always the same size, so the steppers of different cards sit exactly under each other. */
+@Composable
+private fun NumberStepper(
+    value: Int,
+    minusLabel: String,
+    minusEnabled: Boolean,
+    onMinus: () -> Unit,
+    plusLabel: String,
+    plusEnabled: Boolean,
+    onPlus: () -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Stepper("−", minusLabel, minusEnabled, onMinus)
+        Text(
+            "$value",
+            Modifier.width(96.dp),
+            fontSize = 32.sp,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center
+        )
+        Stepper("+", plusLabel, plusEnabled, onPlus)
+    }
+}
+
 @Composable
 private fun Stepper(symbol: String, label: String, enabled: Boolean, onClick: () -> Unit) {
+    // A true circle: the same width and height, and the corner is half of that height.
     PillButton(
         text = symbol,
         onClick = onClick,
-        modifier = Modifier.semantics { contentDescription = label },
+        modifier = Modifier
+            .size(52.dp)
+            .semantics { contentDescription = label },
         background = Color.White,
         color = Ink,
         border = BorderStroke(2.dp, Ink),
-        height = 48.dp,
-        fontSize = 22.sp,
+        height = 52.dp,
+        fontSize = 24.sp,
         enabled = enabled
     )
 }

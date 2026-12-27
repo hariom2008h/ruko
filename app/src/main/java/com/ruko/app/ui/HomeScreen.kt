@@ -38,6 +38,7 @@ fun HomeScreen(
     reliefLeftMinutes: Int?,
     onToggle: (TargetApp, Boolean) -> Unit,
     onRules: () -> Unit,
+    onSettings: () -> Unit,
     onTryPause: () -> Unit,
     onAnalytics: () -> Unit,
     // When Accessibility is off after Setup, a banner shows at the top (see ServiceOffBanner).
@@ -63,13 +64,23 @@ fun HomeScreen(
     ) {
         Row(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(strings.brand, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+            // The name takes what the two buttons leave, so the buttons never get squeezed into two lines.
+            Text(strings.brand, Modifier.weight(1f), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
             PillButton(
                 text = strings.rules,
                 onClick = onRules,
+                background = Color.Transparent,
+                color = Ink,
+                border = BorderStroke(2.dp, Ink),
+                height = 48.dp,
+                fontSize = 16.sp
+            )
+            PillButton(
+                text = strings.settings,
+                onClick = onSettings,
                 background = Color.Transparent,
                 color = Ink,
                 border = BorderStroke(2.dp, Ink),

@@ -82,7 +82,7 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 42. "Settings खोलें" → Ruko ki **Notification settings** seedhe khulti hain (App info nahi). Wahan notification chalu karke wapas aao → denied section apne aap chhup jata hai (toggle abhi OFF rahega, tum phir ON karo → ab seedha ON)
 43. Do baar "Don't allow" ke baad toggle ON karo (Android popup dabata hai) → bina popup ke toggle wapas OFF aur denied section dikhta hai
 44. Toggle ON hone par chup notification "रुको चालू है" dikhti hai (Accessibility chalu ho to); OFF karne par chali jati hai
-45. Toggle Rules screen me bhi hai aur wahi kaam karta hai; app band karke kholo to saved halat (ON/OFF) wahi rehti hai
+45. Toggle ab **Settings** page me hai (Rules me nahi) aur wahi kaam karta hai; app band karke kholo to saved halat (ON/OFF) wahi rehti hai
 46. (Agar Android 12 ya purana phone mile) toggle ON karo: system me notification chalu ho to ON; system me band ho to toggle wapas OFF + denied section. Is phone par popup **nahi** aana chahiye
 47. Purani APK se update karne par (jinhone pehle Setup kar liya tha): toggle ON dikhta hai aur notification pehle jaisi chalti hai
 
@@ -102,7 +102,8 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 59. "रोक वाली screen आज़माएँ" (demo) se history me kuch **nahi** judna chahiye
 60. Teeno bhashaon me (Hinglish, हिंदी, English) aankde page ke shabd poore dikhein. **Gol (pill) shape ki jaanch:** avadhi ke 4 button ek-ek line me, Home/Setup/Rules ke gol button, Language picker, aur pause screen ka "...खुला है" wala pill. Kisi me text ke neeche-neeche aakar shape ke upar na chadhe, aur kuch katta ya bahar nikalta na ho. **Chhote phone par aur Settings me bada font** lagakar bhi dekho
 61. (#33) Phone Settings → Accessibility → Downloaded apps: Ruko ke saamne sirf ek chhoti line ("Shorts, Reels aur Spotlight par ek pal rokta hai") dikhe, 8-9 line ka lamba text nahi, aur kuch kat kar ya ulta-seedha na dikhe. Ruko par dabane se uske apne page par poori description (privacy wala wada) dikhe
-
+62. (#34) Home ke upar "रुको" ke saamne do button: "नियम" aur "सेटिंग्स", dono ek-ek line me (do line me na tootein). "सेटिंग्स" kholo: sirf Language (3 gol button) aur Notification toggle; Back se Home. "नियम" page par ab Language aur Notification **nahi** hone chahiye
+63. (#34) "नियम" page: "रोज़ की छूट" aur "रोज़ के free minutes" dono card ek jaise: upar title, neeche poori chaudai me line (dabi hui nahi), uske neeche beech me gol − aur + button aur bich me bada number. Dono card me − / + bilkul ek ke neeche ek. Number badalne par (3 → 4, 10 → 15) button hilen nahi
 
 ## Natija kaise bhejna hai
 
