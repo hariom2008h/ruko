@@ -495,3 +495,8 @@ Kya badla:
 - `PermissionButton` ab `internal` (dusri file se use hota hai).
 Jo pakka NAHI: sab phone par dekhna baaki. Android 12- wala raasta (auto ON) is phone (Android 15) par nahi chal sakta, usko jaanchne ke liye purana phone chahiye (checklist item 46).
 
+## Home ki "ye bhi supported hain" line hatayi (TODO #42), 27 Dec 2026
+
+User ne screenshot bheja: Home ke neeche "Also supported: Snapchat Spotlight. Install them and their switches will appear here." line kisi kaam ki nahi, poori hatani hai (jo app chalayega uski row apne aap dikhegi).
+Kya badla: `ui/HomeScreen.kt` se wo `Text(...)` aur `missing` ka hisaab hata; `Strings.alsoSupported` (data class + Hinglish + Hindi + English) hata; `InstalledTest.newTextsExistInEveryLanguage` se uski ek assert hata. `Installed.missing` (core) abhi bhi hai par UI me use nahi hota. `noAppsInstalled` (koi bhi supported app install na ho tab ka text) **rakha**, kyunki uske bina card khali dikhta. Pichhla likha hua section "Home par installed apps" (13 Dec) me alsoSupported ki baat ab purani hai.
+

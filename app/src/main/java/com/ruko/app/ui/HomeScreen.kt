@@ -168,11 +168,8 @@ fun HomeScreen(
             }
         }
 
-        // Apps that are not on this phone: only their names, no logos and no switches.
-        val missing = Installed.missing(installed)
-        if (shown.isNotEmpty() && missing.isNotEmpty()) {
-            Text(strings.alsoSupported(missing.joinToString(", ") { it.label }), fontSize = 15.sp, color = Muted)
-        }
+        // Apps that are not on this phone have no row and no hint line (since 27 Dec 2026): when one is
+        // installed, its row appears here by itself.
 
         PillButton(
             text = strings.analyticsOpen,

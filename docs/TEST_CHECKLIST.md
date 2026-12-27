@@ -58,7 +58,7 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 
 ## 7. Home aur baaki (#13-#16)
 
-27. Jo app phone me install nahi, Home par uski row gayab; neeche "ये भी supported हैं..." line (#13)
+27. Jo app phone me install nahi, Home par uski row gayab; neeche **koi** "ye bhi supported hain..." line nahi (27 Dec ko hata di, #42). Koi bhi supported app install na ho to card me "YouTube, Instagram ya Snapchat phone me nahi mila..." wala text abhi bhi dikhe (#13)
 28. "रोक वाली screen आज़माएँ" practice theek chalti hai, aankde nahi badhte (#13)
 29. Detection report me teeno apps ke scan ek saath, upar ginti-line me teeno ke number (#14)
 30. Owner user me Accessibility apne aap band nahi hoti, notification "रुको चालू है" dikhti hai (#15)
