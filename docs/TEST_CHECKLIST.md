@@ -4,7 +4,7 @@ Code bana hua hai aur CI me compile + tests pass hain, par **asli phone par kuch
 User ye khud karega aur natija batayega. Natija milte hi `docs/TODO.md` aur `docs/STATUS.md` me likho.
 
 **Pehle:** GitHub → Actions → sabse naya "Build APK" run → `app-debug` artifact → install. Accessibility **owner user**
-me chalu karo (Guest user me wo apne aap band ho jati hai; wo code ki dikkat nahi). Rules → "पहचान जाँचने के tools" →
+me chalu karo (Guest user me wo apne aap band ho jati hai; wo code ki dikkat nahi). Settings → "पहचान जाँचने के tools" (31 Dec se Rules me nahi, Settings me hai) →
 Detection report **ON**.
 
 Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo.
@@ -102,8 +102,26 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 59. "रोक वाली screen आज़माएँ" (demo) se history me kuch **nahi** judna chahiye
 60. Teeno bhashaon me (Hinglish, हिंदी, English) aankde page ke shabd poore dikhein. **Gol (pill) shape ki jaanch:** avadhi ke 4 button ek-ek line me, Home/Setup/Rules ke gol button, Language picker, aur pause screen ka "...खुला है" wala pill. Kisi me text ke neeche-neeche aakar shape ke upar na chadhe, aur kuch katta ya bahar nikalta na ho. **Chhote phone par aur Settings me bada font** lagakar bhi dekho
 61. (#33) Phone Settings → Accessibility → Downloaded apps: Ruko ke saamne sirf ek chhoti line ("Shorts, Reels aur Spotlight par ek pal rokta hai") dikhe, 8-9 line ka lamba text nahi, aur kuch kat kar ya ulta-seedha na dikhe. Ruko par dabane se uske apne page par poori description (privacy wala wada) dikhe
-62. (#34) Home ke upar "रुको" ke saamne do button: "नियम" aur "सेटिंग्स", dono ek-ek line me (do line me na tootein). "सेटिंग्स" kholo: sirf Language (3 gol button) aur Notification toggle; Back se Home. "नियम" page par ab Language aur Notification **nahi** hone chahiye
+62. (#34) Home ke upar "रुको" ke saamne do button: "नियम" aur "सेटिंग्स", dono ek-ek line me (do line me na tootein). "सेटिंग्स" kholo: (31 Dec se ye badla, item 64-80 dekho; pehle yahan sirf Language aur Notification toggle tha); Back se Home. "नियम" page par ab Language aur Notification **nahi** hone chahiye
 63. (#34) "नियम" page: "रोज़ की छूट" aur "रोज़ के free minutes" dono card ek jaise: upar title, neeche poori chaudai me line (dabi hui nahi), uske neeche beech me gol − aur + button aur bich me bada number. Dono card me − / + bilkul ek ke neeche ek. Number badalne par (3 → 4, 10 → 15) button hilen nahi
+
+## 11. Settings ke naye pages (31 Dec 2026, TODO #38, #39, #43, #44); CI ke baad phone par dekhna baaki
+
+64. Home → "सेटिंग्स": ek saaf list. Upar ek card: Appearance, Permissions, पहचान जाँचने के tools (har row ke daayein `›`). Beech me Notification toggle. Neeche ek card: Ruko के बारे में (daayein version, jaise 1.0), Ruko कैसे काम करता है, Debug info. Language yahan **nahi** honi chahiye. Back se Home
+65. Settings → Appearance: abhi sirf Language ka card (Hinglish / हिंदी / English). Badalte hi poora app usi bhasha me ho jaye; Back se Settings
+66. Settings → Permissions: Accessibility, दूसरे apps के ऊपर दिखना, Notification, Battery ke card. Jo chalu hai uska button hara "✓ हो गया"; jo band hai uska button usi kaam ka (Settings खोलें / अनुमति दें). Har button asli sahi screen kholta hai. Android 12 ya purane phone par bhi Notification toggle ko Settings me **OFF** karke Permissions kholo: wo apne aap ON **nahi** hona chahiye
+67. Permissions page par Xiaomi/Redmi/POCO par "Xiaomi / HyperOS पर पूरी मदद" link dikhe aur madad screen khule; Back dabane par Permissions page par wapas aaye (Home par nahi). Dusre phones par Auto-start / Battery saver ke button sirf tab dikhein jab phone me wo screen asli me ho
+68. Permissions ke neeche note: Internet aur "phone चालू होने पर शुरू होना" ke liye button nahi; likha ho ki Internet sirf ek optional rules file ke liye hai
+69. Setup screen (nayi install) pehle jaisi hi dikhe aur chale: 3 numbered cards, Accessibility / overlay / battery ke button pehle jaise (ye cards ab Permissions page ke saath ek hi code se bante hain, isliye zaroor dekhna)
+70. Settings → पहचान जाँचने के tools: pehle jaisa kaam kare. Back dabane par **Settings** par aaye (pehle Rules par aata tha). Rules page ke neeche ab koi Detection button **nahi**
+71. Settings → Ruko के बारे में: naam "रुको", Version (jaise 1.0 (1)) aur Package `com.ruko.app` sahi dikhein. Neeche do row: Open source licenses aur Privacy policy
+72. About → Open source licenses: 4 row (Anek Devanagari font, Jetpack Compose, AndroidX, Kotlin) har ek ke neeche license ka naam. Row dabao → poora license text khule (Apache wala lamba, font wala SIL OFL). Scroll theek chale, text kata na ho. Back → licenses list, phir Back → About
+73. About → Privacy policy: 7 hisse (Ruko kya karta hai, Screen se kya padhta hai, Phone me kya save hota hai, Bahar kya jata hai, Anumatiyan, Aapke haath me, Badlav) aur upar "आख़िरी बदलाव: 31 दिसंबर 2026". Teeno bhashaon me poora text dikhe. **Padhkar batao koi line galat ya apne app ke kaam se alag lage to** (khaas kar "Phone me kya save hota hai": 90 din, 200 akshar, wajah save hoti hai)
+74. Settings → Ruko कैसे काम करता है: 4 numbered cards. Teeno bhashaon me
+75. Settings → Debug info: upar samjhane wala text, neeche ek box jisme "Ruko 1.0 (1)", package, phone ki line, language, Accessibility / overlay / battery / notification ki halat (yes/no) aur "recent notes" (service ke chhote notes). "Copy करें" dabao → button "✓ Copy हो गया" ho, aur kisi jagah paste karke dekho wahi text aaye. Isme **naam, number, history ya screen ka text nahi** hona chahiye
+76. Back ka poora raasta: Home → Settings → About → Licenses → ek license → Back, Back, Back, Back = wapas Home. Android ka system back gesture bhi isi tarah chale. Rotate karne par (ya app ko recents se wapas lane par) usi page par rahe
+77. Teeno bhashaon me har naye page ka heading sahi dikhe aur kahin text kata/ulta-seedha na ho; lambe heading (Open source licenses, Ruko कैसे काम करता है) do line me aa jayein to theek dikhein
+78. Notification do jagah hai (Settings ka toggle aur Permissions ka card). Ek jagah badlo, dusri jagah bhi sahi halat dikhe
 
 ## Natija kaise bhejna hai
 

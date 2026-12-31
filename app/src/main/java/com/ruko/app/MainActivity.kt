@@ -24,15 +24,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.ruko.app.core.DebugInfo
 import com.ruko.app.core.HistoryEvent
 import com.ruko.app.core.Installed
+import com.ruko.app.core.Licenses
+import com.ruko.app.core.Nav
 import com.ruko.app.core.Oem
+import com.ruko.app.core.Page
 import com.ruko.app.core.Relief
 import com.ruko.app.core.Rules
 import com.ruko.app.core.SetupPlan
 import com.ruko.app.service.Reminder
 import com.ruko.app.core.Strings
 import com.ruko.app.core.TargetApp
+import com.ruko.app.data.AppInfo
+import com.ruko.app.data.CrashLog
 import com.ruko.app.data.DetectionReport
 import com.ruko.app.data.HistoryStore
 import com.ruko.app.data.InstalledApps
@@ -40,10 +46,18 @@ import com.ruko.app.data.OemScreens
 import com.ruko.app.data.PhoneInfo
 import com.ruko.app.data.Store
 import com.ruko.app.service.ServiceState
+import com.ruko.app.ui.AboutScreen
 import com.ruko.app.ui.AnalyticsScreen
+import com.ruko.app.ui.AppearanceScreen
 import com.ruko.app.ui.DetectionScreen
+import com.ruko.app.ui.DebugScreen
 import com.ruko.app.ui.HomeScreen
+import com.ruko.app.ui.HowScreen
+import com.ruko.app.ui.LicenseTextScreen
+import com.ruko.app.ui.LicensesScreen
 import com.ruko.app.ui.PauseFlow
+import com.ruko.app.ui.PermissionsScreen
+import com.ruko.app.ui.PrivacyScreen
 import com.ruko.app.ui.RukoTheme
 import com.ruko.app.ui.RulesScreen
 import com.ruko.app.ui.SettingsScreen
@@ -53,8 +67,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalTime
 import java.time.ZoneId
-
-private enum class Page { HOME, RULES, SETTINGS, DETECTION, DEMO, ANALYTICS }
 
 class MainActivity : ComponentActivity() {
 
@@ -79,12 +91,14 @@ class MainActivity : ComponentActivity() {
 private fun RukoApp(store: Store, resumes: Int) {
     val context = LocalContext.current
     var page by rememberSaveable { mutableStateOf(Page.HOME) }
+    var licenseIndex by rememberSaveable { mutableIntStateOf(0) }
     var xiaomiHelp by rememberSaveable { mutableStateOf(false) }
     var language by remember { mutableStateOf(store.language) }
     var settings by remember { mutableStateOf(store.settings()) }
     var setupDone by remember { mutableStateOf(store.setupDone) }
     var blocked by remember { mutableStateOf(TargetApp.entries.associateWith { store.isBlocked(it) }) }
     val strings = Strings.of(language)
+    val appInfo = remember { AppInfo.read(context) }
 
     // Read again each time the app comes to the front, so an app installed or removed meanwhile shows up.
     val installed = remember(resumes) { InstalledApps.read(context) }
@@ -204,7 +218,7 @@ private fun RukoApp(store: Store, resumes: Int) {
         return
     }
 
-    BackHandler(enabled = page != Page.HOME) { page = if (page == Page.DETECTION) Page.RULES else Page.HOME }
+    BackHandler(enabled = page != Page.HOME) { page = Nav.parent(page) }
 
     when (page) {
         Page.HOME -> HomeScreen(
@@ -238,19 +252,116 @@ private fun RukoApp(store: Store, resumes: Int) {
                 store.save(it)
                 settings = it
             },
-            onDetection = { page = Page.DETECTION },
-            onBack = { page = Page.HOME }
+            onBack = { page = Nav.parent(Page.RULES) }
         )
 
         Page.SETTINGS -> SettingsScreen(
             strings = strings,
-            language = language,
-            onLanguage = onLanguage,
             notificationsOn = notificationsOn,
             onNotificationsChange = onNotificationsChange,
             resumes = resumes,
-            onBack = { page = Page.HOME }
+            versionName = appInfo.versionName,
+            onOpen = { page = it },
+            onBack = { page = Nav.parent(Page.SETTINGS) }
         )
+
+        Page.APPEARANCE -> AppearanceScreen(
+            strings = strings,
+            language = language,
+            onLanguage = onLanguage,
+            onBack = { page = Nav.parent(Page.APPEARANCE) }
+        )
+
+        Page.PERMISSIONS -> PermissionsScreen(
+            strings = strings,
+            accessibilityOn = accessibilityOn,
+            overlayAllowed = overlayAllowed,
+            notificationsOn = notificationsOn,
+            onNotificationsChange = onNotificationsChange,
+            resumes = resumes,
+            batteryOk = batteryOk,
+            onOpenAccessibility = { context.open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+            onOpenAppInfo = {
+                context.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, context.packageUri()))
+            },
+            onOpenOverlay = {
+                context.open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, context.packageUri()))
+            },
+            onRequestBattery = {
+                context.openOrAppInfo(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, context.packageUri()))
+            },
+            showAutostart = autostartScreen != null,
+            onOpenAutostart = {
+                autostartScreen?.let { screen ->
+                    openMakerScreen(context, store, screen, OemScreens.autostartIntent(screen)) { failedScreens++ }
+                }
+            },
+            showBatterySaver = batterySaverScreen != null,
+            onOpenBatterySaver = {
+                batterySaverScreen?.let { screen ->
+                    openMakerScreen(context, store, screen, OemScreens.batterySaverIntent(context, screen)) { failedScreens++ }
+                }
+            },
+            showXiaomiHelp = isXiaomi,
+            onXiaomiHelp = { xiaomiHelp = true },
+            onBack = { page = Nav.parent(Page.PERMISSIONS) }
+        )
+
+        Page.ABOUT -> AboutScreen(
+            strings = strings,
+            versionName = appInfo.versionName,
+            versionCode = appInfo.versionCode,
+            packageName = context.packageName,
+            onLicenses = { page = Page.LICENSES },
+            onPrivacy = { page = Page.PRIVACY },
+            onBack = { page = Nav.parent(Page.ABOUT) }
+        )
+
+        Page.HOW -> HowScreen(strings = strings, onBack = { page = Nav.parent(Page.HOW) })
+
+        Page.DEBUG -> {
+            // The small notes file is read off the main thread, like the history file.
+            var notes by remember { mutableStateOf("") }
+            LaunchedEffect(resumes) { notes = withContext(Dispatchers.IO) { CrashLog.read(context) } }
+            val debugText = DebugInfo.text(
+                versionName = appInfo.versionName,
+                versionCode = appInfo.versionCode,
+                packageName = context.packageName,
+                phoneLine = phoneLine,
+                language = language,
+                accessibilityOn = accessibilityOn,
+                overlayAllowed = overlayAllowed,
+                batteryOk = batteryOk,
+                notificationsOn = notificationsOn,
+                recentNotes = notes
+            )
+            DebugScreen(
+                strings = strings,
+                text = debugText,
+                onCopy = {
+                    context.getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText("ruko", debugText))
+                },
+                onBack = { page = Nav.parent(Page.DEBUG) }
+            )
+        }
+
+        Page.LICENSES -> LicensesScreen(
+            strings = strings,
+            onOpen = {
+                licenseIndex = it
+                page = Page.LICENSE_TEXT
+            },
+            onBack = { page = Nav.parent(Page.LICENSES) }
+        )
+
+        Page.LICENSE_TEXT -> LicenseTextScreen(
+            strings = strings,
+            entry = Licenses.all.getOrElse(licenseIndex) { Licenses.all.first() },
+            onBack = { page = Nav.parent(Page.LICENSE_TEXT) }
+        )
+
+        Page.PRIVACY -> PrivacyScreen(strings = strings, onBack = { page = Nav.parent(Page.PRIVACY) })
 
         Page.DETECTION -> DetectionScreen(
             strings = strings,
@@ -274,7 +385,7 @@ private fun RukoApp(store: Store, resumes: Int) {
                 store.setExtraIds(app, text)
                 extraIds = extraIds + (app to text)
             },
-            onBack = { page = Page.RULES }
+            onBack = { page = Nav.parent(Page.DETECTION) }
         )
 
         // A practice run: nothing is counted.

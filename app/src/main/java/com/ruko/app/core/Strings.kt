@@ -170,7 +170,26 @@ data class Strings(
     val clearHistoryAsk: String,
     val clearHistoryYes: String,
     val clearHistoryNo: String,
-    val historyStaysHere: (days: Int) -> String
+    val historyStaysHere: (days: Int) -> String,
+    // Settings pages
+    val appearanceTitle: String,
+    val permissionsTitle: String,
+    val permissionsIntro: String,
+    val permissionsNote: String,
+    val aboutTitle: String,
+    val howTitle: String,
+    val howSteps: List<Pair<String, String>>,
+    val debugTitle: String,
+    val debugIntro: String,
+    val debugCopy: String,
+    val debugCopied: String,
+    val versionLabel: String,
+    val packageLabel: String,
+    val licensesTitle: String,
+    val licenseTextMissing: String,
+    val privacyTitle: String,
+    val privacyUpdated: String,
+    val privacySections: List<Pair<String, String>>
 ) {
     fun rangeLabel(range: Range): String = when (range) {
         Range.TODAY -> rangeToday
@@ -370,7 +389,38 @@ data class Strings(
             clearHistoryAsk = "आदत और वजहों का सारा इतिहास मिट जाएगा। यह वापस नहीं आएगा।",
             clearHistoryYes = "हाँ, मिटाएँ",
             clearHistoryNo = "रहने दें",
-            historyStaysHere = { "वजहें और हिसाब सिर्फ़ इसी phone में रहते हैं, कहीं भेजे नहीं जाते। $it दिन बाद अपने आप हट जाते हैं।" }
+            historyStaysHere = { "वजहें और हिसाब सिर्फ़ इसी phone में रहते हैं, कहीं भेजे नहीं जाते। $it दिन बाद अपने आप हट जाते हैं।" },
+            appearanceTitle = "Appearance",
+            permissionsTitle = "Permissions",
+            permissionsIntro = "Ruko जो अनुमतियाँ इस्तेमाल करता है, उनकी हालत यहाँ दिखती है। बटन दबाने पर Android की सही screen खुलती है।",
+            permissionsNote = "Internet और \"phone चालू होने पर शुरू होना\" की अनुमति Android install के साथ ही दे देता है, इसलिए इनका बटन नहीं है। Internet सिर्फ़ Ruko की एक optional rules file के लिए है (Privacy policy में देखें)।",
+            aboutTitle = "Ruko के बारे में",
+            howTitle = "Ruko कैसे काम करता है",
+            howSteps = listOf(
+                "Ruko देखता है कि क्या खुला है" to "Accessibility से Ruko को पता चलता है कि Shorts, Reels या Spotlight खुला है। इसके लिए वह views का ID, description और size देखता है। Screen का text save नहीं होता।",
+                "एक पल रोकता है" to "खुलते ही pause screen आती है: एक लंबी साँस, थोड़ा इंतज़ार, फिर या तो वापस जाइए या वजह लिखकर छूट लीजिए।",
+                "आपके नियम चलते हैं" to "रोज़ की छूट, free minutes, बढ़ता इंतज़ार और रात की रोक आप Rules page पर तय करते हैं।",
+                "सब कुछ phone में रहता है" to "Settings और इतिहास सिर्फ़ इसी phone में रहते हैं। Ruko आपकी कोई जानकारी बाहर नहीं भेजता, और इसमें account, ads या analytics नहीं हैं।"
+            ),
+            debugTitle = "Debug info",
+            debugIntro = "मदद माँगते समय यह text copy करके भेज सकते हैं। इसमें phone का model, Ruko का version, permissions की हालत और service के छोटे notes होते हैं। आपका नाम, number, इतिहास या screen का text नहीं होता।",
+            debugCopy = "Copy करें",
+            debugCopied = "✓ Copy हो गया",
+            versionLabel = "Version",
+            packageLabel = "Package",
+            licensesTitle = "Open source licenses",
+            licenseTextMissing = "इस license का text खुल नहीं पाया।",
+            privacyTitle = "Privacy policy",
+            privacyUpdated = "आख़िरी बदलाव: 31 दिसंबर 2026",
+            privacySections = listOf(
+                "Ruko क्या करता है" to "Ruko एक Android app है। YouTube Shorts, Instagram Reels या Snapchat Spotlight खुलते ही यह आपको एक पल रोकता है और पूछता है कि आप सच में देखना चाहते हैं या नहीं।",
+                "Screen से यह क्या पढ़ता है" to "इसके लिए Ruko की Accessibility service screen के views का ID, description और size देखती है, ताकि पता चले कि short video खुला है। Screen का text save नहीं किया जाता और कहीं भेजा नहीं जाता। अगर आप Detection report चालू करें, तो उसमें सिर्फ़ view का ID, class और size लिखे जाते हैं। वह report phone में ही रहती है, आप चाहें तो खुद copy करके भेज सकते हैं।",
+                "Phone में क्या save होता है" to "आपकी settings: भाषा, नियम, किन apps पर रोक है। इतिहास: हर रोक का समय, कौन सा app, कितने मिनट माँगे, कितना देखा, और \"फिर भी देखना है\" पर आपने जो वजह लिखी (200 अक्षर तक)। इतिहास 90 दिन बाद अपने आप हट जाता है। इसके अलावा service के चालू-बंद होने के कुछ छोटे notes। यह सब app के private folder में रहता है और Android backup में नहीं जाता।",
+                "बाहर क्या जाता है" to "कुछ नहीं। Ruko में account नहीं है, ads नहीं हैं, analytics नहीं है। आपका नाम, number, इतिहास या screen की कोई चीज़ किसी server को नहीं भेजी जाती। Internet की अनुमति सिर्फ़ एक optional सुविधा के लिए है: GitHub से Ruko की signed rules file दिन में एक बार लाना। उस request में आपकी या screen की कोई जानकारी नहीं जाती। यह सुविधा इस version में चालू नहीं है, इसलिए अभी Ruko इंटरनेट से कुछ नहीं लाता।",
+                "अनुमतियाँ" to "Accessibility: short video खुला है, यह पहचानने के लिए। दूसरे apps के ऊपर दिखना: pause screen दिखाने के लिए। Notification: ज़रूरी नहीं, एक शांत सूचना के लिए। Battery की छूट: ज़रूरी नहीं, ताकि phone Ruko को बंद न करे। Phone चालू होने पर शुरू होना: Accessibility बंद हो तो याद दिलाने वाली notification के लिए। Internet: ऊपर बताई optional rules file के लिए।",
+                "आपके हाथ में" to "Stats page पर \"इतिहास मिटाएँ\" दबाने से सारा इतिहास हट जाता है। Detection tools में \"Report हटाएँ\" से report हट जाती है। Ruko को uninstall करने पर उसका सारा data phone से हट जाता है। सारी अनुमतियाँ आप Android की Settings में कभी भी बंद कर सकते हैं।",
+                "इस policy में बदलाव" to "Policy बदली तो इसी page पर नई तारीख़ के साथ दिखेगी।"
+            )
         )
 
         private val hindi = hinglish.copy(
@@ -437,7 +487,38 @@ data class Strings(
             extraIdsTitle = "अपने व्यू आईडी जोड़ें",
             extraIdsHint = "हर ऐप के लिए आईडी का खास हिस्सा (कम से कम 4 अक्षर), कॉमा से अलग।",
             chartApps = "किस ऐप में",
-            historyStaysHere = { "वजहें और हिसाब सिर्फ़ इसी फ़ोन में रहते हैं, कहीं भेजे नहीं जाते। $it दिन बाद अपने आप हट जाते हैं।" }
+            historyStaysHere = { "वजहें और हिसाब सिर्फ़ इसी फ़ोन में रहते हैं, कहीं भेजे नहीं जाते। $it दिन बाद अपने आप हट जाते हैं।" },
+            appearanceTitle = "रूप-रंग",
+            permissionsTitle = "अनुमतियाँ",
+            permissionsIntro = "रुको जो अनुमतियाँ इस्तेमाल करता है, उनकी हालत यहाँ दिखती है। बटन दबाने पर Android की सही स्क्रीन खुलती है।",
+            permissionsNote = "इंटरनेट और \"फ़ोन चालू होने पर शुरू होना\" की अनुमति Android इंस्टॉल के साथ ही दे देता है, इसलिए इनका बटन नहीं है। इंटरनेट सिर्फ़ रुको की एक वैकल्पिक नियम-फ़ाइल के लिए है (गोपनीयता नीति में देखें)।",
+            aboutTitle = "रुको के बारे में",
+            howTitle = "रुको कैसे काम करता है",
+            howSteps = listOf(
+                "रुको देखता है कि क्या खुला है" to "सुलभता सेवा से रुको को पता चलता है कि छोटा वीडियो खुला है। इसके लिए वह व्यू का आईडी, विवरण और आकार देखता है। पर्दे का लिखा हुआ सहेजा नहीं जाता।",
+                "एक पल रोकता है" to "खुलते ही रोक वाली स्क्रीन आती है: एक लंबी साँस, थोड़ा इंतज़ार, फिर या तो वापस जाइए या वजह लिखकर छूट लीजिए।",
+                "आपके नियम चलते हैं" to "रोज़ की छूट, मुफ़्त मिनट, बढ़ता इंतज़ार और रात की रोक आप नियम वाले पन्ने पर तय करते हैं।",
+                "सब कुछ फ़ोन में रहता है" to "सेटिंग और इतिहास सिर्फ़ इसी फ़ोन में रहते हैं। रुको आपकी कोई जानकारी बाहर नहीं भेजता, और इसमें खाता, विज्ञापन या एनालिटिक्स नहीं हैं।"
+            ),
+            debugTitle = "डीबग जानकारी",
+            debugIntro = "मदद माँगते समय यह लिखा हुआ कॉपी करके भेज सकते हैं। इसमें फ़ोन का मॉडल, रुको का वर्ज़न, अनुमतियों की हालत और सेवा के छोटे नोट होते हैं। आपका नाम, नंबर, इतिहास या पर्दे का लिखा हुआ नहीं होता।",
+            debugCopy = "कॉपी करें",
+            debugCopied = "✓ कॉपी हो गया",
+            versionLabel = "वर्ज़न",
+            packageLabel = "पैकेज",
+            licensesTitle = "ओपन सोर्स लाइसेंस",
+            licenseTextMissing = "इस लाइसेंस का पाठ खुल नहीं पाया।",
+            privacyTitle = "गोपनीयता नीति",
+            privacyUpdated = "आख़िरी बदलाव: 31 दिसंबर 2026",
+            privacySections = listOf(
+                "रुको क्या करता है" to "रुको एक Android ऐप है। YouTube Shorts, Instagram Reels या Snapchat Spotlight खुलते ही यह आपको एक पल रोकता है और पूछता है कि आप सच में देखना चाहते हैं या नहीं।",
+                "पर्दे से यह क्या पढ़ता है" to "इसके लिए रुको की सुलभता सेवा पर्दे के व्यू का आईडी, विवरण और आकार देखती है, ताकि पता चले कि छोटा वीडियो खुला है। पर्दे का लिखा हुआ न सहेजा जाता है, न कहीं भेजा जाता है। अगर आप पहचान रिपोर्ट चालू करें, तो उसमें सिर्फ़ व्यू का आईडी, क्लास और आकार लिखे जाते हैं। वह रिपोर्ट फ़ोन में ही रहती है, आप चाहें तो खुद कॉपी करके भेज सकते हैं।",
+                "फ़ोन में क्या सहेजा जाता है" to "आपकी सेटिंग: भाषा, नियम, किन ऐप पर रोक है। इतिहास: हर रोक का समय, कौन सा ऐप, कितने मिनट माँगे, कितना देखा, और \"फिर भी देखना है\" पर आपने जो वजह लिखी (200 अक्षर तक)। इतिहास 90 दिन बाद अपने आप हट जाता है। इसके अलावा सेवा के चालू-बंद होने के कुछ छोटे नोट। यह सब ऐप के निजी फ़ोल्डर में रहता है और Android बैकअप में नहीं जाता।",
+                "बाहर क्या जाता है" to "कुछ नहीं। रुको में खाता नहीं है, विज्ञापन नहीं हैं, एनालिटिक्स नहीं है। आपका नाम, नंबर, इतिहास या पर्दे की कोई चीज़ किसी सर्वर को नहीं भेजी जाती। इंटरनेट की अनुमति सिर्फ़ एक वैकल्पिक सुविधा के लिए है: GitHub से रुको की हस्ताक्षर की हुई नियम-फ़ाइल दिन में एक बार लाना। उस अनुरोध में आपकी या पर्दे की कोई जानकारी नहीं जाती। यह सुविधा इस वर्ज़न में चालू नहीं है, इसलिए अभी रुको इंटरनेट से कुछ नहीं लाता।",
+                "अनुमतियाँ" to "सुलभता सेवा: छोटा वीडियो खुला है, यह पहचानने के लिए। दूसरे ऐप के ऊपर दिखना: रोक वाली स्क्रीन दिखाने के लिए। सूचना: ज़रूरी नहीं, एक शांत सूचना के लिए। बैटरी की छूट: ज़रूरी नहीं, ताकि फ़ोन रुको को बंद न करे। फ़ोन चालू होने पर शुरू होना: सुलभता सेवा बंद हो तो याद दिलाने वाली सूचना के लिए। इंटरनेट: ऊपर बताई वैकल्पिक नियम-फ़ाइल के लिए।",
+                "आपके हाथ में" to "आँकड़ों वाले पन्ने पर \"इतिहास मिटाएँ\" दबाने से सारा इतिहास हट जाता है। पहचान के औज़ारों में \"रिपोर्ट हटाएँ\" से रिपोर्ट हट जाती है। रुको को अनइंस्टॉल करने पर उसका सारा डेटा फ़ोन से हट जाता है। सारी अनुमतियाँ आप Android की सेटिंग में कभी भी बंद कर सकते हैं।",
+                "इस नीति में बदलाव" to "नीति बदली तो इसी पन्ने पर नई तारीख़ के साथ दिखेगी।"
+            )
         )
 
         private val english = Strings(
@@ -603,7 +684,38 @@ data class Strings(
             clearHistoryAsk = "All your habit and reason history will be deleted. It cannot be brought back.",
             clearHistoryYes = "Yes, delete",
             clearHistoryNo = "Keep it",
-            historyStaysHere = { "Reasons and counts stay on this phone and are never sent anywhere. They are removed after $it days." }
+            historyStaysHere = { "Reasons and counts stay on this phone and are never sent anywhere. They are removed after $it days." },
+            appearanceTitle = "Appearance",
+            permissionsTitle = "Permissions",
+            permissionsIntro = "The permissions Ruko uses and where each one stands. A button opens the right Android screen.",
+            permissionsNote = "Android gives Internet and \"start when the phone turns on\" at install, so there is no button for them. Internet is only for one optional rules file (see the Privacy policy).",
+            aboutTitle = "About Ruko",
+            howTitle = "How Ruko works",
+            howSteps = listOf(
+                "Ruko notices what is open" to "Through Accessibility, Ruko learns that Shorts, Reels or Spotlight is on screen. For that it looks at the ID, description and size of views. The text on your screen is never saved.",
+                "It stops you for a moment" to "A pause screen comes up: one deep breath, a short wait, then either go back or write a reason and take a pass.",
+                "Your rules apply" to "Daily passes, free minutes, the growing wait and the night block are set by you on the Rules page.",
+                "Everything stays on the phone" to "Settings and history stay on this phone. Ruko sends none of your information out, and it has no account, ads or analytics."
+            ),
+            debugTitle = "Debug info",
+            debugIntro = "When you ask for help you can copy this text and send it. It has the phone model, the Ruko version, the state of the permissions and a few short notes from the service. It never has your name, number, history or screen text.",
+            debugCopy = "Copy",
+            debugCopied = "✓ Copied",
+            versionLabel = "Version",
+            packageLabel = "Package",
+            licensesTitle = "Open source licenses",
+            licenseTextMissing = "This license text could not be opened.",
+            privacyTitle = "Privacy policy",
+            privacyUpdated = "Last changed: 31 December 2026",
+            privacySections = listOf(
+                "What Ruko does" to "Ruko is an Android app. When YouTube Shorts, Instagram Reels or Snapchat Spotlight open, it stops you for a moment and asks whether you really want to watch.",
+                "What it reads from the screen" to "For this, Ruko's Accessibility service looks at the ID, description and size of the views on screen to tell that a short video is open. The text on the screen is not saved and not sent anywhere. If you turn on the Detection report, it holds only the view ID, class and size. It stays on the phone; you can copy it and send it yourself if you want.",
+                "What is saved on the phone" to "Your settings: language, rules, which apps are paused. History: the time of each pause, which app, how many minutes you asked for, how long you watched, and the reason you wrote after \"Still watch\" (up to 200 characters). History is removed by itself after 90 days. There are also a few short notes about the service starting and stopping. All of this stays in the app's private folder and is not part of Android backup.",
+                "What leaves the phone" to "Nothing. Ruko has no account, no ads and no analytics. Your name, number, history or anything from your screen is never sent to a server. The Internet permission is only for one optional feature: fetching Ruko's signed rules file from GitHub once a day. That request carries no information about you or your screen. This feature is switched off in this version, so right now Ruko fetches nothing from the Internet.",
+                "Permissions" to "Accessibility: to recognise that a short video is open. Show over other apps: to show the pause screen. Notification: optional, for a quiet notification. Battery exemption: optional, so the phone does not shut Ruko down. Start when the phone turns on: for the reminder notification if Accessibility is off. Internet: for the optional rules file described above.",
+                "Your control" to "\"Clear history\" on the Stats page removes all history. \"Clear report\" in Detection tools removes the report. Uninstalling Ruko removes all its data from the phone. You can switch off any permission in Android Settings at any time.",
+                "Changes to this policy" to "If the policy changes, the new version will appear on this page with a new date."
+            )
         )
     }
 }

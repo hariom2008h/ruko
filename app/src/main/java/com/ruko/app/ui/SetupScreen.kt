@@ -65,20 +65,11 @@ fun SetupScreen(
         Text(strings.setupTitle, fontSize = 38.sp, lineHeight = 46.sp, fontWeight = FontWeight.ExtraBold)
         Text(strings.setupIntro, fontSize = 17.sp, color = BodyText)
 
-        Card {
-            Text(numbered(Step.ACCESSIBILITY, strings.accessibilityTitle), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-            Text(strings.accessibilityText, color = BodyText)
-            PermissionButton(accessibilityOn, strings.openSettings, strings.granted, onOpenAccessibility)
-            if (!accessibilityOn) {
-                Text(strings.restrictedHint, fontSize = 14.sp, color = Muted)
-                OutlinedPill(strings.openAppInfo, onOpenAppInfo)
-            }
-        }
-        Card {
-            Text(numbered(Step.OVERLAY, strings.overlayTitle), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-            Text(strings.overlayText, color = BodyText)
-            PermissionButton(overlayAllowed, strings.allow, strings.granted, onOpenOverlay)
-        }
+        AccessibilityCard(
+            strings, numbered(Step.ACCESSIBILITY, strings.accessibilityTitle), accessibilityOn,
+            onOpenAccessibility, onOpenAppInfo
+        )
+        OverlayCard(strings, numbered(Step.OVERLAY, strings.overlayTitle), overlayAllowed, onOpenOverlay)
         // Not a required step (since 14 Dec). A card with a button like the others: it opens Android's own
         // permission popup, and on Android 12 and older (no permission) it is simply done.
         Card {
@@ -86,32 +77,79 @@ fun SetupScreen(
         }
 
         // Extras: not needed to start, and the list differs from phone to phone.
-        Card {
-            Text(strings.batteryTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-            Text(strings.keepOptional, fontSize = 14.sp, color = Muted)
-            Text(strings.batteryText, color = BodyText)
-            PermissionButton(batteryOk, strings.batteryButton, strings.granted, onRequestBattery)
-            // Maker screens: only the ones this phone really has (decided in MainActivity). On Xiaomi / HyperOS the
-            // same buttons are on the help page below, so the card keeps just the one main button and the link.
-            if (showAutostart && !showXiaomiHelp) OutlinedPill(strings.autostartButton, onOpenAutostart)
-            if (showBatterySaver && !showXiaomiHelp) OutlinedPill(strings.batterySaverButton, onOpenBatterySaver)
-            if (showXiaomiHelp) {
-                PillButton(
-                    text = strings.xiaomiLink,
-                    onClick = onXiaomiHelp,
-                    modifier = Modifier.fillMaxWidth(),
-                    background = Color.Transparent,
-                    color = Ink,
-                    height = 48.dp,
-                    fontSize = 15.sp,
-                    textDecoration = TextDecoration.Underline
-                )
-            }
-        }
+        BatteryCard(
+            strings, batteryOk, onRequestBattery,
+            showAutostart, onOpenAutostart, showBatterySaver, onOpenBatterySaver, showXiaomiHelp, onXiaomiHelp
+        )
     }
 }
 
 private fun numbered(step: Step, title: String): String = "${SetupPlan.number(step)}. $title"
+
+/** Used by the Setup screen and the Permissions page, so both look and behave the same. */
+@Composable
+internal fun AccessibilityCard(
+    strings: Strings,
+    title: String,
+    on: Boolean,
+    onOpenAccessibility: () -> Unit,
+    onOpenAppInfo: () -> Unit
+) {
+    Card {
+        Text(title, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        Text(strings.accessibilityText, color = BodyText)
+        PermissionButton(on, strings.openSettings, strings.granted, onOpenAccessibility)
+        if (!on) {
+            Text(strings.restrictedHint, fontSize = 14.sp, color = Muted)
+            OutlinedPill(strings.openAppInfo, onOpenAppInfo)
+        }
+    }
+}
+
+@Composable
+internal fun OverlayCard(strings: Strings, title: String, allowed: Boolean, onOpenOverlay: () -> Unit) {
+    Card {
+        Text(title, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        Text(strings.overlayText, color = BodyText)
+        PermissionButton(allowed, strings.allow, strings.granted, onOpenOverlay)
+    }
+}
+
+@Composable
+internal fun BatteryCard(
+    strings: Strings,
+    batteryOk: Boolean,
+    onRequestBattery: () -> Unit,
+    showAutostart: Boolean,
+    onOpenAutostart: () -> Unit,
+    showBatterySaver: Boolean,
+    onOpenBatterySaver: () -> Unit,
+    showXiaomiHelp: Boolean,
+    onXiaomiHelp: () -> Unit
+) {
+    Card {
+        Text(strings.batteryTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        Text(strings.keepOptional, fontSize = 14.sp, color = Muted)
+        Text(strings.batteryText, color = BodyText)
+        PermissionButton(batteryOk, strings.batteryButton, strings.granted, onRequestBattery)
+        // Maker screens: only the ones this phone really has (decided in MainActivity). On Xiaomi / HyperOS the
+        // same buttons are on the help page below, so the card keeps just the one main button and the link.
+        if (showAutostart && !showXiaomiHelp) OutlinedPill(strings.autostartButton, onOpenAutostart)
+        if (showBatterySaver && !showXiaomiHelp) OutlinedPill(strings.batterySaverButton, onOpenBatterySaver)
+        if (showXiaomiHelp) {
+            PillButton(
+                text = strings.xiaomiLink,
+                onClick = onXiaomiHelp,
+                modifier = Modifier.fillMaxWidth(),
+                background = Color.Transparent,
+                color = Ink,
+                height = 48.dp,
+                fontSize = 15.sp,
+                textDecoration = TextDecoration.Underline
+            )
+        }
+    }
+}
 
 @Composable
 internal fun PermissionButton(done: Boolean, label: String, doneLabel: String, onClick: () -> Unit) {

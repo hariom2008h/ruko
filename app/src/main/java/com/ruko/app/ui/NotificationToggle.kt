@@ -42,7 +42,10 @@ fun NotificationToggle(
     onEnabledChange: (Boolean) -> Unit,
     resumes: Int,
     // Setup shows it as a permission card with a button (like the other cards); Settings shows the on/off row.
-    asButton: Boolean = false
+    asButton: Boolean = false,
+    // Setup turns the toggle on by itself on Android 12 and older. The Permissions page must not: a user who
+    // switched Notification off in Settings would find it on again.
+    autoOnOldAndroid: Boolean = true
 ) {
     val context = LocalContext.current
     var deniedShown by rememberSaveable { mutableStateOf(false) }
@@ -89,7 +92,9 @@ fun NotificationToggle(
     // Setup, Android 12 and older: there is no permission to ask for, so the card is simply done (and the
     // notification is on, as it would be after the user allowed it on a newer Android).
     LaunchedEffect(asButton) {
-        if (asButton && Build.VERSION.SDK_INT < NotificationRule.RUNTIME_PERMISSION_SDK && !enabled && systemEnabled(context)) {
+        if (asButton && autoOnOldAndroid &&
+            Build.VERSION.SDK_INT < NotificationRule.RUNTIME_PERMISSION_SDK && !enabled && systemEnabled(context)
+        ) {
             onEnabledChange(true)
         }
     }

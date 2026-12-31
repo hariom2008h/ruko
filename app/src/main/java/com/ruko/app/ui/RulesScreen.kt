@@ -28,13 +28,12 @@ import com.ruko.app.core.RuleSettings
 import com.ruko.app.core.Rules
 import com.ruko.app.core.Strings
 
-/** The rules of the pauses. Language and Notification are not rules: they are on the Settings page. */
+/** The rules of the pauses. Language, Notification and Detection tools are not rules: they are in Settings. */
 @Composable
 fun RulesScreen(
     strings: Strings,
     settings: RuleSettings,
     onChange: (RuleSettings) -> Unit,
-    onDetection: () -> Unit,
     onBack: () -> Unit
 ) {
     Screen {
@@ -99,17 +98,6 @@ fun RulesScreen(
                 onChange(settings.copy(strict = it))
             }
         }
-
-        PillButton(
-            text = strings.detectionTitle,
-            onClick = onDetection,
-            modifier = Modifier.fillMaxWidth(),
-            background = Color.White,
-            color = Ink,
-            border = BorderStroke(2.dp, Ink),
-            height = 52.dp,
-            fontSize = 16.sp
-        )
     }
 }
 

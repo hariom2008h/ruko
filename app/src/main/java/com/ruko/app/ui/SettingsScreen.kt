@@ -1,39 +1,44 @@
 package com.ruko.app.ui
 
-import androidx.compose.material3.Text
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.ruko.app.core.Language
+import com.ruko.app.core.Page
 import com.ruko.app.core.Strings
 
-/** The settings of the app itself (language, notification). The rules of the pauses are on [RulesScreen]. */
+/**
+ * The settings of the app itself, as a list. Appearance (Language), Permissions and Detection tools are on top, the
+ * Notification toggle is in the middle, and About, How Ruko works and Debug info are pinned to the bottom.
+ * The rules of the pauses are on [RulesScreen].
+ */
 @Composable
 fun SettingsScreen(
     strings: Strings,
-    language: Language,
-    onLanguage: (Language) -> Unit,
     notificationsOn: Boolean,
     onNotificationsChange: (Boolean) -> Unit,
     resumes: Int,
+    versionName: String,
+    onOpen: (Page) -> Unit,
     onBack: () -> Unit
 ) {
-    Screen {
-        PillButton(
-            text = "← ${strings.back}",
-            onClick = onBack,
-            background = Color.Transparent,
-            color = Ink,
-            height = 48.dp,
-            fontSize = 17.sp
-        )
-        Text(strings.settings, fontSize = 36.sp, lineHeight = 45.sp, fontWeight = FontWeight.ExtraBold)
+    Screen(
+        bottom = {
+            Card {
+                NavRow(strings.aboutTitle, onClick = { onOpen(Page.ABOUT) }, value = versionName)
+                HorizontalDivider(color = Line)
+                NavRow(strings.howTitle, onClick = { onOpen(Page.HOW) })
+                HorizontalDivider(color = Line)
+                NavRow(strings.debugTitle, onClick = { onOpen(Page.DEBUG) })
+            }
+        }
+    ) {
+        PageHeader(strings, strings.settings, onBack)
 
         Card {
-            Text(strings.language, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-            LanguagePicker(language, onLanguage)
+            NavRow(strings.appearanceTitle, onClick = { onOpen(Page.APPEARANCE) })
+            HorizontalDivider(color = Line)
+            NavRow(strings.permissionsTitle, onClick = { onOpen(Page.PERMISSIONS) })
+            HorizontalDivider(color = Line)
+            NavRow(strings.detectionTitle, onClick = { onOpen(Page.DETECTION) })
         }
 
         Card {

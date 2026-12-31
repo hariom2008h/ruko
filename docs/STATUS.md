@@ -500,3 +500,18 @@ Jo pakka NAHI: sab phone par dekhna baaki. Android 12- wala raasta (auto ON) is 
 User ne screenshot bheja: Home ke neeche "Also supported: Snapchat Spotlight. Install them and their switches will appear here." line kisi kaam ki nahi, poori hatani hai (jo app chalayega uski row apne aap dikhegi).
 Kya badla: `ui/HomeScreen.kt` se wo `Text(...)` aur `missing` ka hisaab hata; `Strings.alsoSupported` (data class + Hinglish + Hindi + English) hata; `InstalledTest.newTextsExistInEveryLanguage` se uski ek assert hata. `Installed.missing` (core) abhi bhi hai par UI me use nahi hota. `noAppsInstalled` (koi bhi supported app install na ho tab ka text) **rakha**, kyunki uske bina card khali dikhta. Pichhla likha hua section "Home par installed apps" (13 Dec) me alsoSupported ki baat ab purani hai.
 
+
+## BANA: Settings ka poora naya dhancha + About / Privacy policy (TODO #38, #39, #40 aadha, #43 aadha, #44), 31 Dec 2026
+
+User ne 28 Dec ko kaha: "About me privacy policy ka button jod do aur poori UI implement karna shuru kar do" (design canvas dekh kar). Ye **compile / test sirf GitHub Actions se hoga**; asli phone par kuch nahi dekha. Aage ke commit hash aur CI ka natija neeche "Natija" me.
+
+Kya bana:
+- `core/Nav.kt`: `Page` enum (ab `core` me) aur `Nav.parent`: Back kahan jaye. Test `NavTest`.
+- Settings list (`ui/SettingsScreen.kt`) -> Appearance (Language yahin), Permissions, Detection tools, About (-> Licenses -> license text, Privacy policy), How Ruko works, Debug info. Nayi files: `ui/Rows.kt` (`PageHeader`, `NavRow`, `InfoLine`), `AppearanceScreen.kt`, `PermissionsScreen.kt`, `AboutScreens.kt` (About, How, Debug, Licenses, License text, Privacy).
+- `SetupScreen.kt` se teen card (`AccessibilityCard`, `OverlayCard`, `BatteryCard`) nikale gaye taaki Setup aur Permissions page ek hi code se bane. `NotificationToggle` me `autoOnOldAndroid` jodi.
+- `core/DebugInfo.kt` (+ `DebugInfoTest`): copy hone wala text. `data/AppInfo.kt`: version.
+- `core/Licenses.kt` + `assets/licenses/Apache-2.0.txt` (Apache ka asli text, teen alag python packages me ek jaisa mila) + purani `AnekDevanagari-OFL.txt`.
+- `Strings.kt`: 18 naye field (privacy aur "kaise kaam karta hai" list ke roop me), teeno bhashaon me. Test `SettingsPagesTest`: sab shabd bhare hon, 7 privacy hisse, privacy me 90 / 200 wahi jo code me, license files maujood, aur **PUBLIC_KEY khali hone ka guard** (policy sach rahe).
+- Syntax jaanch ek tree-sitter parser se hui (69 Kotlin file, 0 error); asli compile CI par.
+
+Nahi bana (jaanbujhkar): Dark theme / Color scheme, Logo chunna aur launcher icon badalna, Feedback page, Accessibility ke liye prominent-disclosure screen, Privacy policy me contact email (pata nahi). Doosre pending sawal user se: kaun sa logo (A-E), Feedback ka email aur developer ka naam, Notification do jagah rakhna.
