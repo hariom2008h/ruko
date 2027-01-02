@@ -378,7 +378,7 @@ class BlockerService : AccessibilityService() {
 
         silencer.silence()
         val shown = overlay.show(onBackKey = ::goBack) {
-            RukoTheme {
+            RukoTheme(store.colorChoice) {
                 PauseFlow(
                     strings = strings,
                     app = app,

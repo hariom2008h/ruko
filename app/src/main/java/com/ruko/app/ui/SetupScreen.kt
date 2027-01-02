@@ -52,7 +52,7 @@ fun SetupScreen(
                 onClick = onStart,
                 modifier = Modifier.fillMaxWidth(),
                 background = if (canStart) Orange else EmptySlot,
-                color = if (canStart) Ink else BodyText,
+                color = if (canStart) OnOrange else BodyText,
                 height = 56.dp,
                 fontSize = 19.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -73,7 +73,7 @@ fun SetupScreen(
         // Not a required step (since 14 Dec). A card with a button like the others: it opens Android's own
         // permission popup, and on Android 12 and older (no permission) it is simply done.
         Card {
-            NotificationToggle(strings, notificationsOn, onNotificationsChange, resumes, asButton = true)
+            NotificationToggle(strings, notificationsOn, onNotificationsChange, resumes, style = NotificationStyle.SETUP_CARD)
         }
 
         // Extras: not needed to start, and the list differs from phone to phone.
@@ -158,6 +158,7 @@ internal fun PermissionButton(done: Boolean, label: String, doneLabel: String, o
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         background = if (done) Green else Ink,
+        color = if (done) Color.White else OnInk,
         height = 48.dp,
         fontSize = 17.sp
     )
@@ -170,7 +171,7 @@ internal fun OutlinedPill(text: String, onClick: () -> Unit, height: Dp = 48.dp)
         text = text,
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        background = Color.White,
+        background = CardBg,
         color = Ink,
         border = BorderStroke(2.dp, Ink),
         height = height,

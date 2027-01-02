@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,13 +28,25 @@ import com.ruko.app.core.NotificationRule
 import com.ruko.app.core.NotificationRule.Turn
 import com.ruko.app.core.Strings
 
+/** Where the Notification control is shown, and so how it looks. */
+enum class NotificationStyle {
+    /** The first-run Setup screen: a card with a button. */
+    SETUP_CARD,
+
+    /** The Settings page: a card with a switch. */
+    SWITCH_CARD,
+
+    /** The Permissions page: a card with an on / off pill and a button. */
+    PERMISSION_CARD
+}
+
 /**
- * The Notification toggle, with the rules of [NotificationRule].
+ * The Notification control, with the rules of [NotificationRule].
  *
  * Nothing but the toggle shows at first. The "Permission Denied" section appears right below it only after a
  * refusal and goes away by itself when the user comes back with notifications turned on ([resumes] goes up on every
  * onResume of the activity). The saved state is [enabled]; the caller stores it in [onEnabledChange].
- * The toggle is the app's own [Toggle] row, so it looks like the other switches.
+ * The switch is the design's own [RukoSwitch].
  */
 @Composable
 fun NotificationToggle(
@@ -41,8 +54,7 @@ fun NotificationToggle(
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit,
     resumes: Int,
-    // Setup shows it as a permission card with a button (like the other cards); Settings shows the on/off row.
-    asButton: Boolean = false,
+    style: NotificationStyle = NotificationStyle.SWITCH_CARD,
     // Setup turns the toggle on by itself on Android 12 and older. The Permissions page must not: a user who
     // switched Notification off in Settings would find it on again.
     autoOnOldAndroid: Boolean = true
@@ -91,42 +103,74 @@ fun NotificationToggle(
 
     // Setup, Android 12 and older: there is no permission to ask for, so the card is simply done (and the
     // notification is on, as it would be after the user allowed it on a newer Android).
-    LaunchedEffect(asButton) {
-        if (asButton && autoOnOldAndroid &&
+    val isSetup = style == NotificationStyle.SETUP_CARD
+    LaunchedEffect(isSetup) {
+        if (isSetup && autoOnOldAndroid &&
             Build.VERSION.SDK_INT < NotificationRule.RUNTIME_PERMISSION_SDK && !enabled && systemEnabled(context)
         ) {
             onEnabledChange(true)
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (asButton) {
+    val deniedNote: @Composable ColumnScope.() -> Unit = {
+        if (deniedShown) {
+            Text(strings.notifDenied, fontSize = 15.sp, lineHeight = 22.sp, color = BodyText)
+            ActionButton(strings.openSettings, onClick = { openNotificationSettings(context) }, primary = false)
+        }
+    }
+
+    when (style) {
+        NotificationStyle.SETUP_CARD -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val done = enabled && notificationsAllowed(context)
             Text(strings.notifTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Text(strings.notifText, color = BodyText)
             // The button asks Android's own permission popup right away (Android 13 and newer).
             PermissionButton(done, strings.allow, strings.granted) { if (!done) turnOn() }
-        } else {
-            Toggle(strings.notifTitle, strings.notifText, checked = enabled || asking) { on ->
-                if (!on) onEnabledChange(false) else turnOn()
+            if (deniedShown) {
+                Text(strings.notifDenied, fontSize = 15.sp, color = BodyText)
+                OutlinedPill(strings.openSettings, onClick = { openNotificationSettings(context) })
             }
         }
-        if (deniedShown) {
-            Text(strings.notifDenied, fontSize = 15.sp, color = BodyText)
-            OutlinedPill(strings.openSettings, onClick = {
-                try {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                    )
-                } catch (e: Exception) {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                            .setData(android.net.Uri.fromParts("package", context.packageName, null))
-                    )
+
+        NotificationStyle.SWITCH_CARD -> SwitchCard(
+            title = strings.notifTitle,
+            description = strings.notifSettingsText,
+            checked = enabled || asking,
+            onChange = { on -> if (!on) onEnabledChange(false) else turnOn() },
+            extra = deniedNote
+        )
+
+        NotificationStyle.PERMISSION_CARD -> {
+            val done = enabled && notificationsAllowed(context)
+            PermissionCard(
+                title = strings.notifTitle,
+                status = done,
+                onLabel = strings.statusOn,
+                offLabel = strings.off,
+                text = strings.permNotifText
+            ) {
+                if (done) {
+                    ActionButton(strings.permOpenSettings, onClick = { openNotificationSettings(context) }, primary = false)
+                } else {
+                    ActionButton(strings.allow, onClick = { turnOn() }, primary = true)
                 }
-            })
+                deniedNote()
+            }
         }
+    }
+}
+
+private fun openNotificationSettings(context: android.content.Context) {
+    try {
+        context.startActivity(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        )
+    } catch (e: Exception) {
+        context.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(android.net.Uri.fromParts("package", context.packageName, null))
+        )
     }
 }
 

@@ -1,7 +1,9 @@
 package com.ruko.app.data
 
 import android.content.Context
+import com.ruko.app.core.ColorChoice
 import com.ruko.app.core.Language
+import com.ruko.app.core.Logo
 import com.ruko.app.core.Relief
 import com.ruko.app.core.RuleSettings
 import com.ruko.app.core.TargetApp
@@ -18,6 +20,16 @@ class Store(context: Context) {
     var language: Language
         get() = Language.entries.firstOrNull { it.name == prefs.getString("language", null) } ?: Language.HINGLISH
         set(value) = prefs.edit().putString("language", value.name).apply()
+
+    /** The Color scheme of the Appearance page. A fresh install follows the phone (System). */
+    var colorChoice: ColorChoice
+        get() = ColorChoice.entries.firstOrNull { it.name == prefs.getString("color_choice", null) } ?: ColorChoice.SYSTEM
+        set(value) = prefs.edit().putString("color_choice", value.name).apply()
+
+    /** The logo the user picked on the Appearance page (also the launcher icon). The default is A. */
+    var logo: Logo
+        get() = Logo.entries.firstOrNull { it.name == prefs.getString("logo", null) } ?: Logo.A
+        set(value) = prefs.edit().putString("logo", value.name).apply()
 
     var setupDone: Boolean
         get() = prefs.getBoolean("setup_done", false)

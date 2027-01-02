@@ -55,7 +55,7 @@ fun HomeScreen(
                 onClick = onTryPause,
                 modifier = Modifier.fillMaxWidth(),
                 background = Orange,
-                color = Ink,
+                color = OnOrange,
                 height = 56.dp,
                 fontSize = 19.sp,
                 fontWeight = FontWeight.ExtraBold
@@ -97,7 +97,7 @@ fun HomeScreen(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(28.dp))
-                .background(Ink)
+                .background(Hero)
                 .padding(28.dp)
         ) {
             Text(strings.youStopped, fontSize = 17.sp, color = MutedOnInk)
@@ -110,7 +110,7 @@ fun HomeScreen(
                 fontWeight = FontWeight.ExtraBold,
                 color = OrangeLight
             )
-            Text(strings.wentAhead(stats.passesUsed), fontSize = 17.sp, color = Paper)
+            Text(strings.wentAhead(stats.passesUsed), fontSize = 17.sp, color = HeroText)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -161,7 +161,7 @@ fun HomeScreen(
                     Text(
                         if (on) strings.blocking else strings.off,
                         fontSize = 15.sp,
-                        color = if (on) Green else Muted,
+                        color = if (on) GreenText else Muted,
                         fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal
                     )
                 }

@@ -123,6 +123,19 @@ Har item ke saamne likho: ✅ theek / ❌ galat / ❓ pata nahi, aur jo dikha wo
 77. Teeno bhashaon me har naye page ka heading sahi dikhe aur kahin text kata/ulta-seedha na ho; lambe heading (Open source licenses, Ruko कैसे काम करता है) do line me aa jayein to theek dikhein
 78. Notification do jagah hai (Settings ka toggle aur Permissions ka card). Ek jagah badlo, dusri jagah bhi sahi halat dikhe
 
+## 12. Design-exact Settings + Dark mode + Logo (2 Jan 2027, TODO #40, #41, #45); CI ke baad phone par dekhna baaki
+
+79. Settings → Appearance: Color scheme "Dark" dabao → poori app turant dark ho (Home, Rules, Stats, Settings, Permissions, About). "Light" → light. "System" → phone ke dark mode ke saath chale (phone ka dark mode badal kar dekho). Status bar ke icon dark me safed, light me kaale dikhein
+80. Dark mode me: kisi bhi screen par kaala text kaale background par ya safed text safed card par na ho; Home ka "aapne itni baar roka" panel, Stats ka bada panel, "Accessibility chalu karein" wala banner, gol buttons, Switch/Checkbox sab padhne layak hon
+81. Rukne wali (orange) screen dono modes me orange + gehra text ho. "Fir bhi dekhna hai" wali wajah likhne ki screen dark me sahi dikhe (text box ka text saaf padhe)
+82. Appearance page design jaisa: upar Color scheme ka 3 hisse wala chunav, Language ka 3 hisse wala chunav, neeche Logo ke 5 card (2 kolum). Chuna hua card par orange outline + tick. Har card me do preview (orange tile wala light, gehra tile wala dark)
+83. Language badlo (Hinglish / हिंदी / English): poori app usi bhasha me; Settings ke naam design jaise (Hinglish me "Detection tools", "About Ruko")
+84. Settings page design jaisa: 3 alag card (Appearance, Permissions, Detection tools) icon ke saath, Notification switch card (orange switch), neeche group (About Ruko 1.0, रुको कैसे काम करता है, Debug info). Permissions ke saamne "सब चालू" tabhi jab chaaron permission chalu hon
+85. Permissions page: har card par chalu/band pill, button (chalu = outlined "Settings खोलो", band = orange). Xiaomi par "आपके phone के लिए" group. Notification card ka button sahi kaam kare (band ho to "अनुमति दें")
+86. Logo chunne par **phone ka launcher icon** badle (light me orange tile, dark me gehra tile). **Jaanch:** har logo A-E ek baar chun kar home screen / app drawer dekho; icon der se badle to kitni der; home screen ka shortcut gayab hua ya nahi; Xiaomi/HyperOS par app ek baar band hui ya nahi
+87. Color scheme badalne par bhi launcher icon (light/dark variant) badle. Phone ka dark mode app band rehte badlo: icon agli baar app kholne par badalta hai (pehle nahi)
+88. About: chuna hua logo bada tile me, "रुको", "Version 1.0 (1)", Package, Open source licenses, Privacy policy. Debug info: box me text, niche orange "Debug info कॉपी करो" button
+
 ## Natija kaise bhejna hai
 
 Phone se sirf itna: item number + ✅/❌ + ek line. Gadbad ho to us app ki **Detection report** (Report copy) bhejo; usme

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo D, dark variant. Made by the same shapes as the design canvas; the visible part is the middle 72 of 108. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/orange"
+        android:pathData="M41,35H41A4,4 0 0 1 45,39V65A4,4 0 0 1 41,69H41A4,4 0 0 1 37,65V39A4,4 0 0 1 41,35ZM51.5,28H51.5A4,4 0 0 1 55.5,32V64A4,4 0 0 1 51.5,68H51.5A4,4 0 0 1 47.5,64V32A4,4 0 0 1 51.5,28ZM62,24H62A4,4 0 0 1 66,28V64A4,4 0 0 1 62,68H62A4,4 0 0 1 58,64V28A4,4 0 0 1 62,24ZM72.5,29H72.5A4,4 0 0 1 76.5,33V64A4,4 0 0 1 72.5,68H72.5A4,4 0 0 1 68.5,64V33A4,4 0 0 1 72.5,29ZM51,51H62.5A14,14 0 0 1 76.5,65V67A14,14 0 0 1 62.5,81H51A14,14 0 0 1 37,67V65A14,14 0 0 1 51,51Z" />
+    <path
+        android:pathData="M40,67L28.5,55"
+        android:strokeColor="@color/orange"
+        android:strokeWidth="9"
+        android:strokeLineCap="round" />
+</vector>

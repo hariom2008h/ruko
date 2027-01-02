@@ -39,7 +39,7 @@ fun XiaomiHelpScreen(
                 onClick = onBack,
                 modifier = Modifier.fillMaxWidth(),
                 background = Orange,
-                color = Ink,
+                color = OnOrange,
                 height = 56.dp,
                 fontSize = 19.sp,
                 fontWeight = FontWeight.ExtraBold
@@ -74,7 +74,7 @@ private fun HelpStep(number: Int, title: String, text: String, button: String?, 
                     .background(Ink),
                 contentAlignment = Alignment.Center
             ) {
-                Text("$number", color = Paper, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text("$number", color = OnInk, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             }
             Text(title, fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.ExtraBold)
         }

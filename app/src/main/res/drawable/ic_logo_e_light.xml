@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo E, light variant. Made by the same shapes as the design canvas; the visible part is the middle 72 of 108. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/ink"
+        android:pathData="M48,27.5H60A9,9 0 0 1 69,36.5V71.5A9,9 0 0 1 60,80.5H48A9,9 0 0 1 39,71.5V36.5A9,9 0 0 1 48,27.5Z" />
+    <path
+        android:fillColor="@color/orange"
+        android:pathData="M48.75,43H48.75A3.25,3.25 0 0 1 52,46.25V61.75A3.25,3.25 0 0 1 48.75,65H48.75A3.25,3.25 0 0 1 45.5,61.75V46.25A3.25,3.25 0 0 1 48.75,43ZM59.25,43H59.25A3.25,3.25 0 0 1 62.5,46.25V61.75A3.25,3.25 0 0 1 59.25,65H59.25A3.25,3.25 0 0 1 56,61.75V46.25A3.25,3.25 0 0 1 59.25,43Z" />
+</vector>

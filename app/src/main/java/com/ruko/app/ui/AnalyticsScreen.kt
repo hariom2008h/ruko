@@ -51,7 +51,7 @@ import com.ruko.app.core.TargetApp
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private val Danger = Color(0xFFB3261E)
+private val DangerRed = Color(0xFFB3261E)
 
 /** How many reasons the list shows before "show all". */
 private const val RECENT_LIMIT = 5
@@ -105,7 +105,7 @@ fun AnalyticsScreen(
                                 onClear()
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            background = Danger,
+                            background = DangerRed,
                             color = Color.White,
                             height = 48.dp,
                             fontSize = 16.sp
@@ -127,8 +127,8 @@ fun AnalyticsScreen(
                         onClick = { confirmClear = true },
                         modifier = Modifier.fillMaxWidth(),
                         background = Color.Transparent,
-                        color = Danger,
-                        border = BorderStroke(2.dp, Danger),
+                        color = DangerText,
+                        border = BorderStroke(2.dp, DangerText),
                         height = 52.dp,
                         fontSize = 17.sp
                     )
@@ -146,7 +146,7 @@ private fun HabitBody(strings: Strings, s: Summary) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
-            .background(Ink)
+            .background(Hero)
             .padding(24.dp)
     ) {
         Text(strings.habitStopsLabel, fontSize = 17.sp, color = MutedOnInk)
@@ -158,7 +158,7 @@ private fun HabitBody(strings: Strings, s: Summary) {
             fontWeight = FontWeight.ExtraBold,
             color = OrangeLight
         )
-        Text(strings.habitSelfOf(s.wentBack), fontSize = 16.sp, color = Paper)
+        Text(strings.habitSelfOf(s.wentBack), fontSize = 16.sp, color = HeroText)
         val change = s.stops - s.previousStops
         if (s.comparable && s.previousStops > 0 && change != 0) {
             Text(
@@ -182,7 +182,7 @@ private fun HabitBody(strings: Strings, s: Summary) {
             Text(strings.chartDaily, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             DayChart(strings, s.days, chartHeight = 120.dp, showCounts = s.days.size <= 7)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                LegendItem(Green, strings.legendSelf)
+                LegendItem(GreenText, strings.legendSelf)
                 if (s.sentBack > 0) LegendItem(Muted, strings.legendSent)
                 LegendItem(Orange, strings.legendPass)
             }
@@ -324,7 +324,7 @@ private fun RangePicker(strings: Strings, options: List<Range>, selected: Range,
                 // One line only: a label that wrapped inside a round end looked broken.
                 Text(
                     strings.rangeLabel(option),
-                    color = if (on) Color.White else Ink,
+                    color = if (on) OnInk else Ink,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp,
                     maxLines = 1,
@@ -340,7 +340,7 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
     Column(
         modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (white) Color.White else Paper)
+            .background(if (white) CardBg else Paper)
             .padding(horizontal = 8.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -461,7 +461,7 @@ private fun DayBar(day: DayBucket, maxStops: Int, height: Dp) {
             ) {
                 if (day.passes > 0) Box(Modifier.fillMaxWidth().weight(day.passes.toFloat()).background(Orange))
                 if (day.sentBack > 0) Box(Modifier.fillMaxWidth().weight(day.sentBack.toFloat()).background(Muted))
-                if (day.wentBack > 0) Box(Modifier.fillMaxWidth().weight(day.wentBack.toFloat()).background(Green))
+                if (day.wentBack > 0) Box(Modifier.fillMaxWidth().weight(day.wentBack.toFloat()).background(GreenText))
             }
         }
     }

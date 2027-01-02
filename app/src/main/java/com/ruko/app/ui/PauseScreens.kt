@@ -71,7 +71,8 @@ fun PauseFlow(
     if (askingReason) {
         ReasonScreen(strings, passesLeft, onGoBack, onWatch)
     } else {
-        PauseScreen(strings, app, timesToday, secondsLeft, passesLeft, onGoBack) { askingReason = true }
+        // The stop screen is orange with dark ink in both looks, so it always uses the light colors.
+        LightLook { PauseScreen(strings, app, timesToday, secondsLeft, passesLeft, onGoBack) { askingReason = true } }
     }
 }
 
@@ -191,7 +192,7 @@ private fun ReasonScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White, RoundedCornerShape(20.dp))
+                        .background(CardBg, RoundedCornerShape(20.dp))
                         .border(2.dp, Ink, RoundedCornerShape(20.dp))
                         .heightIn(min = 120.dp)
                         .padding(16.dp)
@@ -208,8 +209,8 @@ private fun ReasonScreen(
                     text = "$choice ${strings.minute}",
                     onClick = { minutes = choice },
                     modifier = Modifier.weight(1f),
-                    background = if (choice == minutes) Orange else Color.White,
-                    color = Ink,
+                    background = if (choice == minutes) Orange else CardBg,
+                    color = if (choice == minutes) OnOrange else Ink,
                     border = BorderStroke(2.dp, Ink),
                     height = 56.dp,
                     fontSize = 19.sp,

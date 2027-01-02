@@ -3,6 +3,7 @@ package com.ruko.app
 import com.ruko.app.core.History
 import com.ruko.app.core.Language
 import com.ruko.app.core.Licenses
+import com.ruko.app.core.Logo
 import com.ruko.app.core.Strings
 import com.ruko.app.data.RemoteRules
 import org.junit.Assert.assertEquals
@@ -31,10 +32,53 @@ class SettingsPagesTest {
     fun howRukoWorksHasFourFilledSteps() {
         everyLanguage { language, s ->
             assertEquals("$language", 4, s.howSteps.size)
-            s.howSteps.forEach { (title, text) ->
-                assertTrue("$language", title.isNotBlank() && text.isNotBlank())
-            }
+            s.howSteps.forEach { assertTrue("$language", it.isNotBlank()) }
         }
+    }
+
+    @Test
+    fun appearancePermissionsAndDebugWordsExistInEveryLanguage() {
+        everyLanguage { language, s ->
+            listOf(
+                s.colorSchemeLabel, s.colorSystem, s.colorLight, s.colorDark, s.logoLabel, s.language,
+                s.statusOn, s.allOn, s.off, s.notifSettingsText, s.permOpenSettings, s.permAllowBattery,
+                s.permOpenShort, s.permAccessibilityText, s.permOverlayText, s.permNotifText, s.permBatteryTitle,
+                s.permBatteryText, s.xiaomiGroup, s.permAutostartTitle, s.permAutostartText, s.permSaverTitle,
+                s.permSaverText, s.licensesIntro, s.debugNote
+            ).forEach { assertTrue("$language", it.isNotBlank()) }
+        }
+    }
+
+    @Test
+    fun everyLogoHasAName() {
+        everyLanguage { language, s ->
+            assertEquals("$language", Logo.entries.size, s.logoNames.size)
+            s.logoNames.forEach { assertTrue("$language", it.isNotBlank()) }
+            assertEquals("$language", s.logoNames.size, s.logoNames.toSet().size)
+        }
+    }
+
+    @Test
+    fun threeColorSchemeChoicesHaveDifferentNames() {
+        everyLanguage { language, s ->
+            val names = listOf(s.colorSystem, s.colorLight, s.colorDark)
+            assertEquals("$language", 3, names.toSet().size)
+        }
+    }
+
+    /** The Hinglish labels are the ones of the design canvas. */
+    @Test
+    fun hinglishLabelsAreTheOnesOfTheDesign() {
+        val s = Strings.of(Language.HINGLISH)
+        assertEquals("Appearance", s.appearanceTitle)
+        assertEquals("Permissions", s.permissionsTitle)
+        assertEquals("Detection tools", s.detectionTitle)
+        assertEquals("About Ruko", s.aboutTitle)
+        assertEquals("Debug info", s.debugTitle)
+        assertEquals("Color scheme", s.colorSchemeLabel)
+        assertEquals("Language", s.language)
+        assertEquals("Logo", s.logoLabel)
+        assertEquals("सब चालू", s.allOn)
     }
 
     @Test

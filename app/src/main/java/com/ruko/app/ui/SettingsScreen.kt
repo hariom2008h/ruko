@@ -1,18 +1,22 @@
 package com.ruko.app.ui
 
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import com.ruko.app.core.Page
 import com.ruko.app.core.Strings
 
 /**
- * The settings of the app itself, as a list. Appearance (Language), Permissions and Detection tools are on top, the
- * Notification toggle is in the middle, and About, How Ruko works and Debug info are pinned to the bottom.
+ * The settings of the app itself, as in the design: three cards that open a page (Appearance, Permissions,
+ * Detection tools), the Notification switch, and one group (About, How Ruko works, Debug info).
  * The rules of the pauses are on [RulesScreen].
  */
 @Composable
 fun SettingsScreen(
     strings: Strings,
+    /** Every permission is on: shown as a quiet value on the Permissions card. */
+    permissionsAllOn: Boolean,
     notificationsOn: Boolean,
     onNotificationsChange: (Boolean) -> Unit,
     resumes: Int,
@@ -20,29 +24,26 @@ fun SettingsScreen(
     onOpen: (Page) -> Unit,
     onBack: () -> Unit
 ) {
-    Screen(
-        bottom = {
-            Card {
-                NavRow(strings.aboutTitle, onClick = { onOpen(Page.ABOUT) }, value = versionName)
-                HorizontalDivider(color = Line)
-                NavRow(strings.howTitle, onClick = { onOpen(Page.HOW) })
-                HorizontalDivider(color = Line)
-                NavRow(strings.debugTitle, onClick = { onOpen(Page.DEBUG) })
-            }
-        }
-    ) {
-        PageHeader(strings, strings.settings, onBack)
+    Screen(sidePadding = 20.dp, gap = 20.dp) {
+        BackHeader(strings.settings, strings.back, onBack)
 
-        Card {
-            NavRow(strings.appearanceTitle, onClick = { onOpen(Page.APPEARANCE) })
-            HorizontalDivider(color = Line)
-            NavRow(strings.permissionsTitle, onClick = { onOpen(Page.PERMISSIONS) })
-            HorizontalDivider(color = Line)
-            NavRow(strings.detectionTitle, onClick = { onOpen(Page.DETECTION) })
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LinkCard(RIcon.APPEARANCE, strings.appearanceTitle, onClick = { onOpen(Page.APPEARANCE) })
+            LinkCard(
+                RIcon.PERMISSIONS, strings.permissionsTitle, onClick = { onOpen(Page.PERMISSIONS) },
+                value = if (permissionsAllOn) strings.allOn else null
+            )
+            LinkCard(RIcon.DETECT, strings.detectionTitle, onClick = { onOpen(Page.DETECTION) })
         }
 
-        Card {
-            NotificationToggle(strings, notificationsOn, onNotificationsChange, resumes)
+        NotificationToggle(strings, notificationsOn, onNotificationsChange, resumes)
+
+        RowGroup {
+            LinkRow(RIcon.INFO, strings.aboutTitle, onClick = { onOpen(Page.ABOUT) }, value = versionName)
+            RowDivider()
+            LinkRow(RIcon.HOW, strings.howTitle, onClick = { onOpen(Page.HOW) })
+            RowDivider()
+            LinkRow(RIcon.COPY, strings.debugTitle, onClick = { onOpen(Page.DEBUG) })
         }
     }
 }

@@ -6,7 +6,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -29,16 +28,8 @@ fun DetectionScreen(
     onExtraIds: (TargetApp, String) -> Unit,
     onBack: () -> Unit
 ) {
-    Screen {
-        PillButton(
-            text = "← ${strings.back}",
-            onClick = onBack,
-            background = Color.Transparent,
-            color = Ink,
-            height = 48.dp,
-            fontSize = 17.sp
-        )
-        Text(strings.detectionTitle, fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold)
+    Screen(sidePadding = 20.dp, gap = 20.dp) {
+        BackHeader(strings.detectionTitle, strings.back, onBack)
         Text(strings.detectionIntro, fontSize = 16.sp, color = BodyText)
 
         Card {
@@ -67,7 +58,7 @@ fun DetectionScreen(
                     text = strings.clearReport,
                     onClick = onClear,
                     modifier = Modifier.fillMaxWidth(),
-                    background = Color.White,
+                    background = CardBg,
                     color = Ink,
                     height = 48.dp,
                     fontSize = 15.sp

@@ -138,7 +138,7 @@ private fun Stepper(symbol: String, label: String, enabled: Boolean, onClick: ()
         modifier = Modifier
             .size(52.dp)
             .semantics { contentDescription = label },
-        background = Color.White,
+        background = CardBg,
         color = Ink,
         border = BorderStroke(2.dp, Ink),
         height = 52.dp,

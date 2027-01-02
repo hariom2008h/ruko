@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -15,7 +16,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -24,10 +27,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.ruko.app.core.ColorChoice
 import com.ruko.app.core.DebugInfo
 import com.ruko.app.core.HistoryEvent
 import com.ruko.app.core.Installed
 import com.ruko.app.core.Licenses
+import com.ruko.app.core.Logo
 import com.ruko.app.core.Nav
 import com.ruko.app.core.Oem
 import com.ruko.app.core.Page
@@ -42,6 +47,7 @@ import com.ruko.app.data.CrashLog
 import com.ruko.app.data.DetectionReport
 import com.ruko.app.data.HistoryStore
 import com.ruko.app.data.InstalledApps
+import com.ruko.app.data.LauncherIcon
 import com.ruko.app.data.OemScreens
 import com.ruko.app.data.PhoneInfo
 import com.ruko.app.data.Store
@@ -74,11 +80,51 @@ class MainActivity : ComponentActivity() {
     private var resumes by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val bars = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
-        super.onCreate(savedInstanceState)
         val store = Store(this)
-        setContent { RukoTheme { RukoApp(store, resumes) } }
+        val phoneDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        showSystemBars(store.colorChoice.isDark(phoneDark))
+        super.onCreate(savedInstanceState)
+        setContent {
+            var colorChoice by remember { mutableStateOf(store.colorChoice) }
+            var logo by remember { mutableStateOf(store.logo) }
+            val dark = colorChoice.isDark(isSystemInDarkTheme())
+
+            // Dark bars need light icons and the other way round.
+            DisposableEffect(dark) {
+                showSystemBars(dark)
+                onDispose { }
+            }
+            // The launcher icon follows the logo and the look. It is changed only while the app is open.
+            LaunchedEffect(logo, dark) {
+                withContext(Dispatchers.IO) { LauncherIcon.apply(applicationContext, logo, dark) }
+            }
+
+            RukoTheme(colorChoice) {
+                RukoApp(
+                    store = store,
+                    resumes = resumes,
+                    colorChoice = colorChoice,
+                    onColorChoice = {
+                        store.colorChoice = it
+                        colorChoice = it
+                    },
+                    logo = logo,
+                    onLogo = {
+                        store.logo = it
+                        logo = it
+                    }
+                )
+            }
+        }
+    }
+
+    private fun showSystemBars(dark: Boolean) {
+        val bars = if (dark) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
     }
 
     override fun onResume() {
@@ -88,7 +134,14 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun RukoApp(store: Store, resumes: Int) {
+private fun RukoApp(
+    store: Store,
+    resumes: Int,
+    colorChoice: ColorChoice,
+    onColorChoice: (ColorChoice) -> Unit,
+    logo: Logo,
+    onLogo: (Logo) -> Unit
+) {
     val context = LocalContext.current
     var page by rememberSaveable { mutableStateOf(Page.HOME) }
     var licenseIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -257,6 +310,8 @@ private fun RukoApp(store: Store, resumes: Int) {
 
         Page.SETTINGS -> SettingsScreen(
             strings = strings,
+            // Accessibility, Overlay, Notification and the battery exemption are all on.
+            permissionsAllOn = accessibilityOn && overlayAllowed && notificationsOn && batteryOk,
             notificationsOn = notificationsOn,
             onNotificationsChange = onNotificationsChange,
             resumes = resumes,
@@ -267,8 +322,12 @@ private fun RukoApp(store: Store, resumes: Int) {
 
         Page.APPEARANCE -> AppearanceScreen(
             strings = strings,
+            colorChoice = colorChoice,
+            onColorChoice = onColorChoice,
             language = language,
             onLanguage = onLanguage,
+            logo = logo,
+            onLogo = onLogo,
             onBack = { page = Nav.parent(Page.APPEARANCE) }
         )
 
@@ -309,6 +368,7 @@ private fun RukoApp(store: Store, resumes: Int) {
 
         Page.ABOUT -> AboutScreen(
             strings = strings,
+            logo = logo,
             versionName = appInfo.versionName,
             versionCode = appInfo.versionCode,
             packageName = context.packageName,

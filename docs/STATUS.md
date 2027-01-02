@@ -515,3 +515,14 @@ Kya bana:
 - Syntax jaanch ek tree-sitter parser se hui (69 Kotlin file, 0 error); asli compile CI par.
 
 Nahi bana (jaanbujhkar): Dark theme / Color scheme, Logo chunna aur launcher icon badalna, Feedback page, Accessibility ke liye prominent-disclosure screen, Privacy policy me contact email (pata nahi). Doosre pending sawal user se: kaun sa logo (A-E), Feedback ka email aur developer ka naam, Notification do jagah rakhna.
+
+## BANA: Settings ke pages design jaise exact + Dark mode + 5 logo (2 Jan 2027; user ne 31 Dec 17:14 ko kaha) — CI ke baad phone par jaanch BAAKI
+
+- **Kya hua:** pehle (31 Dec, `94d38a1`) Settings pages bane the par design jaise nahi the. Ab dobara bane: gol Back button, icons wali rows, alag cards, Notification switch card, Permissions me chalu/band pill, About me logo tile, Debug ka code box, Licenses ki list. Saare naap `ui/SettingsKit.kt` me (canvas se liye).
+- **Appearance:** Color scheme (System / Light / Dark), Language, Logo (A-E, har card me light + dark preview). Teeno chunav turant save hote hain.
+- **Dark mode poori app me:** `ui/Theme.kt` me `RukoColors` (light aur dark, palette canvas wali). Purane rang-naam (`Ink`, `Paper`, `Muted`...) ab dark ke hisaab se badalte hain, isliye sirf composable ke andar chalte hain. Rukne wali orange screen dono modes me orange rehti hai.
+- **Launcher icon:** 10 `activity-alias` (5 logo x light/dark); `data/LauncherIcon.kt`. Sirf app khuli ho tab ya user ke chunne par badalta hai.
+- **Hinglish label design se:** "Detection tools", "About Ruko", "रुको कैसे काम करता है", Permissions/Notification ke text.
+- **BAAKI:** Feedback (email chahiye) aur Accessibility ka prominent disclosure + consent (user: baad me). Asli phone par: dark mode har screen, launcher icon badalna, Xiaomi par behaviour.
+- **Verify:** sirf CI (tests + build); koi screen phone par dekhi nahi.
+
